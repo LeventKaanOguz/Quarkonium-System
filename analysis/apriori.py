@@ -15,7 +15,8 @@ is refitted at it (sweep `apriori`), and at half and twice it
 estimate (the Darwin, orbit-orbit and 1/m terms are of the same order and are
 not in it).
 
-Needs no ROOT. Writes docs/report/apriori.md and docs/report/data/apriori_*.csv.
+Needs no ROOT. Writes docs/report/apriori.md and docs/report/data/apriori_*.csv (the
+*_selection.csv files have the columns of selection.csv).
 Run: python3 analysis/apriori.py
 """
 import math
@@ -67,6 +68,9 @@ def main():
         sel[name] = selection.select_both(main_runs, runs[name], nested, tags, mev)
     f2 = merge_systems(load("floor2"))
     sel["pm"] = selection.select_both(main_runs, f2, nested, tags, pm)
+    for name in APRIORI_SCALES:   # same columns as selection.csv of analyze.py
+        write_csv(f"{name}_selection.csv",
+                  [{**r, "fails": "; ".join(r["fails"]), "sev": ""} for r in sel[name][0]])
 
     # ---- per-model mass tests at 1/2, 1, 2 times the declared error
     rows = []
