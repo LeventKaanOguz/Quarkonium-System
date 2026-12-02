@@ -31,11 +31,29 @@ published number reproducible.
   otherwise (leave-one-out, leave-one-multiplet-out, below vs above threshold). Every fit is kept and shown, also when it
   does not converge or its residuals are large (flagged, never dropped).
 
+## Code policy and access from other languages
+
+- **The engine and every analysis are C++.** The Python analysis of v1.x (sweeps, tables, statistics, figures) is
+  ported to C++ in P0c; Wolfram Language only where a symbolic check or a figure needs it. No other language in the
+  engine.
+- **One C++ library, one C ABI, thin bindings.** `libqs` is the C++ API. On top of it a small C ABI (`qs.h`) with a
+  JSON request/response entry point (`qs_run(const char* request_json) -> result_json`) and a few typed calls (solve a
+  system, evaluate a model, fit a design). Every language reaches the engine through that ABI, with no logic of its
+  own:
+  - C++: link `libqs` directly;
+  - Python: a one-file `ctypes` wrapper (no build step);
+  - Julia: `ccall` into `libqs` (a small module);
+  - Wolfram Language / Mathematica: `ForeignFunctionLoad` (13.3+) or a LibraryLink paclet on the same ABI.
+  The JSON schema of a request is the same as the run record, so a result from any language can be replayed by the
+  command-line tool.
+- **Notes**: the class, theme and content standard of `LeventKaanOguz/study-structure`; numerical checks of the notes
+  in the Wolfram Language or as C++ tests.
+
 ## Phases (each ends in a release)
 
 | Phase | Content |
 |---|---|
-| P0 | Cleanup; rename; one engine for 2–5 bodies (two-body solver and `few` behind one model layer); one run record and one report layout (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); parity with v1.4 to round-off |
+| P0 | Cleanup; rename; one engine for 2–5 bodies (two-body solver and `few` behind one model layer); the analysis ported to C++; the C ABI and the Python, Julia and Wolfram bindings; one run record and one report layout (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); parity with v1.4 to round-off |
 | P1 | Notes I–III in the CG repo: conventions, unified Hamiltonian, all configurations, CG theory and numerical LA, algorithm diagrams, Wolfram checks |
 | P2 | Complex-range CG; same-basis thresholds; channel-targeted bases; CSM with complex-range functions; T_cc, T_bc |
 | P3 | ³P₀ decays, coupled channels; fit framework (subsets, σ_th and σ_PM) |
