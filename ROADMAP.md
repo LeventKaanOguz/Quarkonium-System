@@ -40,6 +40,7 @@ this code) or from an independent method; see [`docs/VALIDATION.md`](docs/VALIDA
 | M31 | Bayesian inference: the theory floor marginalised, posterior predictive checks of masses and decays | posterior σ_th inside the Q-profile interval | [x] |
 | M32 | Standard goodness of fit (Pearson χ² at a pooled Paule–Mandel error, Holm) and a pre-registered selection rule | rule fixed before the final sweeps | [x] |
 | M33 | Decay test in ln Γ as well as in Γ (the linear test cannot reject an overprediction); both required | amendment after the sweeps, adds rejections only; three verdicts reported | [x] |
+| M34 | Declared mass error fixed by physics: the unabsorbed −⟨p⁴⟩/8m³ term pooled over the A/B models (no PDG residual enters); refits at ½×, 1×, 2×; Paule–Mandel kept as the measured accuracy | `analysis/test_apriori.py` (closure, regression limit, invariance under shifted PDG masses); `docs/report/apriori.md` | [x] |
 | M34 | Closure-free GI sandwiches (momentum space): Hankel table of the basis, exact f(p) W(r) f(p) | ≤ 0.03 MeV from the closure for the four lowest levels of every channel at the BGS/GM parameters | [x] |
 | M35 | One-loop short-distance potential for A/B (constant coupling): analytic ⟨rᵏ ln r⟩, one-loop L·S and tensor | independent FD solver; W against quadrature; FH gradients | [x] (no one-loop contact term) |
 | M36 | B_c interpolation systematic: three alternative interpolation rules | largest shift in the JSON and in the pull | [x] |

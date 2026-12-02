@@ -8,6 +8,37 @@ line and its JSON output.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
+The declared theory error of the masses is now fixed by the physics the models omit, not by their residuals.
+
+### Changed
+
+- **stats**: the declared mass error (one per system for all models; the mass grade, the AIC of the selection rule
+  and the tolerance of gate 2(f)) is the truncation floor: the unabsorbed part R of the first omitted relativistic
+  term −⟨p⁴⟩(1/8m₁³ + 1/8m₂³), from qgem's truncation test, pooled over the 15 A/B models of the physical set,
+  Σ_m R_mᵀ(V_exp,m + σ²)⁻¹R_m = Σ_m ν_m (`sweep.apriori_floors`): c c̄ **15.91 MeV** (68 %: 14.64–17.58), b b̄
+  **3.32 MeV** (3.09–3.60). Up to v1.2.0 it was the Paule–Mandel value pooled over the PDG residuals of the same
+  models (13.30 and 3.87 MeV), whose ensemble χ²/ν is 1 by construction, so the mass grade ranked a model against
+  the ensemble and not against the data. The change was made after those results were seen; both verdicts are
+  reported (`docs/EXPLANATION.md` §7b, REPORT note on v1.3.0, `docs/report/apriori.md`).
+- **analysis**: `sweep.apriori_floors` (unused until now, a single reference model) pools over the A/B models and
+  gives the Q-profile interval; `selection.py` documents both declared errors.
+
+### Added
+
+- **analysis**: sweeps `apriori`, `apriori_half` and `apriori_double` (the physical set at 1×, ½× and 2× the declared
+  error; 114 fits, all converged, archived as `results-archive/results-v1.3.0-apriori.tar.gz`) and
+  `analysis/apriori.py` (no ROOT), which writes `docs/report/apriori.md` and the selection at each scale in the
+  columns of `selection.csv`. Result: ensemble χ²/ν 0.70 (c c̄) and 1.30 (b b̄); 3 / 16 / 19 of 19 models pass the
+  mass tests at ½× / 1× / 2×; no model passes both gates at 1× (three at 2×); the best compromise is B frozen smeared
+  (1.96σ), with B APT smeared (2.08σ) and B APT (2.19σ, the v1.1–v1.2 best compromise) within 0.25σ.
+- **tests**: `analysis/test_apriori.py` (CTest `analysis_apriori`): closure on synthetic truncation residuals, the
+  RSS/ν limit, and invariance of the declared error when every PDG and model mass is shifted.
+- **docs**: `docs/audit/AUDIT.md`, the v1.3.0 audit log (statistics, formulas, widths, numerics, open items), and
+  `docs/audit/smearing_formulas.wl`, the Wolfram Language checks of the smeared-potential formulas of the paper
+  (symbolic for r̃, r̃′ and erf(σr)/r; 30–40 digits for the smeared screened exponential and its derivative).
+
 ## [1.2.0] - 2026-11-18
 
 ### Added

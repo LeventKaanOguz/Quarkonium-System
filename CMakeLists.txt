@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 1.2.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 1.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -100,6 +100,9 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME analysis_sd_sign
              COMMAND ${Python3_EXECUTABLE}
                      ${CMAKE_SOURCE_DIR}/analysis/test_sd_sign.py)
+    add_test(NAME analysis_apriori
+             COMMAND ${Python3_EXECUTABLE}
+                     ${CMAKE_SOURCE_DIR}/analysis/test_apriori.py)
   endif()
 endif()
 

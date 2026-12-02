@@ -5,7 +5,10 @@ results were seen (below). A model wins only if it
   Gate 1 - reproduces the observables: no rejection, at alpha = 0.05 after
            Holm's correction over its four tests, among
              masses c c-bar, masses b b-bar: Pearson chi^2 at the declared
-               mass error (Paule-Mandel pooled over the physical set, refit);
+               mass error, refit (v1.3.0: the a-priori truncation floor,
+               sweep.apriori_floors, with 1/2x and 2x as its band, see
+               analysis/apriori.py; v1.0-v1.2: Paule-Mandel pooled over the
+               physical set, sweep.pooled_floors);
              decays c c-bar, decays b b-bar: the decay benchmark, Pearson
                chi^2 of the measured widths of the fitted states against the
                same mass-only fit (V = V_exp + V_theory + V_par); amended:
