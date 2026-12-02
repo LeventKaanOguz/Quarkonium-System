@@ -71,6 +71,9 @@ target_compile_definitions(qgem_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}
 # Reproducible studies that evaluate a model at given parameters (no fit).
 add_executable(qgem_study src/apps/study.cpp)
 target_link_libraries(qgem_study PRIVATE qgem)
+# Baryons and tetraquarks of Models A/B from the meson-fit parameters.
+add_executable(qgem_few src/apps/qgem_few.cpp)
+target_link_libraries(qgem_few PRIVATE qgem)
 
 enable_testing()
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)

@@ -1,0 +1,480 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs,enumitem,array,multirow}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\PassOptionsToPackage{obeyspaces,spaces,hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{cleveref}
+
+\setlength{\parskip}{0.35em}
+\numberwithin{equation}{section}
+
+% ---------- theorem-like environments ----------
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Example}
+\newtheorem{exercise}[definition]{Exercise}
+\theoremstyle{plain}
+\newtheorem{result}[definition]{Result}
+\newtheorem{lemma}[definition]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\tcbset{keybox/.style={colback=MidnightBlue!4,colframe=MidnightBlue!60,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt}}
+\newenvironment{keyresult}[1][Key result]{\begin{tcolorbox}[keybox,title={\small\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=MidnightBlue!70]}{\end{tcolorbox}}
+\tcbset{plainbox/.style={colback=ForestGreen!4,colframe=ForestGreen!55!black,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt}}
+\newenvironment{plainwords}[1][In plain words]{\begin{tcolorbox}[plainbox,title={\small\bfseries #1},fonttitle=\small,coltitle=white,colbacktitle=ForestGreen!60!black]}{\end{tcolorbox}}
+
+% ---------- code listings and algorithms ----------
+\DeclareUrlCommand\code{\urlstyle{tt}}
+\lstdefinestyle{base}{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,breaklines=true,breakatwhitespace=false,postbreak=\mbox{$\hookrightarrow$\space},frame=single,framerule=0.3pt,rulecolor=\color{black!25},backgroundcolor=\color{black!3},xleftmargin=0.5em,xrightmargin=0.5em,aboveskip=0.7em,belowskip=0.7em,showstringspaces=false,upquote=true,commentstyle=\color{black!55}\itshape,stringstyle=\color{BrickRed!80!black},keywordstyle=\color{MidnightBlue}\bfseries}
+\lstdefinestyle{cpp}{style=base,language=C++,escapeinside={(*@}{@*)},morekeywords={constexpr,noexcept,override,nullptr,final}}
+\lstdefinestyle{wl}{style=base,language=Mathematica}
+\lstdefinestyle{cmake}{style=base,morecomment=[l]{\#},morestring=[b]"}
+\lstdefinestyle{plain}{style=base,escapeinside={(*@}{@*)}}
+\numberwithin{algorithm}{section}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+% ---------- macros ----------
+\newcommand{\vr}{\bm r}
+\newcommand{\vR}{\bm R}
+\newcommand{\vp}{\bm p}
+\newcommand{\vP}{\bm P}
+\newcommand{\vq}{\bm q}
+\newcommand{\vL}{\bm L}
+\newcommand{\vS}{\bm S}
+\newcommand{\vJ}{\bm J}
+\newcommand{\vF}{\bm F}
+\newcommand{\vsig}{\bm\sigma}
+\newcommand{\as}{\alpha_s}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\erfcx}{\operatorname{erfcx}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\mr}{m_r}
+\newcommand{\mus}{\mu_s}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\ME}[3]{\langle #1|#2|#3\rangle}
+\newcommand{\expval}[1]{\langle #1\rangle}
+\newcommand{\GeV}{\,\mathrm{GeV}}
+\newcommand{\MeV}{\,\mathrm{MeV}}
+\newcommand{\fm}{\,\mathrm{fm}}
+\newcommand{\keV}{\,\mathrm{keV}}
+\newcommand{\sD}{\mathsf D}
+\newcommand{\sK}{\mathsf K}
+\newcommand{\sA}{\mathsf A}
+\newcommand{\mH}{\mathbf H}
+\newcommand{\mS}{\mathbf S}
+\newcommand{\mX}{\mathbf X}
+\newcommand{\vc}{\bm c}
+\newcommand{\Ylm}{Y_{lm}}
+\newcommand{\SY}{\mathcal Y}
+% statistics matrices (sans-serif)
+\newcommand{\sJ}{\mathsf J}
+\newcommand{\sW}{\mathsf W}
+\newcommand{\sV}{\mathsf V}
+\newcommand{\sF}{\mathsf F}
+\newcommand{\sC}{\mathsf C}
+\newcommand{\sP}{\mathsf P}
+\newcommand{\sI}{\mathsf 1}
+\newcommand{\vth}{\bm\theta}
+\newcommand{\vD}{\bm\Delta}
+\newcommand{\vg}{\bm g}
+\newcommand{\vx}{\bm x}
+\newcommand{\vxi}{\bm\xi}
+\newcommand{\vpi}{\bm\pi}
+\newcommand{\vw}{\bm w}
+\newcommand{\vv}{\bm v}
+\newcommand{\vlam}{\bm\lambda}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cas}{C_2}
+\newcommand{\T}{^{\mathsf T}}
+
+\title{\textbf{Baryons and Tetraquarks\\ with the Gaussian Expansion Method}\\[4pt]
+\large Lecture notes: Jacobi coordinates, correlated Gaussians, colour and spin algebra,\\ the Pauli principle, the four potential models for $N$ quarks, thresholds and resonances}
+\author{Companion to the quarkonium notes (qgem v1.4)}
+\date{Version of \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+These notes extend the two-body method of the quarkonium notes to three quarks (baryons) and to two quarks and two antiquarks (tetraquarks), for the same four families of potential models: (A) non-relativistic Cornell with Breit--Fermi spin terms, (B) the same with a screened confinement, (C) the relativized model of Godfrey and Isgur and (D) its screened version.
+Every step is derived: Jacobi coordinates and the separation of the centre of mass for any masses (\S\ref{sec:jacobi}); the Gaussian basis of Hiyama, Kino and Kamimura written as \emph{correlated Gaussians}, for which every matrix element of an $L=0$ state reduces to a one-dimensional Gaussian average of the two-body potential (\S\ref{sec:cg}); the colour algebra of $qqq$, $QQ\bar q\bar q$ and $Q\bar Q q\bar q$ from Casimir operators and explicit colour tensors (\S\ref{sec:colour}); the spin algebra (\S\ref{sec:spin}); the Pauli principle (\S\ref{sec:pauli}); the $N$-body Hamiltonians of the four models, including what is a choice and not a derivation (\S\ref{sec:models}); thresholds, compact states and resonances by complex scaling (\S\ref{sec:thresholds}); light quarks and hidden flavour, and the limits of a potential model there (\S\ref{sec:light}); and a ladder of tests with exactly known answers (\S\ref{sec:tests}).
+Every boxed formula was checked symbolically or to high precision in the Wolfram Language (Appendix~\ref{app:wolfram}) and is checked again by the C++ tests.
+The level is that of the quarkonium notes: a senior undergraduate course in quantum mechanics; the parts that go beyond it (SU(3) Casimirs, recoupling, complex scaling) start with a short primer in plain words.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Road map: what changes from two bodies to $N$}\label{sec:road}
+
+\begin{plainwords}
+For a meson, the Schr\"odinger equation has one relative coordinate $\vr$ and, for each partial wave, becomes a one-dimensional radial problem. A baryon has two independent relative coordinates and a tetraquark three. Four new things appear:
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt]
+\item \emph{Several relative coordinates.} We need a choice of coordinates in which the kinetic energy has no cross terms (Jacobi coordinates), and the freedom to describe the same state in different such choices (``rearrangement channels'').
+\item \emph{Colour is no longer trivial.} A $q\bar q$ pair in a meson is always a colour singlet, so the colour factor of every potential is a fixed number. In a baryon or a tetraquark a \emph{pair} need not be a singlet, and in a tetraquark there are two independent colour-singlet states, which the potential mixes.
+\item \emph{Identical quarks.} The total state must change sign when two identical quarks are exchanged. This decides which spins are allowed.
+\item \emph{Thresholds.} A tetraquark can fall apart into two mesons. The variational method then finds the two-meson continuum (discretised) as well as genuine compact states, and these must be told apart.
+\end{enumerate}
+\end{plainwords}
+
+The method stays the same: expand the wave function in Gaussians, compute the Hamiltonian and overlap matrices in closed form, and solve $\mH\vc=E\mS\vc$ by canonical orthogonalisation. The upper-bound property (Hylleraas--Undheim--MacDonald) still holds for every level.
+
+\paragraph{Scope of the derivations and of the code.} All states here have total orbital angular momentum $L=0$ in every Jacobi coordinate. This covers the ground states of the systems that matter ($\Omega_{ccc}$, $\Xi_{cc}$, $T_{cc}$, $T_{bb}$, the all-heavy $cc\bar c\bar c$ and $bb\bar b\bar b$, $X(3872)$-like $c\bar c q\bar q$), and it makes every spin--orbit and tensor term vanish (\S\ref{sec:models}). Orbital excitations need the global-vector representation (\S\ref{sec:gvr}); its formulas are stated but not implemented in v1.4.
+
+\paragraph{Conventions.} As in the quarkonium notes: $\hbar=c=1$, GeV and GeV$^{-1}$; $N$ particles with masses $m_i$ and positions $\vx_i$; $n=N-1$ relative coordinates. A column vector of $n$ three-vectors is written $\vxi=(\vxi_1,\dots,\vxi_n)\T$, and for an $n\times n$ matrix $A$ we write $\vxi\T A\vxi\equiv\sum_{kl}A_{kl}\,\vxi_k\cdot\vxi_l$. The three Cartesian components of all $\vxi_k$ separate in every formula below, so a ``Gaussian in $\vxi$'' is the product over $x,y,z$ of the same $n$-dimensional Gaussian.
+
+% =====================================================================
+\section{Jacobi coordinates and the centre of mass}\label{sec:jacobi}
+
+\subsection{Definition for any masses}
+Order the particles $1,\dots,N$ and let $M_k=\sum_{i\le k}m_i$ be the mass of the first $k$. The \emph{K-type} (or ``sequential'') Jacobi coordinates are
+\begin{equation}\label{eq:jacobi}
+\vxi_k=\frac{1}{M_k}\sum_{i=1}^{k}m_i\vx_i-\vx_{k+1},\qquad k=1,\dots,n,\qquad
+\bm X=\frac1{M_N}\sum_{i=1}^Nm_i\vx_i .
+\end{equation}
+$\vxi_k$ points from particle $k+1$ to the centre of mass of the first $k$ particles. Write this as one linear map $(\vxi_1,\dots,\vxi_n,\bm X)\T=U\,(\vx_1,\dots,\vx_N)\T$ with an $N\times N$ matrix $U$.
+
+\begin{result}[Kinetic energy is diagonal]
+With $\mu_k=M_km_{k+1}/M_{k+1}$ (the reduced mass of ``the first $k$ particles'' and ``particle $k+1$''),
+\begin{equation}\label{eq:Tjacobi}
+T=\sum_{i=1}^N\frac{\vp_i^2}{2m_i}=\frac{\bm P^2}{2M_N}+\sum_{k=1}^{n}\frac{\vpi_k^2}{2\mu_k},
+\end{equation}
+where $\vpi_k$ is the momentum conjugate to $\vxi_k$ and $\bm P$ the total momentum.
+\end{result}
+\begin{proof}[Derivation]
+By induction on $N$. For $N=2$ it is the familiar centre-of-mass separation: $\vxi_1=\vx_1-\vx_2$, and $\vp_1^2/2m_1+\vp_2^2/2m_2=\bm P^2/2M_2+\vpi_1^2/2\mu_1$ with $\mu_1=m_1m_2/(m_1+m_2)$. Suppose it holds for the first $k$ particles: their kinetic energy is the internal part (coordinates $\vxi_1,\dots,\vxi_{k-1}$) plus $\bm P_k^2/2M_k$ for their centre of mass $\bm X_k$. Adding particle $k+1$ is again a two-body problem, between a ``particle'' of mass $M_k$ at $\bm X_k$ and particle $k+1$ at $\vx_{k+1}$; its relative coordinate is $\bm X_k-\vx_{k+1}=\vxi_k$ and its reduced mass $M_km_{k+1}/(M_k+m_{k+1})=\mu_k$. The internal coordinates of the first $k$ particles do not depend on $\bm X_k$, so no cross term appears.
+\end{proof}
+
+We drop $\bm P^2/2M_N$: the masses are those of the system at rest. In matrix form, with $\Lambda=\diag(\mu_1,\dots,\mu_n)$,
+\begin{equation}
+T_{\rm int}=\tfrac12\,\vpi\T\Lambda^{-1}\vpi=-\tfrac12\,\nabla_{\vxi}\T\Lambda^{-1}\nabla_{\vxi}.
+\end{equation}
+
+\subsection{Pair distances and single-particle momenta}
+Every physical quantity of a pair or of one particle is linear in the Jacobi vectors. Inverting \eqref{eq:jacobi}, $\vx_i=\bm X+\sum_k(U^{-1})_{ik}\vxi_k$, so
+\begin{keyresult}[Pair vectors and particle momenta]
+\begin{equation}\label{eq:wv}
+\vr_{ij}\equiv\vx_i-\vx_j=\vw_{ij}\T\vxi,\quad (\vw_{ij})_k=(U^{-1})_{ik}-(U^{-1})_{jk};\qquad
+\vp_i=\vv_i\T\vpi\ \ (\bm P=0),\quad (\vv_i)_k=U_{ki}.
+\end{equation}
+\end{keyresult}
+The second relation follows from the chain rule, $\vp_i=-\ii\partial/\partial\vx_i=\sum_k(\partial\vxi_k/\partial\vx_i)(-\ii\partial/\partial\vxi_k)+\dots=\sum_kU_{ki}\vpi_k+(m_i/M_N)\bm P$.
+
+\begin{example}[Three bodies]
+$\vxi_1=\vx_1-\vx_2$, $\vxi_2=(m_1\vx_1+m_2\vx_2)/(m_1+m_2)-\vx_3$, $\mu_1=m_1m_2/(m_1+m_2)$, $\mu_2=(m_1+m_2)m_3/M$. Then $\vr_{12}=\vxi_1$, $\vr_{13}=\frac{m_2}{m_1+m_2}\vxi_1+\vxi_2$, $\vr_{23}=-\frac{m_1}{m_1+m_2}\vxi_1+\vxi_2$, and $\vp_3=-\vpi_2$.
+\end{example}
+
+\subsection{Rearrangement channels}\label{sec:channels}
+The same particles can be ordered differently. For three bodies there are three orderings that differ in which pair forms $\vxi_1$: $(12)3$, $(23)1$, $(31)2$. For four bodies there are two topologies,
+\begin{equation}
+\text{K-type } ((12)3)4:\ \ \vxi_1=\vx_1-\vx_2,\ \vxi_2=\bm X_{12}-\vx_3,\ \vxi_3=\bm X_{123}-\vx_4;\qquad
+\text{H-type } (12)(34):\ \ \vxi_1=\vx_1-\vx_2,\ \vxi_2=\vx_3-\vx_4,\ \vxi_3=\bm X_{12}-\bm X_{34},
+\end{equation}
+with $\mu_3^{\rm H}=(m_1+m_2)(m_3+m_4)/M$; H-type coordinates also have a diagonal kinetic energy (same argument, two clusters at a time). Any two sets are related by a linear map of the internal coordinates, $\vxi^{(c)}=T_c\,\vxi$, $T_c=U^{(c)}_{\rm int}(U^{-1})_{\rm int}$, where ``int'' keeps the first $n$ rows (for $U^{(c)}$) or columns (for $U^{-1}$); the centre of mass drops out because internal coordinates do not depend on it.
+
+\begin{plainwords}
+Why several channels? A meson--meson configuration $(13)(24)$ is described by short $\vr_{13}$, $\vr_{24}$ and a long distance between the two clusters. In the coordinates of the $(12)(34)$ channel that same configuration is a strongly correlated function that a product of simple Gaussians describes badly. Including the functions of every channel lets the basis describe compact and molecular configurations alike, at the cost of non-orthogonality, which the generalized eigenproblem handles.
+\end{plainwords}
+
+% =====================================================================
+\section{Correlated Gaussians}\label{sec:cg}
+
+\subsection{The basis}
+Hiyama, Kino and Kamimura expand an $L=0$ state of channel $c$ in products of Gaussians in that channel's Jacobi coordinates, with ranges in geometric progression:
+\begin{equation}\label{eq:hkk}
+\phi(\vxi^{(c)})=\exp\Big(-\sum_{k=1}^n\nu_k\,(\vxi^{(c)}_k)^2\Big),\qquad \nu_k\in\{1/r_{k,1}^2,\dots,1/r_{k,n_k}^2\}.
+\end{equation}
+Because $\vxi^{(c)}=T_c\vxi$, every such function is a \emph{correlated Gaussian} in the common coordinates,
+\begin{keyresult}[Every channel function is a correlated Gaussian]
+\begin{equation}\label{eq:cg}
+\phi_A(\vxi)=\exp\big(-\tfrac12\,\vxi\T A\,\vxi\big),\qquad A=T_c\T\,\diag(2\nu_1,\dots,2\nu_n)\,T_c,
+\end{equation}
+with $A$ real, symmetric and positive definite. A permutation $P$ of the particles maps $\vxi\to T_P\vxi$ with $T_P=(UPU^{-1})_{\rm int}$, and $\phi_A\to\phi_{T_P\T AT_P}$.
+\end{keyresult}
+So one set of formulas for correlated Gaussians covers all channels and all permutations. The two-body GEM is the case $n=1$, $A=2\nu$.
+
+\subsection{Matrix elements}
+Write $C=A+B$ for a bra $\phi_A$ and a ket $\phi_B$. Each Cartesian component gives an $n$-dimensional Gaussian integral, $\int\dd^nx\,e^{-\frac12x\T Cx}=(2\pi)^{n/2}(\det C)^{-1/2}$, and under the normalised weight $e^{-\frac12x\T Cx}$ the second moments are $\langle xx\T\rangle=C^{-1}$.
+
+\begin{keyresult}[Overlap and kinetic energy]
+\begin{align}
+\langle A|B\rangle&=\Big(\frac{(2\pi)^n}{\det C}\Big)^{3/2},\label{eq:ov}\\
+\langle A|T_{\rm int}|B\rangle&=\tfrac32\,\tr\big(A\Lambda^{-1}BC^{-1}\big)\,\langle A|B\rangle.\label{eq:kin}
+\end{align}
+\end{keyresult}
+\begin{proof}[Derivation of \eqref{eq:kin}]
+Use the symmetric (weak) form, $\langle A|T|B\rangle=\tfrac12\int(\nabla\phi_A)\T\Lambda^{-1}(\nabla\phi_B)$. For one component, $\nabla\phi_A=-Ax\,\phi_A$, so the integrand is $\tfrac12\,x\T A\Lambda^{-1}Bx\,\phi_A\phi_B$, whose average is $\tfrac12\tr(A\Lambda^{-1}B\,\langle xx\T\rangle)=\tfrac12\tr(A\Lambda^{-1}BC^{-1})$. Three components give the factor $3$.
+For $n=1$, $A=2\nu$, $B=2\nu'$: $\tfrac32\cdot\frac{4\nu\nu'}{\mu\cdot2(\nu+\nu')}=\frac{3\nu\nu'}{\mu(\nu+\nu')}$, the two-body result of the quarkonium notes for $l=0$.
+\end{proof}
+
+\paragraph{Any pair potential reduces to one dimension.} A linear combination of jointly Gaussian variables is Gaussian. Under the weight $e^{-\frac12x\T Cx}$, the component $r_\alpha=\vw\T x$ of a pair vector therefore has variance $\vw\T C^{-1}\vw$, and the three components are independent, so $\vr_{ij}$ is an isotropic three-dimensional Gaussian vector:
+\begin{keyresult}[Pair functions]
+\begin{equation}\label{eq:pair}
+\frac{\langle A|f(r_{ij})|B\rangle}{\langle A|B\rangle}=\langle f\rangle_{c}\equiv4\pi\Big(\frac{c}{2\pi}\Big)^{3/2}\int_0^\infty r^2f(r)\,e^{-cr^2/2}\,\dd r,\qquad
+c=c_{ij}=\frac1{\vw_{ij}\T C^{-1}\vw_{ij}}.
+\end{equation}
+\end{keyresult}
+In plain words: whatever the number of bodies, the matrix element of a pair potential is the \emph{two-body} $S$-wave average of that potential over a Gaussian of width fixed by $c_{ij}$. Every closed form of the quarkonium notes carries over with $\nu+\nu'\to c/2$. The ones we need are (Appendix~\ref{app:wolfram}, check W4):
+\begin{equation}\label{eq:avgs}
+\begin{aligned}
+\langle r^k\rangle_c&=\Big(\frac2c\Big)^{k/2}\frac{\Gamma(\frac{k+3}2)}{\Gamma(\frac32)}\quad(k>-3),&
+\langle e^{-\beta r^2}\rangle_c&=\Big(\frac{c}{c+2\beta}\Big)^{3/2},\\
+\Big\langle\frac{\erf(\tau r)}r\Big\rangle_c&=\frac{2\tau}{\sqrt\pi}\sqrt{\frac{c}{c+2\tau^2}},&
+\langle e^{-\mu r}\rangle_c&=(1+2x^2)\erfcx(x)-\frac{2x}{\sqrt\pi},\quad x=\frac{\mu}{\sqrt{2c}}.
+\end{aligned}
+\end{equation}
+The point Coulomb potential is the limit $\tau\to\infty$: $\langle1/r\rangle_c=\sqrt{2c/\pi}$.
+
+\paragraph{Momentum functions.} The Fourier transform of $\phi_A$ in one component is proportional to $e^{-\frac12\pi\T A^{-1}\pi}$, so by Parseval a function of the momenta is averaged over the Gaussian with matrix $A^{-1}+B^{-1}$ in momentum space, i.e.\ with covariance $D=(A^{-1}+B^{-1})^{-1}=AC^{-1}B$. The momentum of particle $i$, $\vp_i=\vv_i\T\vpi$, is then an isotropic Gaussian vector:
+\begin{keyresult}[Functions of one particle's momentum]
+\begin{equation}\label{eq:mom}
+\frac{\langle A|g(|\vp_i|)|B\rangle}{\langle A|B\rangle}=4\pi\,(2\pi s^2)^{-3/2}\int_0^\infty p^2g(p)\,e^{-p^2/2s^2}\dd p,\qquad s^2=\vv_i\T AC^{-1}B\,\vv_i.
+\end{equation}
+\end{keyresult}
+This is what the relativistic kinetic energy $\sum_i\sqrt{p_i^2+m_i^2}$ of Models C and D needs: one one-dimensional integral per particle and per matrix element. As a check, $g=p^2$ gives $3s^2$, and summing $\vp_i^2/2m_i$ over the particles reproduces \eqref{eq:kin}, because $\sum_i\vv_i\vv_i\T/m_i=\Lambda^{-1}$ (that is \eqref{eq:Tjacobi} again).
+
+\subsection{Normalisation and the numerical method}
+$\phi_A$ is normalised by $\langle A|A\rangle^{-1/2}=(\det 2A/(2\pi)^n)^{3/4}$. The rest is as for two bodies: build $\mS$ and $\mH$, discard the near-null directions of $\mS$ (canonical orthogonalisation, threshold $\eta$), diagonalise. The basis of channel $c$ is the product of geometric sets in each of its $n$ coordinates, so its size is $\prod_kn_k$; a three-body calculation with $15\times15$ per channel and three channels has $675$ functions, a four-body one with $8\times8\times8$ in three or four channels about $2000$. The cost of one matrix element is that of an $n\times n$ inverse, so the Hamiltonian is built in seconds.
+
+\subsection{What $l=0$ channel functions miss, and the remedy}\label{sec:plateau}
+Write a three-body channel function in pair distances. With $\vxi_2^2=\frac{m_1\vr_{13}^2+m_2\vr_{23}^2}{m_1+m_2}-\mu_1\frac{\vr_{12}^2}{m_1+m_2}$ (equal masses: $\frac12(r_{13}^2+r_{23}^2)-\frac14r_{12}^2$),
+\begin{equation}
+e^{-\nu\vxi_1^2-\lambda\vxi_2^2}=e^{-(\nu-\lambda/4)r_{12}^2-\frac\lambda2r_{13}^2-\frac\lambda2r_{23}^2}\qquad(\text{equal masses}),
+\end{equation}
+so the two pairs that share the third particle always have the \emph{same} width. The general correlated Gaussian $e^{-\alpha_{12}r_{12}^2-\alpha_{13}r_{13}^2-\alpha_{23}r_{23}^2}$ has three independent widths. The other channels supply the other pairings, but a finite sum of such tied functions cannot represent the angular correlation of three particles at short distance exactly. In Hiyama's method this is what the higher partial waves $(l,\lambda)=(1,1),(2,2),\dots$ of every channel provide.
+\begin{result}[Measured]
+For the positronium ion Ps$^-$ the $l=0$ channel basis stalls at $1.2\times10^{-4}$ a.u.\ above the exact energy however large it is made ($392\to1352$ functions: $1.28\to1.21\times10^{-4}$). Adding fully correlated Gaussians with independent random widths removes the plateau: $1000$ of them alone give $1.5\times10^{-6}$; $392$ channel functions plus $600$ correlated ones give $3.7\times10^{-7}$, always from above.
+\end{result}
+The code therefore uses both: the channel functions, which give every configuration a good start, and a reproducible set of fully correlated Gaussians $e^{-\sum r_{ij}^2/b_{ij}^2}$ with each $b_{ij}$ drawn log-uniformly. For confined quarks the effect is smaller (the confinement keeps the state compact), but the test cases show it is not zero.
+
+\paragraph{Ranges scaled with the reduced mass.} A $bb$ pair is ten times smaller than a light pair. One common range for all coordinates wastes most functions. With the ranges of each Jacobi coordinate (and of each random pair) scaled by $(\mu_{\rm ref}/\mu)^{1/2}$ at the short end and $(\mu_{\rm ref}/\mu)^{1/3}$ at the long end (sizes scale between $\mu^{-1}$ for a Coulomb and $\mu^{-1/3}$ for a linear potential), the AL1 $T_{bb}$ of \S\ref{sec:tests} moved from $-93$ to $-145\MeV$ of binding at equal cost (the published value is $-151\MeV$).
+
+\subsection{Orbital excitations: the global-vector representation}\label{sec:gvr}
+For $L>0$ Varga and Suzuki use $\phi=e^{-\frac12\vxi\T A\vxi}\,|\bm u\T\vxi|^{2K+L}Y_{LM}(\widehat{\bm u\T\vxi})$ with a ``global vector'' $\bm u\T\vxi$. All matrix elements stay in closed form (they are derivatives of a generating Gaussian with respect to a shift). This is the route for $P$-wave baryons and tetraquarks; it is not implemented in v1.4.
+
+% =====================================================================
+\section{Colour}\label{sec:colour}
+
+\subsection{Primer: Casimir operators}
+\begin{plainwords}
+For spin, $\vS_1\cdot\vS_2=\frac12[S(S+1)-s_1(s_1+1)-s_2(s_2+1)]$: the product of two spins is fixed by the total spin. Colour works the same way with SU(3) in place of SU(2). The ``total spin squared'' is replaced by the quadratic Casimir $\Cas(R)=\vF\cdot\vF$ of the colour representation $R$ of the pair, with $\Cas(1)=0$, $\Cas(3)=\Cas(\bar3)=\frac43$, $\Cas(6)=\Cas(\bar6)=\frac{10}3$, $\Cas(8)=3$.
+\end{plainwords}
+With $\vF_i=\vlam_i/2$ for a quark and $-\vlam_i^*/2$ for an antiquark, $(\vF_i+\vF_j)^2=\Cas(R_{ij})$ gives
+\begin{keyresult}[Colour factor of a pair]
+\begin{equation}\label{eq:lamlam}
+\vlam_i\cdot\vlam_j=4\,\vF_i\cdot\vF_j=2\big[\Cas(R_{ij})-\Cas(R_i)-\Cas(R_j)\big]=2\Cas(R_{ij})-\tfrac{16}3 .
+\end{equation}
+\end{keyresult}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+pair & $q\bar q$ in $1$ & $q\bar q$ in $8$ & $qq$ in $\bar3$ & $qq$ in $6$ & $\bar q\bar q$ in $3$ / $\bar 6$\\
+\midrule
+$\vlam_i\cdot\vlam_j$ & $-16/3$ & $2/3$ & $-8/3$ & $4/3$ & $-8/3$ / $4/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Sum rule.} For a colour singlet $\sum_i\vF_i=0$, so $0=(\sum_i\vF_i)^2=\sum_i\Cas(R_i)+2\sum_{i<j}\vF_i\cdot\vF_j$ and
+\begin{equation}\label{eq:sumrule}
+\sum_{i<j}\vlam_i\cdot\vlam_j=-\tfrac83N .
+\end{equation}
+For $N=2$, $3$, $4$: $-16/3$, $-8$, $-32/3$. Every table below satisfies it.
+
+\subsection{Baryons}
+The only colour singlet of three quarks is the totally antisymmetric $\epsilon_{abc}/\sqrt6$. Every pair is in $\bar3$, so $\vlam_i\cdot\vlam_j=-8/3$ for all three pairs: \emph{half} of the $q\bar q$ value $-16/3$ (Appendix~\ref{app:wolfram}, W5).
+
+\subsection{Tetraquarks $Q_1Q_2\bar q_3\bar q_4$}
+Two colour singlets exist. With quark indices $a,b$ and antiquark indices $c,d$, the explicit tensors are
+\begin{equation}\label{eq:tqbasis}
+|\bar3_{12}3_{34}\rangle=\frac{\delta_{ac}\delta_{bd}-\delta_{ad}\delta_{bc}}{\sqrt{12}},\qquad
+|6_{12}\bar6_{34}\rangle=\frac{\delta_{ac}\delta_{bd}+\delta_{ad}\delta_{bc}}{\sqrt{24}},\qquad
+|1_{13}1_{24}\rangle=\frac{\delta_{ac}\delta_{bd}}{3}.
+\end{equation}
+(Normalisation: $\sum(\delta_{ac}\delta_{bd}\mp\delta_{ad}\delta_{bc})^2=9+9\mp6$.) The overlaps follow by counting: $\langle1_{13}1_{24}|\bar33\rangle=(9-3)/(3\sqrt{12})=1/\sqrt3$ and $\langle1_{13}1_{24}|6\bar6\rangle=(9+3)/(3\sqrt{24})=\sqrt{2/3}$, so
+\begin{equation}\label{eq:fierz}
+|1_{13}1_{24}\rangle=\tfrac1{\sqrt3}|\bar33\rangle+\sqrt{\tfrac23}|6\bar6\rangle,\qquad
+|8_{13}8_{24}\rangle=\sqrt{\tfrac23}|\bar33\rangle-\tfrac1{\sqrt3}|6\bar6\rangle .
+\end{equation}
+The pairs $(12)$, $(34)$ are diagonal in the diquark basis and $(13)$, $(24)$ in the meson--meson basis; the matrix of $(13)$ in the diquark basis is $U\T\diag(-\frac{16}3,\frac23)U$ with $U$ the matrix of \eqref{eq:fierz}. For example its off-diagonal element is $\frac1{\sqrt3}\sqrt{\frac23}(-\frac{16}3)+\sqrt{\frac23}(-\frac1{\sqrt3})\frac23=-2\sqrt2$. Exchanging $c\leftrightarrow d$ flips the sign of $|\bar33\rangle$ only, so $(14)$ and $(23)$ have the opposite off-diagonal sign:
+\begin{keyresult}[$QQ\bar q\bar q$ colour matrices in the basis $\{|\bar3_{12}3_{34}\rangle,|6_{12}\bar6_{34}\rangle\}$]
+\begin{equation}\label{eq:tqcolour}
+\vlam_1\cdot\vlam_2=\vlam_3\cdot\vlam_4=\begin{pmatrix}-\frac83&0\\0&\frac43\end{pmatrix},\quad
+\vlam_1\cdot\vlam_3=\vlam_2\cdot\vlam_4=\begin{pmatrix}-\frac43&-2\sqrt2\\-2\sqrt2&-\frac{10}3\end{pmatrix},\quad
+\vlam_1\cdot\vlam_4=\vlam_2\cdot\vlam_3=\begin{pmatrix}-\frac43&2\sqrt2\\2\sqrt2&-\frac{10}3\end{pmatrix}.
+\end{equation}
+\end{keyresult}
+Check: the diagonal sums are $-\frac{32}3$ in both states and the off-diagonal elements cancel, as \eqref{eq:sumrule} requires.
+
+\subsection{Hidden flavour $Q_1\bar Q_2q_3\bar q_4$}
+Now the natural bases are the two meson--meson ones. In $\{|1_{12}1_{34}\rangle,|8_{12}8_{34}\rangle\}$,
+\begin{keyresult}[$Q\bar Qq\bar q$ colour matrices]
+\begin{equation}\label{eq:hfcolour}
+\vlam_1\cdot\vlam_2=\vlam_3\cdot\vlam_4=\begin{pmatrix}-\frac{16}3&0\\0&\frac23\end{pmatrix},\quad
+\vlam_1\cdot\vlam_3=\vlam_2\cdot\vlam_4=\begin{pmatrix}0&\frac{4\sqrt2}3\\\frac{4\sqrt2}3&-\frac43\end{pmatrix},\quad
+\vlam_1\cdot\vlam_4=\vlam_2\cdot\vlam_3=\begin{pmatrix}0&-\frac{4\sqrt2}3\\-\frac{4\sqrt2}3&-\frac{14}3\end{pmatrix},
+\end{equation}
+\end{keyresult}
+and the other meson--meson singlet is $|1_{14}1_{32}\rangle=\frac13|1_{12}1_{34}\rangle+\frac{2\sqrt2}3|8_{12}8_{34}\rangle$, the colour Fierz identity. Note the zeros: between two colour-singlet mesons, the \emph{diagonal} colour factor of every inter-meson pair vanishes. Two singlets interact only through the admixture of $|88\rangle$, that is at second order (the ``colour van der Waals'' force of pairwise confining potentials, \S\ref{sec:models}).
+
+% =====================================================================
+\section{Spin}\label{sec:spin}
+With $\vS_i=\vsig_i/2$, $\vsig_i\cdot\vsig_j=4\vS_i\cdot\vS_j=2s_{ij}(s_{ij}+1)-3$: $-3$ for a pair in spin $0$, $+1$ in spin $1$; and $\sum_{i<j}\vsig_i\cdot\vsig_j=2S(S+1)-\frac32N$. Pairs that are not coupled first need recoupling (6$j$ symbols); the tables below were obtained by explicit construction with Clebsch--Gordan coefficients in the Condon--Shortley convention and the coupling orders $((12)3)$ and $((12)(34))$ (Appendix~\ref{app:wolfram}, W7).
+\begin{keyresult}[Spin matrices]
+Baryon, $S=\frac12$, basis $\{\chi^\rho=|(s_{12}{=}0)\tfrac12\rangle,\ \chi^\lambda=|(s_{12}{=}1)\tfrac12\rangle\}$:
+\begin{equation}
+\vsig_1\cdot\vsig_2=\begin{pmatrix}-3&0\\0&1\end{pmatrix},\quad
+\vsig_1\cdot\vsig_3=\begin{pmatrix}0&-\sqrt3\\-\sqrt3&-2\end{pmatrix},\quad
+\vsig_2\cdot\vsig_3=\begin{pmatrix}0&\sqrt3\\\sqrt3&-2\end{pmatrix};
+\end{equation}
+$S=\frac32$: every $\vsig_i\cdot\vsig_j=1$.
+Tetraquark, $S=0$, basis $\{|(00)0\rangle,|(11)0\rangle\}$ (labels $(s_{12}s_{34})$): $\vsig_1\cdot\vsig_2=\vsig_3\cdot\vsig_4=\diag(-3,1)$, $\vsig_1\cdot\vsig_3=\vsig_2\cdot\vsig_4=\big(\begin{smallmatrix}0&-\sqrt3\\-\sqrt3&-2\end{smallmatrix}\big)$, $\vsig_1\cdot\vsig_4=\vsig_2\cdot\vsig_3=\big(\begin{smallmatrix}0&\sqrt3\\\sqrt3&-2\end{smallmatrix}\big)$.
+$S=1$, basis $\{|(01)1\rangle,|(10)1\rangle,|(11)1\rangle\}$:
+\begin{equation*}
+\vsig_1\cdot\vsig_2=\diag(-3,1,1),\ \vsig_3\cdot\vsig_4=\diag(1,-3,1),\
+\vsig_1\cdot\vsig_3=\begin{pmatrix}0&1&-\sqrt2\\1&0&\sqrt2\\-\sqrt2&\sqrt2&-1\end{pmatrix},\
+\vsig_2\cdot\vsig_4=\begin{pmatrix}0&1&\sqrt2\\1&0&-\sqrt2\\\sqrt2&-\sqrt2&-1\end{pmatrix},
+\end{equation*}
+\begin{equation*}
+\vsig_1\cdot\vsig_4=\begin{pmatrix}0&-1&-\sqrt2\\-1&0&-\sqrt2\\-\sqrt2&-\sqrt2&-1\end{pmatrix},\quad
+\vsig_2\cdot\vsig_3=\begin{pmatrix}0&-1&\sqrt2\\-1&0&\sqrt2\\\sqrt2&\sqrt2&-1\end{pmatrix};
+\end{equation*}
+$S=2$: every $\vsig_i\cdot\vsig_j=1$.
+\end{keyresult}
+\paragraph{In the code} neither the colour nor the spin tables are typed in. The program builds the states as vectors in $\mathbb C^{3^N}$ and $\mathbb C^{2^N}$ from the tensors \eqref{eq:tqbasis} and from Clebsch--Gordan coefficients, applies the operators as Kronecker products of Gell-Mann and Pauli matrices, and the tests compare the result with the tables above. Two independent routes, one answer.
+
+% =====================================================================
+\section{The Pauli principle}\label{sec:pauli}
+Quarks of the same flavour are identical fermions: the state must be odd under their exchange. Write the state as space $\times$ spin $\times$ colour $\times$ flavour. For the ground states ($L=0$ everywhere, spatially symmetric under any exchange):
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item $ccc$, $bbb$: colour is antisymmetric ($\epsilon_{abc}$), so space $\times$ spin must be symmetric. The ground state has a totally symmetric spatial function and therefore $S=\frac32$, $J^P=\frac32^+$. An $L=0$ state with $S=\frac12$ needs a spatial function of mixed symmetry, which is a radial excitation; it lies well above.
+\item $QQq$ ($\Xi_{cc}$, $\Omega_{cc}$, \dots) and $QQ\bar q\bar q$: a $QQ$ pair in $\bar3$ (antisymmetric) with a symmetric spatial state must have spin $1$; in $6$ (symmetric) spin $0$. For $T_{cc}=cc\bar u\bar d$ with isospin $0$ (flavour antisymmetric) the $\bar u\bar d$ pair in $3$ must have spin $0$, so the $\bar33$ component has $J^P=1^+$, the quantum numbers that LHCb favours for the $T_{cc}^+$.
+\end{itemize}
+\paragraph{Implementation.} With the permutation $P$ of identical particles and its sign, the antisymmetriser is $\mathcal A=\frac1{|G|}\sum_{P\in G}\sgn(P)P$. Because $H$ commutes with $P$, it is enough to antisymmetrise the ket:
+\begin{equation}\label{eq:antisym}
+\langle\phi_A\chi_a|O|\mathcal A\,\phi_B\chi_b\rangle=\frac1{|G|}\sum_P\sgn(P)\,\langle\phi_A|O_{\rm space}|\phi_{T_P\T BT_P}\rangle\,\langle\chi_a|O_{\rm sc}|P\chi_b\rangle
+\end{equation}
+for an operator that factorises into a spatial and a spin--colour part (a sum of such for a pair potential). $P\chi_b$ is the permuted vector in $\mathbb C^{2^N}\otimes\mathbb C^{3^N}$. Functions that $\mathcal A$ annihilates give zero rows and columns; canonical orthogonalisation removes them.
+
+% =====================================================================
+\section{The four models for $N$ quarks}\label{sec:models}
+
+\subsection{Where the colour factor of the potential comes from}
+One-gluon exchange between colour charges $i$ and $j$ has the amplitude of photon exchange with $e^2\to g^2\,\vF_i\cdot\vF_j$ \cite{dgg}. For a $q\bar q$ singlet $\vF_1\cdot\vF_2=-\frac43$, and the meson potential $-\frac43\as/r$ follows. For any pair,
+\begin{equation}
+V^{\rm OGE}_{ij}=\vF_i\cdot\vF_j\,\frac{\as}{r_{ij}}+\dots=-\tfrac3{16}\,\vlam_i\cdot\vlam_j\,V^{\rm OGE}_{q\bar q}(r_{ij}),
+\end{equation}
+including the Breit--Fermi spin terms, which come from the same amplitude. This is derived.
+
+The confining potential is \emph{not} one-gluon exchange, and its colour dependence is a model choice. We use the same factor (``Casimir scaling''),
+\begin{keyresult}[$N$-body Hamiltonian, Models A and B, $L=0$]
+\begin{equation}\label{eq:HN}
+H=\sum_im_i+T_{\rm int}+\sum_{i<j}\Big(-\tfrac3{16}\vlam_i\cdot\vlam_j\Big)\Big[V_C(r_{ij})+V_{\rm conf}(r_{ij})+c+\frac{32\as}{9\sqrt\pi\,m_im_j}\sum_kw_k\tau_k^3e^{-\tau_k^2r_{ij}^2}\,\vS_i\cdot\vS_j\Big],
+\end{equation}
+with every term the meson potential of the model for the pair $(ij)$: $V_C=-\frac43\as\sum_kw_k\erf(\gamma_kr)/r$ (a point Coulomb for a constant coupling), $V_{\rm conf}=br$ (A) or $\frac b{\mu_s}(1-e^{-\mu_sr})$ (B), and the smeared contact term with the widths $\tau_k$ of the meson model.
+\end{keyresult}
+For a meson, $-\frac3{16}\vlam_1\cdot\vlam_2=1$, and \eqref{eq:HN} is the meson Hamiltonian of the quarkonium notes exactly; the code tests this.
+
+\paragraph{What is a choice, not a derivation.}
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt]
+\item \emph{Casimir scaling of confinement.} Lattice QCD supports it for a static quark and antiquark in different representations \cite{bali}. For three static quarks the lattice finds a Y-shaped string, $\sigma L_{\min}$, with $L_{\min}$ the minimal length joining the three quarks \cite{takahashi}; the pairwise form gives $\frac b2\sum_{i<j}r_{ij}$, and $\frac12\sum r_{ij}\le L_{\min}\le\frac1{\sqrt3}\sum r_{ij}$, so the pairwise form underestimates the Y string by up to $13\%$. The Y potential is not Gaussian-integrable in closed form; it is left as a variant.
+\item \emph{The additive constant.} By \eqref{eq:sumrule} the constant contributes $-\frac3{16}(-\frac83N)c=\frac N2c$: $c$ for a meson, $\frac32c$ for a baryon, $2c$ for a tetraquark. In the physical set $c=0$, so this ambiguity does not enter our numbers.
+\item \emph{Screening of a $qq$ pair.} Model B's screening describes string breaking by a light $q\bar q$ pair. Applying it pair by pair to $qq$ is an extrapolation.
+\item \emph{Colour van der Waals forces.} Between two singlet mesons the pairwise linear potential acts at second order through the $|88\rangle$ component and gives a long-range attraction that QCD does not have. With confined (octet) components weighted down by the energy gap it is small at hadronic distances, but it is a known artefact. A flip-flop or string-flip potential removes it and is a variant for future work.
+\item \emph{Parameters of a mixed-flavour pair.} The meson fits give one parameter set for $c\bar c$ and one for $b\bar b$. A $cb$ pair takes the $B_c$ rule of the quarkonium code: each parameter interpolated as a power law in the pair's reduced mass $m_im_j/(m_i+m_j)$, with the three other rules (linear in $r$, in $\ln r$, in $1/r$) giving an interpolation systematic. A $cc$ pair takes the $c\bar c$ parameters exactly.
+\item \emph{Spin--orbit and tensor terms} vanish in an $L=0$ state of every Jacobi coordinate (they need $\bm L\ne0$ or couple $L=0$ only to $L=2$, which the $L=0$ basis does not contain). The $S$--$D$ mixing they induce is second order and is neglected.
+\end{enumerate}
+
+\subsection{Models C and D}
+The relativized models replace $\sum_i\vp_i^2/2m_i$ by $\sum_i\sqrt{\vp_i^2+m_i^2}$, whose matrix elements are the one-dimensional integrals \eqref{eq:mom}, and multiply the potentials by momentum-dependent factors $(m_im_j/E_iE_j)^{1/2+\epsilon}$. For baryons Capstick and Isgur \cite{capstick} take $E_{i,j}$ at the relative momentum of the pair, $\vp_{ij}=(m_j\vp_i-m_i\vp_j)/(m_i+m_j)$, which is a linear combination of the Jacobi momenta like $\vp_i$, and evaluate the products $f(p)W(r)f(p)$ by closure in the basis, as the quarkonium code does for mesons (its default). Both pieces reduce to formulas of this section, but the closure needs the full momentum-factor matrix in the $N$-body basis; Models C and D for $N>2$ are therefore the next step after Models A and B (v1.5).
+
+% =====================================================================
+\section{Thresholds, compact states and resonances}\label{sec:thresholds}
+
+\subsection{Why the variational method finds the continuum}
+A tetraquark above a two-meson threshold has the two-meson scattering states below or around it. In a finite basis these become discrete levels, the lowest of which approaches the threshold from above as the basis grows (the Hylleraas--Undheim--MacDonald bound). A level is a \emph{bound} state if it stays below the lowest threshold computed in the same model, with the same basis quality, as the basis grows. We always compare with the model's own threshold, $M_{\rm th}=M_{M_1}+M_{M_2}$ from the meson solver with the same parameters: the PDG threshold would mix the model error of the mesons into the binding.
+
+\subsection{Complex scaling}
+\begin{plainwords}
+A resonance is a state with a complex energy $E_R-\ii\Gamma/2$; its wave function grows at large distance, so it is not in the Hilbert space. Rotating the coordinates into the complex plane, $\vr\to\vr e^{\ii\theta}$, turns the growing tail into a decaying one. The bound states do not move, the continuum rotates by $-2\theta$ around each threshold, and a resonance appears as an isolated eigenvalue that does not move with $\theta$ once $\theta$ is large enough to uncover it (the Aguilar--Balslev--Combes theorem).
+\end{plainwords}
+Under $\vxi\to\vxi e^{\ii\theta}$ every pair distance scales the same way, so
+\begin{equation}
+H(\theta)=e^{-2\ii\theta}T_{\rm int}+\sum_{i<j}V_{ij}(r_{ij}e^{\ii\theta}).
+\end{equation}
+For the power laws of Model A with a constant coupling this is exact and cheap: $\langle r^k\rangle\to e^{\ii k\theta}\langle r^k\rangle$, so the Coulomb term is multiplied by $e^{-\ii\theta}$ and the linear term by $e^{\ii\theta}$. The smeared terms need $\erf$ and $e^{-\tau^2r^2}$ at complex argument; the Gaussian contact term $e^{-\tau^2r^2e^{2\ii\theta}}$ stays integrable for $\theta<\pi/4$. The matrix $H(\theta)$ is complex symmetric (not Hermitian), and the eigenvalues are found by a complex symmetric eigensolver after the same canonical orthogonalisation of the (real) overlap matrix.
+
+\paragraph{A diagnostic that needs no complex arithmetic.} The \emph{stabilisation} method varies the range of the basis: continuum levels fall steadily as the basis extends, while a compact state (bound or resonant) stays put. Its colour and spatial structure tells the rest: the weight of $|\bar33\rangle$ versus $|6\bar6\rangle$ (or of $|11\rangle$ versus $|88\rangle$) and the rms distances $\langle r_{ij}^2\rangle^{1/2}$. A molecular state has two compact singlet clusters far apart.
+
+% =====================================================================
+\section{Light quarks and hidden flavour}\label{sec:light}
+For a light quark $v/c\sim1$ and a non-relativistic potential is a parametrisation, not an expansion. The quarkonium fits fix neither a light-quark mass nor the interaction of a light pair, and the interpolation rule of the mixed heavy pairs cannot be extrapolated to a reduced mass of $0.15\GeV$: that would be a model of the light sector made up for the occasion. For systems with light quarks we therefore use a model fitted to the light sector: the AL1 potential \cite{al1},
+\begin{equation}
+V_{ij}=-\tfrac3{16}\vlam_i\cdot\vlam_j\Big[-\frac\kappa r+\lambda r-\Lambda+\frac{2\pi\kappa'}{3m_im_j}\frac{e^{-r^2/x_0^2}}{\pi^{3/2}x_0^3}\vsig_i\cdot\vsig_j\Big],\qquad x_0=A\Big(\frac{2m_im_j}{m_i+m_j}\Big)^{-B},
+\end{equation}
+with $\kappa=0.5069$, $\kappa'=1.8609$, $\lambda=0.1653\GeV^2$, $\Lambda=0.8321\GeV$, $A=1.6553\GeV^{B-1}$, $B=0.2204$, $m_{u,d}=0.315$, $m_s=0.577$, $m_c=1.836$, $m_b=5.227\GeV$. It is our Model A in all but the fit: a constant coupling, linear confinement, a constant, and a smeared contact term whose width depends on the reduced mass. It was fitted to $36$ mesons and $53$ baryons at once and is the standard reference of doubly heavy tetraquark studies, so its published results also test our engine.
+
+\paragraph{Isospin.} In $T_{QQ}=QQ\bar u\bar d$ with isospin $0$ the $\bar u\bar d$ flavour state is antisymmetric. The Pauli principle for the pair (treating $u$ and $d$ as one isospin doublet) then requires a \emph{symmetric} space--spin--colour state. The code takes a sign per group of exchangeable particles: $-1$ for identical fermions, $+1$ for such an isoscalar pair.
+
+The $X(3872)$ sits within $0.1\MeV$ of the $D^0\bar D^{*0}$ threshold. In a pure potential model of $c\bar cq\bar q$ the meson--meson channels are in the basis (the $|1_{14}1_{32}\rangle$ singlets of \S\ref{sec:colour}) but the interaction between two colour-singlet mesons is only the colour van der Waals term, and pion exchange, which matters for a state so close to threshold, is absent. What the model can say is whether a compact $c\bar cq\bar q$ state exists and where; it cannot describe the molecular tail. We state this with every hidden-flavour result.
+
+% =====================================================================
+\section{Tests with exactly known answers}\label{sec:tests}
+Each rung tests one piece; a failure points at one place.
+\begin{enumerate}[leftmargin=1.3em,itemsep=3pt]
+\item \emph{Two-body limit.} With $N=2$ the engine must give the meson levels of the quarkonium code for the same parameters, to the precision of the basis.
+\item \emph{Harmonic forces, any masses.} For $V=\frac12\sum_{i<j}k_{ij}r_{ij}^2=\frac12\vxi\T K\vxi$ with $K=\sum k_{ij}\vw_{ij}\vw_{ij}\T$, the internal Hamiltonian is a set of normal modes with $\omega_a^2$ the eigenvalues of $\Lambda^{-1/2}K\Lambda^{-1/2}$, and $E_0=\frac32\sum_a\omega_a$ exactly. The ground state is the single correlated Gaussian $A_0=\Lambda^{1/2}(\Lambda^{-1/2}K\Lambda^{-1/2})^{1/2}\Lambda^{1/2}$: a one-function basis must reproduce $E_0$ to round-off, and a geometric basis must converge to it from above.
+\item \emph{Coulomb three- and four-body systems.} With $m_i=1$ and $V=\sum q_iq_j/r_{ij}$: the positronium ion Ps$^-$ ($e^-e^-e^+$, electrons in a spin singlet), $E=-0.262005070232980$ a.u.\ \cite{frolov}, and the positronium molecule Ps$_2$, $E=-0.516003790415$ a.u.\ \cite{puchalski}. These test the rearrangement channels, the exchange symmetry and the convergence of the geometric basis on singular potentials. The basis must approach them from above.
+\item \emph{Separated clusters.} Two mesons with the inter-cluster potential switched off: the four-body energy must be the sum of the two meson energies.
+\item \emph{Colour and spin.} The matrices built from Gell-Mann and Pauli matrices against \eqref{eq:tqcolour}, \eqref{eq:hfcolour} and the spin tables; the sum rules.
+\item \emph{A published multiquark model.} The AL1 potential of Semay and Silvestre-Brac, a global fit of light and heavy hadrons, in the same engine (\S\ref{sec:light}): its mesons ($\eta_c$, $J/\psi$, $D$, $D^*$, $\bar B$, $\bar B^*$) within $1\MeV$ of the published values, and the $J^P=1^+$ isoscalar $T_{bb}$, $10493\MeV$ and bound by $151\MeV$ in Ref.~\cite{rvv}.
+\item \emph{Pauli.} For $ccc$ with $S=\frac12$, a totally symmetric spatial function (a correlated Gaussian with $A$ invariant under every permutation) must be annihilated by the antisymmetriser, and the lowest $S=\frac12$ level must lie above the $S=\frac32$ ground state.
+\end{enumerate}
+
+% =====================================================================
+\appendix
+\section{Checks in the Wolfram Language}\label{app:wolfram}
+Every boxed result was checked in a Wolfram kernel; the scripts are in \texttt{docs/audit/multiquark\_checks.wl}.
+\begin{description}[leftmargin=1.5em,itemsep=2pt]
+\item[W1] Overlap, kinetic energy \eqref{eq:kin} with non-diagonal random $A$, $B$ and $\Lambda$, and the pair variance $1/c$: two-dimensional \texttt{NIntegrate} per Cartesian component, relative differences $<4\times10^{-8}$ (the quadrature tolerance).
+\item[W2] $AC^{-1}B=(A^{-1}+B^{-1})^{-1}$: to $2\times10^{-16}$.
+\item[W4] The averages \eqref{eq:avgs}: \texttt{Integrate} and \texttt{FullSimplify}.
+\item[W5] Baryon colour: the singlet is the null space of the total Casimir on $\mathbb C^{27}$; every pair gives $-8/3$.
+\item[W6] Tetraquark and hidden-flavour colour: singlets on $\mathbb C^{81}$, bases from the eigenvectors of $\vlam_1\cdot\vlam_2$ and $\vlam_1\cdot\vlam_3$ with the phases of \eqref{eq:tqbasis}; the matrices \eqref{eq:tqcolour}, \eqref{eq:hfcolour} and the Fierz coefficients.
+\item[W7] Spin: Clebsch--Gordan construction on $\mathbb C^8$ and $\mathbb C^{16}$; the tables of \S\ref{sec:spin}. (A first attempt that did not flatten a Kronecker product permuted particles $2$ and $3$; the sum rules and the diagonal form of $\vsig_1\cdot\vsig_2$ caught it.)
+\end{description}
+
+\begin{thebibliography}{9}
+\bibitem{hkk} E.~Hiyama, Y.~Kino, M.~Kamimura, Prog.\ Part.\ Nucl.\ Phys.\ \textbf{51}, 223 (2003).
+\bibitem{varga} Y.~Suzuki, K.~Varga, \emph{Stochastic Variational Approach to Quantum-Mechanical Few-Body Problems} (Springer, 1998).
+\bibitem{dgg} A.~De~R\'ujula, H.~Georgi, S.~L.~Glashow, Phys.\ Rev.\ D \textbf{12}, 147 (1975); see also the quarkonium notes, \S3.
+\bibitem{bali} G.~S.~Bali, Phys.\ Rev.\ D \textbf{62}, 114503 (2000); Phys.\ Rept.\ \textbf{343}, 1 (2001).
+\bibitem{takahashi} T.~T.~Takahashi, H.~Matsufuru, Y.~Nemoto, H.~Suganuma, Phys.\ Rev.\ Lett.\ \textbf{86}, 18 (2001).
+\bibitem{capstick} S.~Capstick, N.~Isgur, Phys.\ Rev.\ D \textbf{34}, 2809 (1986).
+\bibitem{frolov} A.~M.~Frolov, arXiv:2212.03723 (Ps$^-$ ground state).
+\bibitem{puchalski} M.~Puchalski, A.~Czarnecki, S.~G.~Karshenboim, arXiv:0810.0013 (Ps$_2$ ground state).
+\bibitem{al1} C.~Semay, B.~Silvestre-Brac, Z.\ Phys.\ C \textbf{61}, 271 (1994) (the AL1, AL2, AP1, AP2 potentials); B.~Silvestre-Brac, C.~Semay, Z.\ Phys.\ C \textbf{57}, 273 (1993).
+\bibitem{rvv} J.-M.~Richard, A.~Valcarce, J.~Vijande, arXiv:1910.13394 (AL1 mesons and $T_{QQ}$).
+\bibitem{abc} J.~Aguilar, J.~M.~Combes, Commun.\ Math.\ Phys.\ \textbf{22}, 269 (1971); E.~Balslev, J.~M.~Combes, ibid.\ 280.
+\end{thebibliography}
+\end{document}
