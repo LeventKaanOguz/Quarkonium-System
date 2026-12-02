@@ -149,7 +149,15 @@ state-dependent floor w_i σ_th; the weights are fixed inputs, so the fit's obje
 **Why a theory floor.** PDG errors on the narrow states are 0.006–4 MeV; no potential model is that
 accurate. With PDG errors alone (`--floor 0`) the best fits have χ² ≈ 10⁶ for ν = 4 in c c̄: the
 conventional test rejects every model, and the fit is set by J/ψ and ψ(2S) alone (their weights exceed
-η_c's by 2500), with parameter errors that mean nothing. The floor σ_th is the model's own accuracy:
+η_c's by 2500), with parameter errors that mean nothing.
+
+The floor does not change the data. It is a term of the statistical model: y_i = μ_i(θ) + δ_i + ε_i, with
+ε_i ~ N(0, σ_exp,i²) the measurement and δ_i ~ N(0, σ_th²) what the Hamiltonian leaves out (O(v²) terms,
+open-flavour channels). Without δ the hypothesis under test is "the model is exact to the PDG precision",
+which is false and uninformative. When σ_exp ≪ σ_th the floor equation below reduces to σ_th² = RSS/(N − p),
+the textbook estimate of the residual variance: linearising, Δ = (1 − P)e with P = J(JᵀJ)⁻¹Jᵀ a projector of
+rank p, so E[ΔᵀΔ] = σ² tr(1 − P) = σ²(N − p). The same s² is computed for any straight-line fit with unknown
+noise. The floor σ_th is the model's own accuracy:
 χ²(σ_th) = Δᵀ(V_exp + σ_th² W)⁻¹Δ = ν is solved with the full PDG covariance, and the fit is repeated
 until σ_th converges (Alg. 11.10). The floor sets the relative weights, not the physics: in c c̄ the
 fitted parameters are the same for any σ_th from 2 to 20 MeV, and only their errors scale.
@@ -172,7 +180,9 @@ A second, sharper check: if the omitted term is the misfit, the residual pattern
 The size of the misfit is that of the truncation in both systems; its pattern is not the p⁴ pattern in
 c c̄, so the other omitted terms of the same order (Darwin, orbit-orbit, the 1/m potential) contribute.
 σ_a estimates one term of the truncation, not all of it, and applies to A/B only (C/D have the exact
-kinetic energy). It is a physics diagnostic; the grades use the standard methods of §7b.
+kinetic energy). From v1.3.0 its pooled value over the A/B models of the physical set is the declared mass error
+of §7b (one error for all models, C/D included): it comes from the models' wave functions, not from the PDG
+residuals.
 
 **Goodness of fit with an estimated floor.** With the floor iterated, χ²/ν = 1 holds by construction, so
 the χ² at the fit is no test. The χ² is used in three other ways:
@@ -192,8 +202,9 @@ the χ² at the fit is no test. The χ² is used in three other ways:
   `scaling_rows`).
 
 AIC, BIC and the likelihood-ratio tests need a floor common to the models compared: the sweeps refit every
-model at the declared mass error of §7b (Paule–Mandel pooled over the physical set), and at 10 MeV as a
-sensitivity check.
+model at the declared mass error of §7b (from v1.3.0 the a-priori truncation floor, sweep `apriori`, with
+`apriori_half` and `apriori_double` as its band; up to v1.2.0 Paule–Mandel pooled over the physical set, sweep
+`floor2`), and at 10 MeV as a sensitivity check.
 
 **Parameters.** Positive parameters are fitted in u = ln θ (`src/models/params.cpp`), so the minimiser
 never leaves the physical domain.
@@ -289,7 +300,8 @@ The grades use standard methods only; σ_th itself does not grade.
 | model error of the masses, per model | Paule–Mandel random-effects estimator: χ²(σ_th) = N − p | Paule & Mandel, J. Res. NBS 87, 377 (1982) |
 | its interval | Q-profile: the χ² test inverted | Viechtbauer, Stat. Med. 26, 37 (2007) |
 | misfit at PDG precision | Cochran's Q (χ² with PDG errors only) | Cochran, Biometrics 10, 101 (1954) |
-| **declared mass error** (one for all models) | Paule–Mandel pooled over the physical set, per system | as above |
+| **declared mass error** (one for all models), v1.3.0 | the unabsorbed part R of the first omitted term −⟨p⁴⟩(1/8m₁³ + 1/8m₂³) (truncation test), pooled over the A/B models of the physical set: Σ_m R_mᵀ(V_exp,m + σ²)⁻¹R_m = Σ_m ν_m; band ½×–2× | truncation-error estimates as in EFT: Epelbaum, Krebs & Meißner, EPJA 51, 53 (2015); Furnstahl, Klco, Phillips & Wesolowski, PRC 92, 024005 (2015) |
+| declared mass error, v1.0–v1.2 | Paule–Mandel pooled over the physical set, per system (ensemble χ²/ν = 1 by construction) | Paule & Mandel (1982) |
 | **mass grade** | Pearson χ²/ν and P(χ²_ν ≥ χ²) at the declared error (refit) | Pearson (1900) |
 | **decay grade** | Pearson χ² of the measured widths of the fitted states against the same mass-only fit at the declared error; V = V_exp + V_theory + V_par; in Γ (as registered) and in ln Γ (amended, below) | — |
 | width theory error | scale variation μ = M/4 … M (half the band, correlated within a process) ⊕ O(v²) NRQCD power counting, ⟨v²⟩Γ | Bodwin, Braaten & Lepage, PRD 51, 1125 (1995) |
@@ -331,6 +343,16 @@ z = Φ⁻¹(1 − p/2) of its Holm-adjusted p, √b and m_b − m_c by the dista
 parametric σ, cog − h by |difference| over half its 2σ tolerance, ⟨v²⟩ by 2⟨v²⟩/0.5, a structural failure
 by ∞; ties go to fewer failures, then to the AIC. The grading was added after the results were seen and
 does not change the winner rule. The thresholds are not tuned afterwards.
+
+**Amendment of the declared mass error (v1.3.0, after the v1.0–v1.2 results were seen).** The declared error
+of v1.0–v1.2 was the Paule–Mandel value pooled over the physical set. It is fitted to the residuals of the very
+models it grades, so the ensemble χ²/ν is 1 by construction and the mass grade only ranks a model against the
+ensemble. v1.3.0 declares instead the truncation estimate above, fixed by the omitted physics: c c̄ 15.91 MeV, b b̄
+3.32 MeV (Paule–Mandel: 13.30 and 3.87). Because the change was made after the results were seen, the report gives
+the verdicts at both errors and at ½× and 2× the new one (`analysis/apriori.py`, `docs/report/apriori.md`). A
+truncation estimate carries an O(1) factor (the Darwin, orbit–orbit and 1/m terms are of the same order and are not
+in it), so a mass verdict that flips inside the band is not robust; at the declared error itself no model passes
+both gates, as before.
 
 **Amendment of the decay test (v1.0.0, after the final sweeps).** The registered decay test is linear in
 Γ, and its theory error is proportional to the prediction, σ_th = f Γ_NLO (scale band and ⟨v²⟩Γ). Its pull

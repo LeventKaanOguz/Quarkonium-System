@@ -34,3 +34,15 @@ started from the main-sweep minimum) and the sweep log `sweep-cx.log` (the times
 made with the v1.2.0 release, have no time in the log). `python3 analysis/sweep.py cx -j 2` regenerates them (about 5 h
 on 2 cores, the c-free and fitted-mu_s variants being the slowest). The comparison with the real-basis fits of the
 `main` sweep is made by `gen_cx_all.py` of the paper repository.
+
+## Added in v1.3.0: the physical set at the a-priori declared mass error
+
+`results-v1.3.0-apriori.tar.gz` (`results/apriori`, `results/apriori_half`, `results/apriori_double`) holds the 19
+models of the physical set refitted, each system separately, at the a-priori declared mass error (c c̄ 15.91 MeV,
+b b̄ 3.32 MeV: the unabsorbed −⟨p⁴⟩/8m³ term pooled over the A/B models, `sweep.apriori_floors`), and at half and
+twice it; 114 fits, seeded from the `main` and `floor2` minima of v1.1.0, all converged. It unpacks over the v1.1.0
+archive (whose `main` sweep defines the floor). Then
+
+    python3 analysis/apriori.py   # writes docs/report/apriori.md and data/apriori_mass_tests.csv (no ROOT)
+
+`python3 analysis/sweep.py apriori apriori_half apriori_double -j 2` regenerates the fits (about 10 min on 2 cores).

@@ -285,22 +285,90 @@ def pooled_floors():
     return out
 
 
-def apriori_floors():
-    """The a-priori floors (MeV) per system: the reference model's truncation
-    estimate, i.e. the part of the omitted -<p^4>/8m^3 term its parameters
-    cannot absorb (qgem's truncation test). A common floor fixed before the
-    model comparison, not tuned to it."""
-    js = RES / "main" / f"{REFERENCE}.json"
-    if not js.exists():
-        raise SystemExit(f"a-priori floors: {js} missing (run the main sweep first)")
-    r = json.loads(js.read_text())
-    out = {s["system"]: 1e3 * s["analysis"]["truncation"]["sigma_a_GeV"]
-           for s in r["systems"] if s["system"] in SYSTEMS
-           and "truncation" in s.get("analysis", {})}
-    if set(out) != set(SYSTEMS):
-        raise SystemExit(f"a-priori floors: no truncation test in {js} for "
-                         f"{sorted(set(SYSTEMS) - set(out))}")
+def truncation_blocks(sname, tags=None):
+    """(R, V_exp, w, nu) of every A/B model of the physical set in system
+    `sname`: R_i = trunc_GeV, the part of the omitted kinetic term
+    -<p^4>(1/8m1^3 + 1/8m2^3) that a refit of the model's own values cannot
+    absorb (qgem's truncation test). R is built from the model's wave
+    functions alone; no PDG residual enters it. Models C/D are relativized
+    (no omitted p^4 term) and have none."""
+    import numpy as np
+    tags = tags if tags is not None else [t for t in physical_set() if t[0] in "AB"]
+    out = []
+    for t in tags:
+        r = json.loads((RES / "main" / f"{t}.json").read_text())
+        s = next((x for x in r["systems"] if x["system"] == sname), None)
+        if s is None:
+            continue
+        fit = [x for x in s["states"] if x["in_fit"]]
+        if not fit or any(x.get("trunc_GeV") is None for x in fit):
+            continue
+        out.append((np.array([x["trunc_GeV"] for x in fit]),
+                    np.array(s["V_exp_GeV2"]),
+                    np.array([x.get("floor_w", 1.0) for x in fit]), s["nu"]))
     return out
+
+
+def pooled_floor_of(blocks, target=None):
+    """sigma (GeV) solving sum_m R_m^T (V_m + sigma^2 W_m)^-1 R_m = target
+    (default sum_m nu_m): the Paule-Mandel equation pooled over the blocks.
+    0 if the left side is below the target at sigma = 0."""
+    import numpy as np
+    from scipy import optimize
+    target = sum(b[3] for b in blocks) if target is None else target
+
+    def f(sig):
+        return sum(R @ np.linalg.solve(V + np.diag((sig * w) ** 2), R)
+                   for R, V, w, _ in blocks) - target
+    if f(0.0) <= 0:
+        return 0.0
+    hi = 0.01
+    while f(hi) > 0:
+        hi *= 2
+    return optimize.brentq(f, 0.0, hi, xtol=1e-12)
+
+
+def apriori_floors(intervals=False):
+    """The declared theory error of the masses from v1.3.0 on (MeV), per
+    system: the size of the first omitted relativistic term that the models
+    cannot absorb, pooled over the A/B models of the physical set,
+
+        sum_m R_m^T (V_exp,m + sigma^2 I)^-1 R_m = sum_m nu_m,
+
+    with R_m the truncation residuals of model m (truncation_blocks). It is
+    fixed by the physics the Hamiltonians leave out, not by the PDG
+    residuals, so the Pearson mass test at this error is an absolute test
+    (chi^2/nu is not 1 by construction) and costs no degree of freedom.
+    With intervals=True also the 68 % Q-profile interval of each value
+    (chi^2 of the pooled R between the 84th and 16th percentiles of
+    chi^2_nu): {"ccbar": (value, lo, hi), ...}."""
+    from scipy.stats import chi2
+    out = {}
+    for sname in SYSTEMS:
+        blocks = truncation_blocks(sname)
+        if len(blocks) < 10:
+            raise SystemExit(f"a-priori floor ({sname}): only {len(blocks)} models "
+                             "with a truncation test (run the main sweep first)")
+        nu = sum(b[3] for b in blocks)
+        val = 1e3 * pooled_floor_of(blocks)
+        if intervals:
+            lo = 1e3 * pooled_floor_of(blocks, chi2.ppf(0.84, nu))
+            hi = 1e3 * pooled_floor_of(blocks, chi2.ppf(0.16, nu))
+            out[sname] = (val, lo, hi)
+        else:
+            out[sname] = val
+    return out
+
+
+# the declared error and its sensitivity band: sweep name -> scale factor
+APRIORI_SCALES = {"apriori": 1.0, "apriori_half": 0.5, "apriori_double": 2.0}
+
+
+def apriori_jobs(scale):
+    fl = apriori_floors()
+    return [(f"{t}-{sy}", a + ["--systems", sy, "--floor", f"{scale * fl[sy]:.6g}"] +
+             restarts(t, 4, 0) + seeds(t, ["main", f"floor2:-{sy}"]))
+            for t, a in _cfg() if t in physical_set() for sy in SYSTEMS]
 
 
 def joint_shared(tag):
@@ -418,6 +486,10 @@ def screen_jobs():
 
 
 SWEEPS.update({
+    # v1.3.0: the physical set refitted at the a-priori declared error, and at
+    # half and twice it (the sensitivity band of the mass test)
+    **{name: (lambda sc: (lambda: apriori_jobs(sc)))(sc)
+       for name, sc in APRIORI_SCALES.items()},
     "rep": lambda: [(t, _args_of(t) + restarts(t, 8, 3) + ["--loo"] +
                      seeds(t, ["main"])) for t in REP4],
     "oneloop": oneloop_jobs,
@@ -427,7 +499,8 @@ SWEEPS.update({
 })
 ORDER = ["lm", "minuit", "main", "floor0", "floor", "floor2", "joint", "joint2",
          "widths", "cv", "stats", "nested", "bopt", "bgrid", "shape", "rel",
-         "rep", "oneloop", "cx", "screen", "studies"]
+         "rep", "oneloop", "cx", "screen", "studies",
+         "apriori", "apriori_half", "apriori_double"]
 
 
 def run_one(qgem, sweep, tag, args):

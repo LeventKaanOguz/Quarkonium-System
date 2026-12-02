@@ -100,6 +100,9 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME analysis_sd_sign
              COMMAND ${Python3_EXECUTABLE}
                      ${CMAKE_SOURCE_DIR}/analysis/test_sd_sign.py)
+    add_test(NAME analysis_apriori
+             COMMAND ${Python3_EXECUTABLE}
+                     ${CMAKE_SOURCE_DIR}/analysis/test_apriori.py)
   endif()
 endif()
 

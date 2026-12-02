@@ -1,11 +1,47 @@
 # Heavy-quarkonium spectroscopy across 80 model configurations
 
-*qgem v1.1.0 analysis report (S–D sign fix; see the note below). Every number comes from `analysis/sweep.py` and `analysis/analyze.py` (PyROOT,
+*qgem v1.3.0 analysis report. The declared mass error is new in v1.3.0 (next note); the rest is the v1.1.0 analysis (S–D sign fix; see the second note). Every number comes from `analysis/sweep.py` and `analysis/analyze.py` (PyROOT,
 ROOT 6.40.04). Each table has a CSV in [`data/`](data/), each figure a PDF in [`figures/`](figures/), and all
 generated tables are in [`tables.md`](tables.md). Data: PDG 2026 (`pdg-2026.0.sqlite`). Methods:
 [`../EXPLANATION.md`](../EXPLANATION.md).*
 
-**Note on this revision.** The leptonic width of an S–D mixed ³S₁ state had the D-wave amplitude with the wrong
+**Note on v1.3.0: the declared mass error is now fixed by physics, not by the residuals.** Up to v1.2.0 the
+declared mass error was the Paule–Mandel estimate pooled over the physical set: the σ at which the PDG residuals of
+the 19 models give Σχ² = Σν. The ensemble χ²/ν was therefore 1 by construction, and the mass grade measured each
+model against the ensemble, not against the data. From v1.3.0 the declared error is the size of the first omitted
+relativistic term, −⟨p⁴⟩(1/8m₁³ + 1/8m₂³), that the models cannot absorb by refitting (the truncation test,
+`absorb_shift`), pooled over the 15 A/B models of the physical set (`sweep.apriori_floors`). It is built from the
+models' wave functions; no PDG residual enters it (`analysis/test_apriori.py` checks this). Every model is refitted
+at it and at half and twice it (sweeps `apriori`, `apriori_half`, `apriori_double`; `analysis/apriori.py`,
+[`apriori.md`](apriori.md)):
+
+| | c c̄ | b b̄ |
+|---|---|---|
+| a-priori declared error (68 % interval) | **15.91 MeV** (14.64–17.58) | **3.32 MeV** (3.09–3.60) |
+| Paule–Mandel, pooled residuals (v1.2 rule) | 13.30 MeV | 3.87 MeV |
+| ensemble Σχ²/Σν at the a-priori error | 0.70 (p = 0.98) | 1.30 (p = 0.005) |
+| models passing the mass tests at ½× / 1× / 2× | | 3 / 16 / 19 of 19 |
+| models passing everything at ½× / 1× / 2× | | 0 / 0 / 3 of 19 |
+
+What this shows:
+
+- **The data-estimated error was physical.** The physics estimate and the residual estimate agree within 17 % in both
+  systems (ratios 0.84 and 1.17). In b b̄ the models miss by 14 % more than the p⁴ term alone predicts (√1.30): the Darwin, orbit–orbit and
+  1/m terms are of the same order and are not in the estimate. In c c̄ the p⁴ term slightly overestimates the misfit.
+- **No model passes at the declared error,** as before. The best compromise is B frozen smeared (worst failure
+  1.96σ: Γ_γγ(χ_c0), log form, c c̄), with B APT smeared (2.08σ) and B APT (2.19σ, Υ(3S) width) within 0.25σ of it:
+  the ranking among the screened models is not stable under the choice of the declared error, and should not be read
+  as a preference.
+- **The mass verdict depends strongly on the declared error:** 3, 16 and 19 of 19 models pass the mass tests at
+  ½×, 1× and 2×. At 2× three models pass everything (A const smeared, B APT smeared, B frozen smeared), because the
+  parametric errors that enter the decay test grow with the declared error too. A truncation estimate is uncertain by
+  a factor of order one, so the mass test alone cannot rank these models; the decays and the physics checks do.
+
+The rest of this report (Summary through §7) is the v1.1.0 analysis at the Paule–Mandel error and still features
+B APT; its conclusions about the decays, the string tension and the states above threshold do not depend on the
+declared mass error.
+
+**Note on the v1.1.0 revision.** The leptonic width of an S–D mixed ³S₁ state had the D-wave amplitude with the wrong
 sign (`width_ee_SD`, now fixed; derived and tested in `analysis/test_sd_sign.py`, CHANGELOG). It touches Γ_ee of
 J/ψ, ψ(2S), ψ(3770), … and Υ(nS) in the 12 physical-set models whose Hamiltonian contains S–D mixing (smeared
 A/B, all of C/D); first-order A/B and masses are not affected. The stored `widths` and `decay_benchmark` blocks of
@@ -127,7 +163,7 @@ All grades use standard, published tests; references are in [`../EXPLANATION.md`
 
 | quantity | method |
 |---|---|
-| declared theory error of the masses | Paule–Mandel random-effects estimator (Paule and Mandel 1982), solved with the full PDG covariance and **pooled over the physical set**: c c̄ **13.30 MeV**, b b̄ **3.87 MeV**. Every model is refitted at this one error, which favours none of them. |
+| declared theory error of the masses | **v1.3.0:** the truncation estimate (unabsorbed −⟨p⁴⟩/8m³ term) pooled over the A/B models of the physical set: c c̄ **15.91 MeV**, b b̄ **3.32 MeV**, with ½× and 2× as a sensitivity band (note at the top). **v1.0–v1.2 (this section):** Paule–Mandel random-effects estimator (Paule and Mandel 1982), solved with the full PDG covariance and pooled over the physical set: c c̄ 13.30 MeV, b b̄ 3.87 MeV. Either way every model is refitted at one error, which favours none of them. |
 | interval of a model's own floor | Q-profile (Viechtbauer 2007): the χ² test inverted |
 | goodness of fit, masses | Pearson χ²/ν and p = P(χ²_ν ≥ χ²) at the declared error |
 | goodness of fit, decays | Pearson χ² of the measured widths against the mass-only fit, which never saw them: linear in Γ, and in ln Γ (§2.3) |
