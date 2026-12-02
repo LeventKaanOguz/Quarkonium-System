@@ -75,7 +75,9 @@ def rms(xs):
     return math.sqrt(sum(x * x for x in xs) / len(xs)) if xs else float("nan")
 
 
-def write_csv(name, rows, keys=None):
+def write_csv(name, rows, keys=None, fmt=".6g"):
+    """Rows to docs/report/data/<name>; floats with the format fmt (the tables
+    that are typeset again from the CSV use more digits, so that they round once)."""
     if not rows:
         return
     keys = keys or list(dict.fromkeys(k for r in rows for k in r))  # union, in order
@@ -84,7 +86,7 @@ def write_csv(name, rows, keys=None):
         w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
         w.writeheader()
         for r in rows:
-            w.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v)
+            w.writerow({k: (format(v, fmt) if isinstance(v, float) else v)
                         for k, v in r.items() if k in keys})
 
 

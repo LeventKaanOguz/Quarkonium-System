@@ -176,11 +176,17 @@ build/release/qgem_few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 
     --basis 6,0.05,6 --rmax-cluster 12 --random 200 --mass-scale 1
 python3 analysis/multiquark.py -j 2   # every A/B model of the physical set -> docs/report/multiquark.md
 python3 analysis/al1_light.py         # light-quark systems in AL1 -> docs/report/al1.md
+python3 analysis/multiquark_tex.py    # the tables of the notes, from the CSVs of the two scripts
 ```
+
+What comes out: the triply heavy baryons Ω_ccc, Ω_bbb, Ω_ccb, Ω_bbc of the 15 models agree with lattice QCD to about
+one lattice error (≈ 20 MeV) or better; no cc c̄c̄ or bb b̄b̄ tetraquark is bound (the lowest levels are two-meson
+continuum states, shown by a stabilisation test); in AL1 the engine reproduces the published mesons and the deeply
+bound T_bb. Reports: [multiquark](docs/report/multiquark.md), [AL1](docs/report/al1.md).
 
 Derivations: [docs/notes/multiquark_gem_notes.pdf](docs/notes/multiquark_gem_notes.pdf). The engine is tested against
 exact answers (harmonic forces, the positronium ion and molecule, the meson solver for N = 2, the published AL1 mesons).
-Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confinement (ROADMAP M39, M40).
+Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confinement (ROADMAP M42, M43).
 
 ## Layout
 
