@@ -159,6 +159,35 @@ minutes; `python3 examples/test_medium_dissociation.py` checks it against the Co
 screening. The spin terms of the fit are not carried into the medium, and the conversion of μ to a temperature (`--g`,
 `--nf`) is indicative only. Section XI of the paper describes the result.
 
+## Baryons and tetraquarks (v1.4)
+
+`qgem_few` solves three- and four-quark systems with the same method: correlated Gaussians in Jacobi coordinates
+(Hiyama rearrangement channels plus a fully correlated set), colour and spin built from explicit tensors, the Pauli
+principle, and complex scaling for resonances. Models A and B are extended with the colour factor −3/16 λᵢ·λⱼ on every
+pair and **the parameters of the meson fits, with no new parameter**; systems with light quarks use the AL1 potential,
+a published global fit, because the quarkonium fits fix no light-quark parameter.
+
+```bash
+# Omega_ccc in Model A (APT coupling, smeared spin terms), parameters of the c c-bar fit
+build/release/qgem_few --model A --running apt --spin smeared \
+    --theta c:1.66806,1.96572,0.116956,0,1.53957,0.1 --particles c,c,c --S 1.5
+# T_bb in AL1 (isospin 0), ranges scaled with the reduced mass
+build/release/qgem_few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 --isospin0 2,3 \
+    --basis 6,0.05,6 --rmax-cluster 12 --random 200 --mass-scale 1
+python3 analysis/multiquark.py -j 2   # every A/B model of the physical set -> docs/report/multiquark.md
+python3 analysis/al1_light.py         # light-quark systems in AL1 -> docs/report/al1.md
+python3 analysis/multiquark_tex.py    # the tables of the notes, from the CSVs of the two scripts
+```
+
+What comes out: the triply heavy baryons Ω_ccc, Ω_bbb, Ω_ccb, Ω_bbc of the 15 models agree with lattice QCD to about
+one lattice error (≈ 20 MeV) or better; no cc c̄c̄ or bb b̄b̄ tetraquark is bound (the lowest levels are two-meson
+continuum states, shown by a stabilisation test); in AL1 the engine reproduces the published mesons and the deeply
+bound T_bb. Reports: [multiquark](docs/report/multiquark.md), [AL1](docs/report/al1.md).
+
+Derivations: [docs/notes/multiquark_gem_notes.pdf](docs/notes/multiquark_gem_notes.pdf). The engine is tested against
+exact answers (harmonic forces, the positronium ion and molecule, the meson solver for N = 2, the published AL1 mesons).
+Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confinement (ROADMAP M42, M43).
+
 ## Layout
 
 | path | contents |
@@ -169,8 +198,9 @@ screening. The spin terms of the fit are not carried into the medium, and the co
 | `src/models` | parameters, matrix cache, models A/B (`nr_model`), C/D (`gi_model`), running couplings |
 | `src/solve`, `src/obs`, `src/hyper` | levels and tracking; observables; basis optimisation and convergence |
 | `src/data`, `src/fit`, `src/stats` | PDG reader; χ², minimisers, theory floor, cross-validation; bootstrap, MCMC |
+| `src/few` | N-body (N = 2–4) Gaussian expansion: Jacobi coordinates, correlated Gaussians, colour and spin, Pauli, complex scaling; Models A/B and AL1 for N quarks |
 | `src/root` | optional ROOT bridge: Minuit2 Migrad/Hesse/Minos |
-| `src/report`, `src/apps` | the end-to-end run and the `qgem` CLI |
+| `src/report`, `src/apps` | the end-to-end run and the `qgem` CLI; `qgem_few` (baryons, tetraquarks) |
 | `config/` | which PDG state is which model level |
 | `tests/` | GoogleTest (`root/`: ROOT build; `validation/`: slow statistics suite) |
 | `examples/` | an application of the stored wave functions: quarkonium in a Debye-screened medium (`medium_dissociation.py`, test `test_medium_dissociation.py`) |

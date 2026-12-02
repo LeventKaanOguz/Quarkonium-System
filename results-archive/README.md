@@ -46,3 +46,18 @@ archive (whose `main` sweep defines the floor). Then
     python3 analysis/apriori.py   # writes docs/report/apriori.md and data/apriori_mass_tests.csv (no ROOT)
 
 `python3 analysis/sweep.py apriori apriori_half apriori_double -j 2` regenerates the fits (about 10 min on 2 cores).
+
+## Added in v1.4.0: baryons and tetraquarks
+
+`results-v1.4.0-multiquark.tar.gz` holds the runs of `qgem_few`: `results/multiquark/<tag>.json` (the 15 A/B models of
+the physical set: mesons, triply heavy baryons with the four interpolation rules, all-heavy tetraquarks, and for the
+representative `A-apt-coff-smeared` the larger basis), `results/multiquark/stabilisation.json` (the S = 0 tetraquarks
+with the range of the meson–meson coordinate 8–60 fm, and the mesons in the four-body basis), `results/al1/al1.json`
+(AL1 mesons, doubly heavy baryons, T_cc, T_bb, T_bc, c c̄ u ū at two basis sizes) and `results/csm` (complex scaling
+of cc c̄c̄, S = 0 and 2, θ = 0.15 and 0.25; `run.sh` has the command lines). It unpacks next to the v1.1.0 archive,
+whose `main` sweep gives the parameters. Then, with `build/release/qgem_few` built,
+
+    python3 analysis/multiquark.py && python3 analysis/al1_light.py && python3 analysis/multiquark_tex.py
+
+rewrite `docs/report/multiquark.md`, `docs/report/al1.md`, their CSVs and `docs/notes/tables/` from the JSON without
+running the engine (the scripts reuse every cached run; delete the JSON to recompute: about 3 h on 2 cores).

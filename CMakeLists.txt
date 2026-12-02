@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 1.3.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 1.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -71,6 +71,9 @@ target_compile_definitions(qgem_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}
 # Reproducible studies that evaluate a model at given parameters (no fit).
 add_executable(qgem_study src/apps/study.cpp)
 target_link_libraries(qgem_study PRIVATE qgem)
+# Baryons and tetraquarks of Models A/B from the meson-fit parameters.
+add_executable(qgem_few src/apps/qgem_few.cpp)
+target_link_libraries(qgem_few PRIVATE qgem)
 
 enable_testing()
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
@@ -78,7 +81,16 @@ add_executable(qgem_tests ${TEST_SOURCES})
 target_link_libraries(qgem_tests PRIVATE qgem GTest::gtest_main)
 target_compile_definitions(qgem_tests PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 include(GoogleTest)
-gtest_discover_tests(qgem_tests)
+# The few-body variational tests with hundreds of correlated Gaussians take
+# seconds in Release and tens of minutes in an unoptimised sanitizer build; they
+# carry the label "heavy", which the asan test preset leaves out. The other
+# few-body tests run every code path (three and four bodies, colour, Pauli,
+# complex scaling) under the sanitizers.
+set(QGEM_HEAVY_TESTS
+    "FewSystem.PositroniumNegativeIon:FewSystem.PositroniumMolecule:FewSystem.SeparatedClustersGiveTheThreshold:FewComplexScaling.ThreeBodyOscillatorIsThetaIndependent"
+)
+gtest_discover_tests(qgem_tests TEST_FILTER "-${QGEM_HEAVY_TESTS}")
+gtest_discover_tests(qgem_tests TEST_FILTER "${QGEM_HEAVY_TESTS}" PROPERTIES LABELS heavy)
 
 if(ROOT_FOUND)
   add_executable(qgem_root_tests tests/root/test_minuit2.cpp)
