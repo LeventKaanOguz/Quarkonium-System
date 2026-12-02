@@ -91,7 +91,7 @@ TEST(Test4, SandwichedCoulombByClosureAndByTheTwoStepMethod) {
     Eigen::SelfAdjointEigenSolver<Mat> es(Hp);
     // notes: GEM n = 30 closure 3.0335728, 3.6863728, 4.1247409 (their basis
     // range is not stated; the 3S level moves by ~1e-6 with rmax, see the scan
-    // in docs/VALIDATION.md); this basis gives 4.1247402
+    // in docs/VALIDATION.md of v1.4.0); this basis gives 4.1247402
     const double expect_closure[] = {3.0335728, 3.6863728, 4.1247409};
     for (int k = 0; k < 3; ++k) {
       EXPECT_NEAR(es.eigenvalues()(k), expect_closure[k], 1.5e-6)

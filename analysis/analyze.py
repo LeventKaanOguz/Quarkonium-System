@@ -59,7 +59,7 @@ def selection_text(rows, win, best):
             "0.44 ± 0.04 GeV (lattice), 1P centre of gravity − h at the PDG value, "
             "⟨v²⟩ < 0.5; each within 2σ. Among those, the lowest AIC = χ²_masses + "
             "χ²_decays + 2p. The rule and its thresholds were fixed before the final "
-            "sweeps (docs/EXPLANATION.md). Amendment, made after the results were seen: "
+            "sweeps (docs/EXPLANATION.md of v1.4.0). Amendment, made after the results were seen: "
             "the registered decay test is linear in Γ with a theory error ∝ Γ_NLO, so its "
             "pull is bounded below by −1/f and it cannot reject an overprediction. Gate 1 "
             "now requires both the registered linear test and the same test on "

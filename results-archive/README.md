@@ -1,4 +1,14 @@
-# Archive of the fit results (v1.1.0)
+# Archive of the fit results
+
+From v2.0 the archives are not kept in the git tree: each release attaches its archive as a GitHub Release asset (and
+Zenodo keeps a copy with the DOI of that version). The archives of v1.1.0–v1.4.0 stay in the tree of their tags, e.g.
+
+    git checkout v1.4.0 -- results-archive        # restores the v1.x archives and SHA256SUMS
+    (cd results-archive && sha256sum -c SHA256SUMS)
+
+The sections below describe the v1.x archives as they were released.
+
+## v1.1.0
 
 `results-v1.1.0.tar.gz` holds the logged output of every fit of the paper: one JSON file per configuration
 (parameters, covariances, masses, widths, convergence checks) and its printed table, for each sweep of
