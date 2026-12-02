@@ -42,8 +42,8 @@ are compared by a full statistical analysis.
 - **Above the open-flavour threshold** every model misses by 30–100 MeV, the size of the coupled-channel shifts
   these models omit.
 
-**Documentation:** [analysis report](docs/report/REPORT.md) · [method](docs/EXPLANATION.md) ·
-[verification map](docs/VALIDATION.md) · [roadmap](ROADMAP.md) · [lecture notes](docs/notes/quarkonium_gem_notes.pdf)
+**Documentation:** [analysis report](docs/report/REPORT.md) · [plan](PLAN.md) · [roadmap](ROADMAP.md) · method, verification map and lecture notes of v1.x:
+[EXPLANATION](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md), [VALIDATION](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/VALIDATION.md), [notes](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/notes/quarkonium_gem_notes.pdf)
 
 ## Models
 
@@ -145,8 +145,7 @@ flowchart TD
   R --> W["pre-registered selection:<br/>observables + physics →<br/>winner or best compromise"]
 ```
 
-Detailed chart: [docs/figures/algorithm.svg](docs/figures/algorithm.svg); walk-through:
-[docs/EXPLANATION.md](docs/EXPLANATION.md).
+Detailed chart and walk-through of v1.x: [algorithm.svg](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/figures/algorithm.svg), [EXPLANATION.md](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md).
 
 ## Example: the stored wave functions in a hot medium
 
@@ -184,7 +183,7 @@ one lattice error (≈ 20 MeV) or better; no cc c̄c̄ or bb b̄b̄ tetraquark i
 continuum states, shown by a stabilisation test); in AL1 the engine reproduces the published mesons and the deeply
 bound T_bb. Reports: [multiquark](docs/report/multiquark.md), [AL1](docs/report/al1.md).
 
-Derivations: [docs/notes/multiquark_gem_notes.pdf](docs/notes/multiquark_gem_notes.pdf). The engine is tested against
+Derivations of v1.4: [multiquark_gem_notes.pdf](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/notes/multiquark_gem_notes.pdf); the v2 notes are in preparation. The engine is tested against
 exact answers (harmonic forces, the positronium ion and molecule, the meson solver for N = 2, the published AL1 mesons).
 Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confinement (ROADMAP M42, M43).
 
@@ -205,7 +204,7 @@ Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confi
 | `tests/` | GoogleTest (`root/`: ROOT build; `validation/`: slow statistics suite) |
 | `examples/` | an application of the stored wave functions: quarkonium in a Debye-screened medium (`medium_dissociation.py`, test `test_medium_dissociation.py`) |
 | `analysis/` | sweep driver; statistics (`model_selection.py`), tables, figures, report driver |
-| `docs/` | report, method, verification map, algorithm chart, lecture notes |
+| `docs/report/` | the analysis report: tables, figures, CSVs and the LaTeX tables the papers input |
 
 Units: GeV and GeV⁻¹, ħ = c = 1.
 

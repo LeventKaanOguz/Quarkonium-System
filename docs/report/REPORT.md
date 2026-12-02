@@ -3,7 +3,7 @@
 *qgem v1.3.0 analysis report. The declared mass error is new in v1.3.0 (next note); the rest is the v1.1.0 analysis (S–D sign fix; see the second note). Every number comes from `analysis/sweep.py` and `analysis/analyze.py` (PyROOT,
 ROOT 6.40.04). Each table has a CSV in [`data/`](data/), each figure a PDF in [`figures/`](figures/), and all
 generated tables are in [`tables.md`](tables.md). Data: PDG 2026 (`pdg-2026.0.sqlite`). Methods:
-[`../EXPLANATION.md`](../EXPLANATION.md).*
+[`EXPLANATION.md` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md).*
 
 **Note on v1.3.0: the declared mass error is now fixed by physics, not by the residuals.** Up to v1.2.0 the
 declared mass error was the Paule–Mandel estimate pooled over the physical set: the σ at which the PDG residuals of
@@ -133,7 +133,7 @@ these three cases alike; the worst-failure rule does not. Sections 5–7 and the
 
 ### 1.2 Configurations
 
-The sweep covers 80 configurations; [`../EXPLANATION.md`](../EXPLANATION.md) describes the models.
+The sweep covers 80 configurations; [`EXPLANATION.md` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md) describes the models.
 
 - **A** (Cornell) and **B** (screened Cornell), crossed with:
   - four couplings: const, GI running, frozen, APT;
@@ -159,7 +159,7 @@ b b̄, is off by 3.4 MeV and lies outside the physical set.
 
 ### 2.1 Standard methods
 
-All grades use standard, published tests; references are in [`../EXPLANATION.md`](../EXPLANATION.md) §7b.
+All grades use standard, published tests; references are in [`EXPLANATION.md` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md) §7b.
 
 | quantity | method |
 |---|---|
@@ -179,7 +179,7 @@ model passes that model by construction.
 ### 2.2 The selection rule (pre-registered)
 
 The rule and its thresholds were fixed before the 80-configuration sweeps. They are in `analysis/selection.py`
-and in [`../EXPLANATION.md`](../EXPLANATION.md). The gate 2 thresholds were set while prototyping on one model
+and in [`EXPLANATION.md` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md). The gate 2 thresholds were set while prototyping on one model
 (A APT smeared), before the sweeps reported here.
 
 **Gate 1, observables.** No rejection at α = 0.05, after Holm's correction, of four Pearson χ² tests:

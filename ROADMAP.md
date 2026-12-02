@@ -1,8 +1,8 @@
 # Roadmap
 
-Source: `docs/notes/quarkonium_gem_notes.pdf`, §11.13 (milestones) and §12.2 (reference numbers).
+Source: [`quarkonium_gem_notes.pdf` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/notes/quarkonium_gem_notes.pdf), §11.13 (milestones) and §12.2 (reference numbers).
 Rule: a step is done only when its test passes. Every reference number comes from the notes (computed independently of
-this code) or from an independent method; see [`docs/VALIDATION.md`](docs/VALIDATION.md) for the full map.
+this code) or from an independent method; see [`VALIDATION.md` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/VALIDATION.md) for the full map.
 
 | | Step | Done when | |
 |---|---|---|---|

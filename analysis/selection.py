@@ -1,5 +1,5 @@
 """The pre-registered model-selection rule (fixed before the final sweeps; see
-docs/EXPLANATION.md, "Model selection"), with one amendment made after the
+docs/EXPLANATION.md of v1.4.0, "Model selection"), with one amendment made after the
 results were seen (below). A model wins only if it
 
   Gate 1 - reproduces the observables: no rejection, at alpha = 0.05 after

@@ -2,7 +2,7 @@
 """LaTeX tables of the multiquark notes from the analysis CSVs (no number is
 typed by hand). Reads docs/report/data/multiquark_baryons.csv,
 multiquark_tetraquarks.csv and al1_four_body.csv; writes
-docs/notes/tables/mq_*.tex, which multiquark_gem_notes.tex inputs.
+docs/report/tex/mq_*.tex, which the notes input.
 Run after analysis/multiquark.py and analysis/al1_light.py."""
 import csv
 import math
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "report" / "data"
-OUT = ROOT / "docs" / "notes" / "tables"
+OUT = ROOT / "docs" / "report" / "tex"
 BAR = [("ccc-S1.5", r"$\Omega_{ccc}$ ($\frac32^+$)"), ("bbb-S1.5", r"$\Omega_{bbb}$ ($\frac32^+$)"),
        ("ccb-S0.5", r"$\Omega_{ccb}$ ($\frac12^+$)"), ("ccb-S1.5", r"$\Omega_{ccb}$ ($\frac32^+$)"),
        ("bbc-S0.5", r"$\Omega_{bbc}$ ($\frac12^+$)"), ("bbc-S1.5", r"$\Omega_{bbc}$ ($\frac32^+$)")]
