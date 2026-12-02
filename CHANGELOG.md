@@ -8,6 +8,43 @@ line and its JSON output.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
+Baryons and tetraquarks: an N-body Gaussian expansion (N = 2–4) with the derivations, and the first predictions of
+the fitted models for three- and four-quark systems.
+
+### Added
+
+- **few** (`src/few`): Jacobi coordinates of N particles of any masses (K- and H-type sets); L = 0 correlated
+  Gaussians exp(−ξᵀAξ/2) with the closed-form overlap, kinetic energy, pair averages (every pair potential reduces to a
+  one-dimensional Gaussian average of the two-body potential) and single-particle momentum averages; Hiyama
+  rearrangement channels plus a reproducible set of fully correlated Gaussians (the l = 0 channel functions alone stall
+  at 1.2·10⁻⁴ a.u. for Ps⁻, see the notes); ranges scaled with the reduced mass of each coordinate (`--mass-scale`);
+  colour singlets of q q̄, qqq, QQq̄q̄ and QQ̄qq̄ from explicit tensors and spin states from Clebsch–Gordan
+  coefficients, with λᵢ·λⱼ and σᵢ·σⱼ from Gell-Mann and Pauli matrices; the (anti)symmetriser per group of
+  exchangeable particles (identical fermions, or an isospin-0 pair); colour weights and orbit-averaged rms radii of
+  every level; complex scaling r → r e^{iθ} for resonances (`--csm`).
+- **few**: Models A/B for N quarks: every pair carries the meson potential of the model with −3/16 λᵢ·λⱼ (L = 0:
+  central and smeared contact terms), with the parameters of the meson fits (mixed-flavour pairs by the B_c
+  interpolation rules, rules 1–3 for the systematic); the AL1 potential of Semay and Silvestre-Brac for systems with
+  light quarks, which the quarkonium fits cannot fix.
+- **apps**: `qgem_few` (one JSON object per run).
+- **analysis**: `multiquark.py` (baryons QQQ′ and all-heavy tetraquarks of the 15 A/B models of the physical set, with
+  the model's own thresholds from the same engine) and `al1_light.py` (doubly heavy baryons, T_cc, T_bb, T_bc and
+  c c̄ u ū in AL1); `docs/report/multiquark.md`, `docs/report/al1.md`.
+- **docs**: `docs/notes/multiquark_gem_notes.tex` (and PDF), the derivations: Jacobi coordinates, correlated Gaussians,
+  colour from Casimirs and explicit tensors, spin, the Pauli principle, the N-body Hamiltonians and what in them is a
+  model choice, thresholds and complex scaling, light quarks, the test ladder; `docs/audit/multiquark_checks.wl`, the
+  Wolfram Language checks of every boxed formula.
+- **tests** (`tests/test_few.cpp`, 20): harmonic forces exact for unequal masses (energy and rms radii); Ps⁻
+  (−0.262005070232980 a.u., Frolov) to 4·10⁻⁷ a.u. from above; Ps₂ (−0.516003790415 a.u.) bound and 1.5·10⁻³ a.u. from
+  above; N = 2 equals the meson solver of qgem to 10⁻⁸ GeV (constant and GI couplings, ¹S₀ and ³S₁); the colour and spin
+  tables and sum rules; the Pauli principle; separated clusters give the threshold; AL1 mesons within 1 MeV of the
+  published table; complex scaling (free motion turns by exactly −2θ, the three-body oscillator and confined mesons of
+  Models A and B do not move).
+
+RESULTS_PLACEHOLDER
+
 ## [1.3.0] - 2026-12-02
 
 The declared theory error of the masses is now fixed by the physics the models omit, not by their residuals.

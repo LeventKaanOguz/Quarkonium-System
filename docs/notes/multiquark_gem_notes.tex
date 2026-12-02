@@ -422,7 +422,14 @@ Under $\vxi\to\vxi e^{\ii\theta}$ every pair distance scales the same way, so
 \begin{equation}
 H(\theta)=e^{-2\ii\theta}T_{\rm int}+\sum_{i<j}V_{ij}(r_{ij}e^{\ii\theta}).
 \end{equation}
-For the power laws of Model A with a constant coupling this is exact and cheap: $\langle r^k\rangle\to e^{\ii k\theta}\langle r^k\rangle$, so the Coulomb term is multiplied by $e^{-\ii\theta}$ and the linear term by $e^{\ii\theta}$. The smeared terms need $\erf$ and $e^{-\tau^2r^2}$ at complex argument; the Gaussian contact term $e^{-\tau^2r^2e^{2\ii\theta}}$ stays integrable for $\theta<\pi/4$. The matrix $H(\theta)$ is complex symmetric (not Hermitian), and the eigenvalues are found by a complex symmetric eigensolver after the same canonical orthogonalisation of the (real) overlap matrix.
+For the power laws of Model A with a constant coupling this is exact and cheap: $\langle r^k\rangle\to e^{\ii k\theta}\langle r^k\rangle$, so the Coulomb term is multiplied by $e^{-\ii\theta}$ and the linear term by $e^{\ii\theta}$. The smeared terms need $\erf$ and $e^{-\tau^2r^2}$ at complex argument; the Gaussian contact term $e^{-\tau^2r^2e^{2\ii\theta}}$ stays integrable for $\theta<\pi/4$. The matrix $H(\theta)$ is complex symmetric (not Hermitian), and the eigenvalues are found by a complex eigensolver after the same canonical orthogonalisation of the (real) overlap matrix. In closed form, with principal branches (valid for $\theta<\pi/4$):
+\begin{equation}
+\langle r^k\rangle\to e^{\ii k\theta}\langle r^k\rangle,\qquad
+\Big\langle\frac{\erf(\tau re^{\ii\theta})}{re^{\ii\theta}}\Big\rangle_c=\frac{2\tau}{\sqrt\pi}\sqrt{\frac{c}{c+2\tau^2e^{2\ii\theta}}},\qquad
+\langle e^{-\beta r^2e^{2\ii\theta}}\rangle_c=\Big(\frac{c}{c+2\beta e^{2\ii\theta}}\Big)^{3/2},
+\end{equation}
+the analytic continuations of \eqref{eq:avgs}; the screened $e^{-\mu re^{\ii\theta}}$ is integrated numerically along real $r$.
+\paragraph{Tests} (\texttt{FewComplexScaling}): with no potential every eigenvalue turns by exactly $-2\theta$ and keeps its modulus ($10^{-10}$); the confined mesons of Models A and B, whose levels are all bound, do not move ($2\times10^{-6}\GeV$ for the two lowest levels at $\theta=0.1$ and $0.3$, covering the erf, Gaussian, linear and screened terms); the three-body oscillator stays at its exact energy. The last one shows the price of complex scaling with real Gaussians: the rotated ground state is a Gaussian of complex width, which they approach more slowly than the real one ($2.9\times10^{-4}$ with $9$ functions per coordinate against $8\times10^{-6}$ unrotated; $3.7\times10^{-6}$ with $12$).
 
 \paragraph{A diagnostic that needs no complex arithmetic.} The \emph{stabilisation} method varies the range of the basis: continuum levels fall steadily as the basis extends, while a compact state (bound or resonant) stays put. Its colour and spatial structure tells the rest: the weight of $|\bar33\rangle$ versus $|6\bar6\rangle$ (or of $|11\rangle$ versus $|88\rangle$) and the rms distances $\langle r_{ij}^2\rangle^{1/2}$. A molecular state has two compact singlet clusters far apart.
 
