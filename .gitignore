@@ -62,3 +62,7 @@ dist/
 
 # --- Old holding folders (kept on disk only) ---
 /_archive-*/
+
+# --- Logs of scripts/run.sh, toolchain wrapper of scripts/bootstrap.sh ---
+/logs/
+/scripts/env.sh

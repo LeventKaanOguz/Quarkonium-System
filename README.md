@@ -208,6 +208,17 @@ Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confi
 
 Units: GeV and GeV⁻¹, ħ = c = 1.
 
+## Long runs on another machine
+
+On a machine without admin rights (e.g. a group server with Ubuntu 22.04) or with a recent system toolchain:
+
+```bash
+git clone https://github.com/LeventKaanOguz/Quarkonium-System && cd Quarkonium-System
+scripts/bootstrap.sh                 # toolchain in ~/.qs if needed (micromamba, conda-forge), build, fast tests
+cp /path/to/pdg-2026.0.sqlite data/  # the PDG file (not redistributed)
+scripts/run.sh sweep main            # background job on all cores, log in logs/; rerun the same command to resume
+```
+
 ## Citation and license
 
 Altuğ Özpineci and Levent Kaan Oğuz. See [CITATION.cff](CITATION.cff). Released under the [MIT license](LICENSE).
