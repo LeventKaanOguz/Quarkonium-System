@@ -22,6 +22,9 @@
 #include "api/engine.hpp"
 #include "api/value.hpp"
 #include "data/pdg.hpp"
+#ifdef QGEM_HAVE_ROOT
+#include "root/figures.hpp"
+#endif
 
 namespace {
 
@@ -133,12 +136,20 @@ int report(int argc, char** argv) {
       throw std::invalid_argument("bad option " + key);
     (key == "--out" ? out : pdg) = argv[i + 1];
   }
-  const auto r =
-      qgem::analysis::build_report(qgem::analysis::load_sweeps(results), pdg);
+  const auto sweeps = qgem::analysis::load_sweeps(results);
+  const auto r = qgem::analysis::build_report(sweeps, pdg);
   qgem::analysis::write_report(r, out);
   std::cout << "report in " << out << ": " << r.tables.size() << " tables, "
             << (r.has_winner ? "winner " : "best compromise ") << r.selected
             << "\n";
+#ifdef QGEM_HAVE_ROOT
+  const int n = qgem::figures::write_figures(r, sweeps, out);
+  const std::string file = results + "/qgem_sweep.root";
+  qgem::figures::write_root_file(r, sweeps, file);
+  std::cout << n << " figures in " << out << "/figures, " << file << "\n";
+#else
+  std::cout << "no figures: built without CERN ROOT\n";
+#endif
   return 0;
 }
 
