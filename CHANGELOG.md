@@ -21,9 +21,17 @@ Documentation and packaging.
   `examples/consumer`; `scripts/install-smoke.sh`, run by the CI.
 - `QS_ROOT`: the directory that holds `config/`, if not the source tree or the installation.
 - A workflow that drafts a GitHub release, with notes and archives, when a version tag is pushed.
+- `docs/report/states.md` and `data/states.csv`: every state of every model.
+
+### Changed
+
+- `docs/report` regenerated from a full rerun of every sweep with version 2; the comparison with the version 1
+  archives is in `docs/P0c.md`.
 
 ### Fixed
 
+- The report listed Minos errors of a one-start Minuit2 run that had ended in another minimum than the fit
+  (B APT, b b̄); they are now blank.
 - `qs fit --help` gave a wrong default for `--basis`; `--help` of the other commands printed an error.
 
 ## [2.1.0] - 2026-12-03
