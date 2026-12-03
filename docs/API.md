@@ -4,8 +4,8 @@ One request object in, one result object out. The command line (`qs run file.jso
 (`src/capi/qs.h`) and every binding use it. Units: GeV and GeV⁻¹.
 
 ```
-answer = { "ok": true,  "version": "1.8.0", "request": {...}, "result": {...} }
-       | { "ok": false, "version": "1.8.0", "error": "..." }
+answer = { "ok": true,  "version": "2.0.0", "request": {...}, "result": {...} }
+       | { "ok": false, "version": "2.0.0", "error": "..." }
 ```
 
 The answer carries its request, so any result can be replayed (`qs run`). Unknown keys are errors: a misspelt option
@@ -23,6 +23,24 @@ Further keys of A/B: `running` (`const`, `gi`, `frozen`, `apt`), `spin` (`none`,
 
 Particles are flavours, `~` (or `bar`) marking an antiquark: `"c"`, `"c~"`, `"ubar"`.
 
+## Commands
+
+`qs` is the one command line of the engine.
+
+| command | |
+|---|---|
+| `qs fit [options]` | a fit with its errors and tests, and every PDG state (`qs fit --help`) |
+| `qs few [options]` | one baryon or tetraquark from fitted parameters or a published potential (`src/apps/few.cpp`) |
+| `qs study gi-levels\|complex-levels\|contact-r0` | evaluations of a model at given parameters (`src/apps/study.cpp`) |
+| `qs sweep <name\|all\|stop>` | the fits of every model configuration, resumable |
+| `qs selection`, `qs report` | the model-selection rule; tables, figures and the ROOT file |
+| `qs multiquark`, `qs al1` | baryons and tetraquarks of the fitted models; light-quark systems in AL1 |
+| `qs run <request.json\|->` | one request object (below) |
+| `qs version` | |
+
+In v1.x `qs fit`, `qs few` and `qs study` were the programs `qgem`, `qgem_few` and `qgem_study`; the options are
+unchanged.
+
 ## Tasks
 
 | `task` | keys | result |
@@ -32,11 +50,11 @@ Particles are flavours, `~` (or `bar`) marking an antiquark: `"c"`, `"c~"`, `"ub
 | `spectrum` | `model`, `particles` (q, q̄), `L_max` (2), `levels` (3), `basis` | `states`: `state`, `n`, `L`, `S`, `J`, `P`, `C`, `mass_GeV`, `rms_fm`, `weights`; `jm_degenerate` is true for potentials without spin-orbit and tensor terms |
 | `system` | `model`, `particles` (2–4), `S`, `isospin0` ([[i, j]]), `basis`, `rmax_cluster`, `random`, `seed`, `mass_scale`, `csm_theta`, `levels` (4) | L = 0 correlated Gaussians: `levels` (`mass_GeV`, `colour_weight`, `rms_fm`), `dim`, `kept`, `n_spatial`, `threshold_masses_GeV` (sum of quark masses), `colour_labels`, `rms_pairs`, `csm_E_GeV` |
 | `selection` | `results` (directory of a sweep), `pdg`, `rule` (`pm`, `apriori`, `apriori_half`, `apriori_double`) | the model-selection rule: `floors_mev`, `physical_set`, `rows` (every check of every model), `winner`, `best_compromise`, `csv` |
-| `fit` | `options` | the end-to-end run of `qgem`: `status`, `log` (text), `record` (the JSON run record) |
+| `fit` | `options` | the end-to-end run of `qs fit`: `status`, `log` (text), `record` (the JSON run record) |
 
 `basis` is `{"n", "r1", "rmax", "eta"}`: the geometric Gaussian ranges of every coordinate.
 
-`fit.options` mirrors the `qgem` command line: `model`, `running`, `spin`, `kinetic`, `systems`, `root`, `pdg`,
+`fit.options` mirrors the options of `qs fit`: `model`, `running`, `spin`, `kinetic`, `systems`, `root`, `pdg`,
 `basis`, `c`, `mu_s`, `fit_mu_s`, `floor_GeV`, `fix` (object), `free`, `shared`, `multistart`, `fit_widths`, `loo`,
 `lmo`, `kfold`, `learning_curve`, `bootstrap`, `mcmc`, `threads`, `seed`, `optimize_basis`, `one_loop`, `mu_ref`,
 `lambda_qcd`, `gluon_mass`, `nf`. `root` is the repository (for `config/` and `data/`).
@@ -49,7 +67,7 @@ for `pm`, else `results/<rule>`).
 
 ## Run record
 
-The JSON of a run (`qgem --out`, task `fit`, every sweep) is run record 2 (`config.record`). It keeps every key of
+The JSON of a run (`qs fit --out`, task `fit`, every sweep) is run record 2 (`config.record`). It keeps every key of
 version 1 and adds:
 
 | where | key | meaning |

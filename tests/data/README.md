@@ -9,4 +9,4 @@ Data: Particle Data Group, *Review of Particle Physics*, 2026 edition, licensed 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The subset is a modified extract of that data.
 
 Remake it with `python3 tests/data/make_pdg_subset.py data/pdg-2026.0.sqlite tests/data/pdg-subset.sqlite`.
-The analysis (`analysis/validity.py`, the sweeps) needs the full file in `data/`.
+The sweeps and `qs report` need the full file in `data/`.

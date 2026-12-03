@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 1.8.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -122,8 +122,7 @@ if(QGEM_JULIA AND NOT QGEM_SANITIZE)
                        ENVIRONMENT "QS_LIBRARY=$<TARGET_FILE:qs>")
 endif()
 
-# The analysis statistics (model_selection.py) when Python 3 with numpy and
-# scipy is available.
+# The Python binding, when a Python 3 interpreter is available
 find_package(Python3 COMPONENTS Interpreter)
 # (a sanitized libqs cannot be loaded into an uninstrumented interpreter)
 if(Python3_Interpreter_FOUND AND NOT QGEM_SANITIZE)
@@ -131,21 +130,6 @@ if(Python3_Interpreter_FOUND AND NOT QGEM_SANITIZE)
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/bindings/python/test_qs.py)
   set_tests_properties(binding_python PROPERTIES
                        ENVIRONMENT "QS_LIBRARY=$<TARGET_FILE:qs>")
-endif()
-if(Python3_Interpreter_FOUND)
-  execute_process(COMMAND ${Python3_EXECUTABLE} -c "import numpy, scipy"
-                  RESULT_VARIABLE QGEM_PY_NUMPY OUTPUT_QUIET ERROR_QUIET)
-  if(QGEM_PY_NUMPY EQUAL 0)
-    add_test(NAME analysis_model_selection
-             COMMAND ${Python3_EXECUTABLE}
-                     ${CMAKE_SOURCE_DIR}/analysis/test_model_selection.py)
-    add_test(NAME analysis_sd_sign
-             COMMAND ${Python3_EXECUTABLE}
-                     ${CMAKE_SOURCE_DIR}/analysis/test_sd_sign.py)
-    add_test(NAME analysis_apriori
-             COMMAND ${Python3_EXECUTABLE}
-                     ${CMAKE_SOURCE_DIR}/analysis/test_apriori.py)
-  endif()
 endif()
 
 # Slow physics validation of the statistics (bootstrap, MCMC, exact leave-one-out refits): ctest label "slow".

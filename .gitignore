@@ -18,7 +18,7 @@ _deps/
 # --- Downloaded data (large, fetched from the PDG API, not source) ---
 /data/
 
-# --- Generated output (regenerable: analysis/sweep.py, analysis/analyze.py) ---
+# --- Generated output (regenerable: qs sweep, qs report) ---
 /results/
 /results_*.log
 *.root

@@ -122,7 +122,8 @@ std::string selection_text(const Selection& s, const Rows& rows) {
       "and tiebreak: the registered AIC (linear decays). The best compromise "
       "is "
       "the model whose worst failed check is the mildest (standard deviations "
-      "of exceedance, `analysis/selection.py`). Verdicts: linear = the rule as "
+      "of exceedance, `src/analysis/selection.cpp`). Verdicts: linear = the "
+      "rule as "
       "registered (" +
       std::to_string(n_lin) + " pass), log = log form alone (" +
       std::to_string(n_log) + " pass), both = the amended rule.\n\n" +
