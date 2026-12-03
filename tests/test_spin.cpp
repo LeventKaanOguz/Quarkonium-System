@@ -305,3 +305,20 @@ TEST(Spin, ChannelEnumeration) {
     if (c.label() == "1P1-3P1") found = true;
   EXPECT_TRUE(found);
 }
+
+TEST(Spin, JpcOfAChannelLabel) {
+  EXPECT_EQ(jpc("1S0", true), "0-+");
+  EXPECT_EQ(jpc("3S1", true), "1--");
+  EXPECT_EQ(jpc("3S1-3D1", true), "1--");
+  EXPECT_EQ(jpc("1P1", true), "1+-");
+  EXPECT_EQ(jpc("3P0", true), "0++");
+  EXPECT_EQ(jpc("3D2", true), "2--");
+  EXPECT_EQ(jpc("3S1", false), "1-");  // B_c: no charge conjugation
+  EXPECT_THROW(jpc("S", true), std::invalid_argument);
+  // every enumerated channel gives its own quantum numbers
+  for (const Channel& ch : enumerate_channels(3, true)) {
+    const std::string want =
+        std::to_string(ch.J) + (ch.P > 0 ? "+" : "-") + (ch.C > 0 ? "+" : "-");
+    EXPECT_EQ(jpc(ch.label(), true), want) << ch.label();
+  }
+}

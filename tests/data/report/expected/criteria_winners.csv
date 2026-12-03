@@ -1,0 +1,15 @@
+criterion,first,second,third
+σ_th (iterated),A APT smeared,A frozen smeared,A GI run smeared
+AIC 10,A APT smeared,A frozen smeared,A GI run smeared
+AICc 10,D GI run (s free),C GI run (s free),A APT smeared
+BIC 10,A APT smeared,A frozen smeared,A GI run smeared
+−ln Z 10,B GI run smeared,A APT smeared,A GI run smeared
+AIC 12.7/3.9,A APT smeared,A frozen smeared,D const (s free)
+AICc 12.7/3.9,D GI run (s free),A APT smeared,A frozen smeared
+BIC 12.7/3.9,A APT smeared,A frozen smeared,D const (s free)
+−ln Z 12.7/3.9,D GI run (s free),A APT smeared,A frozen smeared
+LOO RMS,A GI run smeared,A APT smeared,A frozen smeared
+LMO RMS,A APT smeared,A const,B APT
+−elpd LOO,A APT smeared,A GI run smeared,D const (s free)
+above-thr. RMS,A frozen smeared,A APT smeared,A GI run smeared
+|B_c − PDG|,C GI run (s free),D GI run (s free),B GI run smeared

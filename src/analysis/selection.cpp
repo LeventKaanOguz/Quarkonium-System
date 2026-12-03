@@ -19,8 +19,6 @@ using api::Value;
 namespace {
 
 constexpr double kAlpha = 0.05;
-constexpr std::array<double, 2> kSqrtSigma{0.40, 0.48};  // GeV
-constexpr double kV2Max = 0.5;
 constexpr double kConditionMax = 1e10;
 constexpr int kBasis = 37;
 constexpr double kInf = std::numeric_limits<double>::infinity();

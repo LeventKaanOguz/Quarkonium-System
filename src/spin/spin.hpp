@@ -39,6 +39,10 @@ struct Channel {
   std::string label() const;  ///< "1S0", "3S1-3D1", "3P0", ...
 };
 
+/// J^PC of a state in the channel `label` ("3S1", "3S1-3D1"): "1--"; without C
+/// ("1-") when the quark and the antiquark differ in flavour.
+std::string jpc(const std::string& label, bool same_flavour);
+
 /// All channels with L <= Lmax (J up to Lmax+1 so that e.g. 3D1 appears with
 /// 3S1).
 std::vector<Channel> enumerate_channels(int Lmax, bool equal_masses);

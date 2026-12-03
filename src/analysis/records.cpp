@@ -108,29 +108,6 @@ double condition_of(const Value& s) {
                                     : std::numeric_limits<double>::infinity();
 }
 
-bool duplicate_fit(const Records& main, const std::string& tag,
-                   const std::vector<std::string>& tags) {
-  const std::string s = tag + "-s";
-  if (std::find(tags.begin(), tags.end(), s) == tags.end()) return false;
-  std::array<std::vector<double>, 2> floors;
-  int k = 0;
-  for (const auto& t : {tag, s}) {
-    for (const auto& sys : main.at(t).at("systems").items()) {
-      const std::string name = sys.str("system", "");
-      if (name == "ccbar" || name == "bbar")
-        floors[k].push_back(number_or_nan(sys, "sigma_th_GeV"));
-    }
-    ++k;
-  }
-  for (std::size_t i = 0; i < std::min(floors[0].size(), floors[1].size());
-       ++i) {
-    const double a = floors[0][i], b = floors[1][i];
-    if (!(std::fabs(a - b) <= 1e-5 * std::max(std::fabs(a), std::fabs(b))))
-      return false;
-  }
-  return true;
-}
-
 std::string format(const char* fmt, double v) {
   if (std::isnan(v)) return "nan";
   char buf[64];
@@ -138,19 +115,20 @@ std::string format(const char* fmt, double v) {
   return buf;
 }
 
-std::string cell(const Value& v) {
+std::string cell(const Value& v, const char* number) {
   switch (v.type()) {
     case Value::Type::Null:
-      return "nan";
+      return "";
     case Value::Type::Bool:
       return v.boolean() ? "True" : "False";
     case Value::Type::Number:
-      return format("%.6g", v.number());
+      return format(number, v.number());
     case Value::Type::String:
       return v.str();
     case Value::Type::Array: {
       std::string s;
-      for (const auto& x : v.items()) s += (s.empty() ? "" : "; ") + cell(x);
+      for (const auto& x : v.items())
+        s += (s.empty() ? "" : "; ") + cell(x, number);
       return s;
     }
     case Value::Type::Object: {
@@ -227,6 +205,7 @@ bool truthy(const Value& v, const std::string& key) {
 
 Records merge_systems(const Records& runs) {
   std::map<std::string, std::pair<Value, Value::Array>> parts;
+  std::map<std::string, std::string> first;  // the first file of each tag
   for (const auto& [key, r] : runs) {
     const auto at = key.rfind('-');
     if (at == std::string::npos)
@@ -234,6 +213,8 @@ Records merge_systems(const Records& runs) {
     const std::string tag = key.substr(0, at), sys = key.substr(at + 1);
     auto [it, fresh] = parts.try_emplace(tag);
     if (fresh) it->second.first = r.at("config");
+    const auto [f, new_tag] = first.try_emplace(tag, key + ".json");
+    if (!new_tag) f->second = std::min(f->second, key + ".json");
     for (const auto& s : r.at("systems").items())
       if (s.str("system", "") == sys) it->second.second.push_back(s);
   }
@@ -242,9 +223,46 @@ Records merge_systems(const Records& runs) {
     Value v = Value::object();
     v.set("systems", Value(std::move(p.second)));
     v.set("config", std::move(p.first));
+    v.set("file", first.at(tag));
     out.emplace(tag, std::move(v));
   }
   return out;
+}
+
+std::vector<std::pair<std::string, const Value*>> in_file_order(
+    const Records& runs) {
+  std::vector<std::pair<std::string, const Value*>> out;
+  for (const auto& [tag, r] : runs) out.emplace_back(tag, &r);
+  const auto file = [](const std::pair<std::string, const Value*>& x) {
+    return x.second->str("file", x.first + ".json");
+  };
+  std::stable_sort(out.begin(), out.end(), [&](const auto& a, const auto& b) {
+    return file(a) < file(b);
+  });
+  return out;
+}
+
+bool duplicate_fit(const Records& main, const std::string& tag,
+                   const std::vector<std::string>& tags) {
+  const std::string s = tag + "-s";
+  if (std::find(tags.begin(), tags.end(), s) == tags.end()) return false;
+  std::array<std::vector<double>, 2> floors;
+  int k = 0;
+  for (const auto& t : {tag, s}) {
+    for (const auto& sys : main.at(t).at("systems").items()) {
+      const std::string name = sys.str("system", "");
+      if (name == "ccbar" || name == "bbar")
+        floors[k].push_back(number_or_nan(sys, "sigma_th_GeV"));
+    }
+    ++k;
+  }
+  for (std::size_t i = 0; i < std::min(floors[0].size(), floors[1].size());
+       ++i) {
+    const double a = floors[0][i], b = floors[1][i];
+    if (!(std::fabs(a - b) <= 1e-5 * std::max(std::fabs(a), std::fabs(b))))
+      return false;
+  }
+  return true;
 }
 
 std::vector<Configuration> configurations() {
@@ -388,7 +406,8 @@ std::array<Floor, 2> apriori_floors(const Records& main,
   return out;
 }
 
-std::string to_csv(const std::vector<Value>& rows) {
+std::string to_csv(const std::vector<Value>& rows, int digits) {
+  const std::string number = "%." + std::to_string(digits) + "g";
   std::vector<std::string> keys;
   for (const auto& r : rows)
     for (const auto& [k, v] : r.members())
@@ -401,9 +420,52 @@ std::string to_csv(const std::vector<Value>& rows) {
   for (const auto& r : rows) {
     for (std::size_t i = 0; i < keys.size(); ++i) {
       const Value* v = r.find(keys[i]);
-      out += (i ? "," : "") + (v ? csv_field(cell(*v)) : std::string());
+      out += (i ? "," : "") +
+             (v ? csv_field(cell(*v, number.c_str())) : std::string());
     }
     out += "\r\n";
+  }
+  return out;
+}
+
+std::vector<Value> read_csv(const std::string& path) {
+  std::ifstream f(path, std::ios::binary);
+  if (!f) throw std::runtime_error("cannot read " + path);
+  std::stringstream text;
+  text << f.rdbuf();
+  const std::string s = text.str();
+  std::vector<std::vector<std::string>> lines(1, std::vector<std::string>(1));
+  bool quoted = false;
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    const char c = s[i];
+    std::string& field = lines.back().back();
+    if (quoted) {
+      if (c != '"')
+        field += c;
+      else if (i + 1 < s.size() && s[i + 1] == '"')
+        field += s[++i];
+      else
+        quoted = false;
+    } else if (c == '"') {
+      quoted = true;
+    } else if (c == ',') {
+      lines.back().emplace_back();
+    } else if (c == '\n') {
+      lines.emplace_back(1);
+    } else if (c != '\r') {
+      field += c;
+    }
+  }
+  if (lines.back() == std::vector<std::string>(1)) lines.pop_back();
+  std::vector<Value> out;
+  for (std::size_t i = 1; i < lines.size(); ++i) {
+    if (lines[i].size() != lines[0].size())
+      throw std::runtime_error(path + ": line " + std::to_string(i + 1) +
+                               " has a different number of fields");
+    Value row = Value::object();
+    for (std::size_t k = 0; k < lines[0].size(); ++k)
+      row.set(lines[0][k], lines[i][k]);
+    out.push_back(std::move(row));
   }
   return out;
 }

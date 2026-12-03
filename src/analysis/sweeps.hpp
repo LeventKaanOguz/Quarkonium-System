@@ -42,6 +42,9 @@
 
 namespace qgem::analysis {
 
+/// The configurations nested in `tag` (one parameter or group fewer).
+std::vector<std::string> nested_nulls(const std::string& tag);
+
 /// The sweeps, in the order of "all".
 const std::vector<std::string>& sweep_names();
 

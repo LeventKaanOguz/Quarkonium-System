@@ -1,0 +1,9 @@
+tag,label,system,r1,rmax,floor,trace,num_all,trace_excess_MeV
+A-apt-coff-smeared,A APT smeared,ccbar,0.02,30,7.30916,47.6913,0.0061448,0.0063247
+A-apt-coff-smeared,A APT smeared,bbar,0.02,30,2.27296,235.652,0.729667,0.807137
+A-apt-coff-smeared,A APT smeared,ccbar,0.02,60,7.30916,47.6914,0.00823332,0.0094717
+A-apt-coff-smeared,A APT smeared,bbar,0.02,60,2.27299,235.654,2.69719,3.15069
+A-apt-coff-smeared,A APT smeared,ccbar,0.05,30,7.30916,47.6913,3.61466e-06,0
+A-apt-coff-smeared,A APT smeared,bbar,0.05,30,2.27296,235.651,0.00109597,0
+A-apt-coff-smeared,A APT smeared,ccbar,0.05,60,7.30916,47.6913,0.00253183,0.0025881
+A-apt-coff-smeared,A APT smeared,bbar,0.05,60,2.27296,235.651,0.321761,0.35355

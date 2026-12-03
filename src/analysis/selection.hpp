@@ -23,6 +23,11 @@
 
 namespace qgem::analysis {
 
+/// sqrt(b) of the lattice, 0.44 GeV +- 10 % (scale setting).
+inline constexpr std::array<double, 2> kSqrtSigma{0.40, 0.48};  // GeV
+/// The largest <v^2> of a fitted state that a potential model may have.
+inline constexpr double kV2Max = 0.5;
+
 enum class DecayTest { Linear, Log };
 
 /// m_b - m_c from heavy-quark symmetry: spin-averaged B and D masses plus the

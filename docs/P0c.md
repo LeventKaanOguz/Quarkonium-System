@@ -10,7 +10,7 @@ one command line, one C ABI with bindings, the Python analysis ported to C++, ru
 | 1 | Model layer (fitted A/B and AL1, AL2, AP1, AP2) for 2–4 bodies; request interface (`docs/API.md`); `libqs` + `qs.h`; C++, Python, Julia, Wolfram bindings; `qs run` | v1.5.0 | [x] |
 | 2 | Statistics of the analysis (`model_selection.py`, `selection.py`, the declared errors of `sweep.py`) in C++, checked against the Python results | v1.6.0 | [x] |
 | 3 | Sweep runner in C++ (replaces `sweep.py`), resumable, one JSON per run | v1.7.0 | [x] |
-| 4 | Run record v2 and the report columns (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); tables and figures | | [ ] |
+| 4 | Run record v2 and the report columns (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); tables and figures | v1.8.0 | [x] |
 | 5 | One `qs` command line absorbing `qgem`, `qgem_few`, `qgem_study`; remove the Python analysis | v2.0.0 | [ ] |
 | 6 | N = 5 in the correlated-Gaussian engine (PLAN.md: numerics for N = 2–5) | | [ ] |
 
@@ -39,6 +39,21 @@ Python scripts stay until the report and the sweeps are ported (increments 3-5).
 `src/analysis/sweeps`, `qs sweep`. Parity: the job lists of all 24 sweeps (1065 command lines, seeds included) equal
 those of `analysis/sweep.py` on the records of the v1.4 sweep; `tests/data/selection/jobs` keeps three of them. One
 difference: a failed `studies` run is kept as `<tag>.failed`, so that it is run again (Python marked it as done).
+
+## Increment 4
+
+`qs report`, `qs multiquark`, `qs al1` (`src/analysis`) and the figures (`src/root/figures.cpp`, built with ROOT).
+
+- Parity on the records of the v1.4 sweep: the CSVs and `tables.md` agree with the Python output except for the label
+  "fit mu_s" (was "fitmu_s"), the sign of the unconstrained eigenvectors (largest component positive), large integer
+  values printed with `%.6g` and the round-off of the largest norm error. 20 of the 21 figures are identical pixel for
+  pixel; `ranking_floor` differs in that label. The test `ReportParity` compares a cut of those records
+  (`tests/data/report`) with the Python output.
+- Run record 2 adds `jpc`, `floor_mode`, `sigma_pm_GeV` and `converged` (`docs/API.md`). At a declared error σ_PM
+  costs one more iterated fit. B_c has neither σ_PM nor a flag (it is predicted from the two fits).
+- σ_th in the table of states is the truncation error pooled over the A and B models of the physical set, the one the
+  a-priori sweep fits at; a fit whose model omits no p⁴ term (C, D) has no truncation error of its own.
+- Not changed: a fit that fails outright still writes no system (PLAN.md asks to keep and flag every fit; P3).
 
 ## Open
 

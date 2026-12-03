@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 1.7.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 1.8.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -64,21 +64,25 @@ add_executable(qgem_cli src/apps/qgem.cpp)
 set_target_properties(qgem_cli PROPERTIES OUTPUT_NAME qgem)
 target_link_libraries(qgem_cli PRIVATE qgem)
 
-# Optional ROOT bridge: only src/root/ and the CLI see ROOT headers (Minuit2 is
-# plain C++; ROOT itself is built as C++20, the project is C++23).
+# Optional ROOT bridge (Minuit2, the figures of the report): only src/root/ and
+# the command lines link ROOT (ROOT itself is built as C++20, the project C++23).
 if(NOT QGEM_WITH_ROOT STREQUAL "OFF" AND NOT QGEM_SANITIZE)
+  set(QGEM_ROOT_COMPONENTS Minuit2 Gpad Graf Hist Tree RIO)
   if(QGEM_WITH_ROOT STREQUAL "ON")
-    find_package(ROOT 6.30 CONFIG REQUIRED COMPONENTS Minuit2)
+    find_package(ROOT 6.30 CONFIG REQUIRED COMPONENTS ${QGEM_ROOT_COMPONENTS})
   else()
-    find_package(ROOT 6.30 CONFIG QUIET COMPONENTS Minuit2)
+    find_package(ROOT 6.30 CONFIG QUIET COMPONENTS ${QGEM_ROOT_COMPONENTS})
   endif()
 endif()
 if(ROOT_FOUND)
-  message(STATUS "CERN ROOT ${ROOT_VERSION}: building the Minuit2 bridge")
-  add_library(qgem_root STATIC src/root/minuit2_engine.cpp)
-  target_link_libraries(qgem_root PUBLIC qgem ROOT::Minuit2)
+  message(STATUS "CERN ROOT ${ROOT_VERSION}: building Minuit2 and the figures")
+  add_library(qgem_root STATIC src/root/minuit2_engine.cpp src/root/figures.cpp)
+  target_link_libraries(qgem_root PUBLIC qgem ROOT::Minuit2
+                        PRIVATE ROOT::Gpad ROOT::Graf ROOT::Hist ROOT::Tree
+                                ROOT::RIO)
   target_compile_definitions(qgem_root PUBLIC QGEM_HAVE_ROOT)
   target_link_libraries(qgem_cli PRIVATE qgem_root)
+  target_link_libraries(qs_cli PRIVATE qgem_root)
 else()
   message(STATUS "CERN ROOT not used (QGEM_WITH_ROOT=${QGEM_WITH_ROOT})")
 endif()
@@ -109,8 +113,10 @@ gtest_discover_tests(qgem_tests TEST_FILTER "-${QGEM_HEAVY_TESTS}")
 gtest_discover_tests(qgem_tests TEST_FILTER "${QGEM_HEAVY_TESTS}" PROPERTIES LABELS heavy)
 
 if(ROOT_FOUND)
-  add_executable(qgem_root_tests tests/root/test_minuit2.cpp)
-  target_link_libraries(qgem_root_tests PRIVATE qgem_root GTest::gtest_main)
+  add_executable(qgem_root_tests tests/root/test_minuit2.cpp
+                                 tests/root/test_figures.cpp)
+  target_link_libraries(qgem_root_tests PRIVATE qgem_root ROOT::RIO ROOT::Tree
+                                                GTest::gtest_main)
   target_compile_definitions(qgem_root_tests PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
   gtest_discover_tests(qgem_root_tests)
 endif()

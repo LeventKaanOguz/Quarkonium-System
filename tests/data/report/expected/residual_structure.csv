@@ -1,0 +1,13 @@
+tag,label,ccbar_runs_p,ccbar_runs,ccbar_runs_all_p,bbar_runs_p,bbar_runs,bbar_runs_all_p,pull_normal_p,pull_rms
+A-apt-coff-smeared,A APT smeared,0.714286,4,1,1,7,0.637186,0.258322,1.01742
+A-frozen-coff-smeared,A frozen smeared,0.742857,6,1,0.222222,5,0.153435,0.233542,1.02927
+A-gi-coff-smeared,A GI run smeared,1,5,1,0.222222,5,0.153435,0.0871818,0.98649
+A-const-con-first,A const +c,1,5,0.771562,0.0181818,3,0.00163399,0.576523,0.978526
+B-gi-coff-smeared,B GI run smeared,1,5,1,0.0181818,3,0.53268,0.0403433,0.983391
+A-const-coff-first,A const,1,5,0.796037,0.242424,5,0.0193697,0.87193,0.944597
+D-const-coff-s,D const (s free),1,5,1,0.388112,9,1,0.128056,1.04141
+C-gi-coff-s,C GI run (s free),0.642857,3,0.0763403,0.0151515,3,0.0128205,0.273611,0.965906
+D-gi-coff-s,D GI run (s free),0.642857,3,0.222222,0.796037,8,0.630468,0.0579345,0.949733
+D-gi-coff,D GI run,0.642857,3,0.222222,0.796037,8,0.630468,0.0664137,0.953482
+B-apt-coff-first,B APT,0.642857,3,0.334266,0.562937,6,0.805509,0.209327,0.946778
+B-const-coff-smeared,B const smeared,0.742857,4,0.242424,0.562937,6,0.153435,0.519888,1.07215

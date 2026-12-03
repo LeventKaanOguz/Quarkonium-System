@@ -51,6 +51,23 @@ std::string Channel::label() const {
          std::to_string(J);
 }
 
+std::string jpc(const std::string& label, bool same_flavour) {
+  // "<2S+1><L><J>" of the first component
+  const std::string letters = kLetters;
+  const std::size_t L =
+      label.size() >= 3 ? letters.find(label[1]) : std::string::npos;
+  std::size_t end = 2;
+  while (end < label.size() && label[end] >= '0' && label[end] <= '9') ++end;
+  if ((L == std::string::npos) || (label[0] != '1' && label[0] != '3') ||
+      end == 2)
+    throw std::invalid_argument("jpc: not a channel: " + label);
+  const int S = (label[0] - '1') / 2;
+  const auto sign = [](std::size_t n) { return n % 2 == 0 ? "+" : "-"; };
+  std::string out = label.substr(2, end - 2) + sign(L + 1);
+  if (same_flavour) out += sign(L + static_cast<std::size_t>(S));
+  return out;
+}
+
 std::vector<Channel> enumerate_channels(int Lmax, bool equal_masses) {
   if (Lmax < 0 || Lmax >= 8)
     throw std::invalid_argument("enumerate_channels: 0 <= Lmax < 8");

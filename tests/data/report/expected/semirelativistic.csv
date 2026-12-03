@@ -1,0 +1,3 @@
+tag,label,nr_ccbar_floor,nr_ccbar_pred,rel_ccbar_floor,rel_ccbar_pred,d_ccbar,se_ccbar,rel_ccbar_n,nr_bbar_floor,nr_bbar_pred,rel_bbar_floor,rel_bbar_pred,d_bbar,se_bbar,rel_bbar_n,nr_bc,rel_bc
+A-apt-coff-smeared,A APT smeared,7.30916,44.409,10.9541,43.1145,-4.62898,3.29068,37,2.27295,30.0981,1.99415,32.7272,4.5968,7.5766,37,-36.6708,-27.6503
+B-apt-coff-first,B APT,17.4911,82.9252,22.9903,60.1655,-1.86954,1.42459,37,3.46631,49.7859,2.46846,43.561,15.2737,5.99315,37,-30.3083,-29.2202

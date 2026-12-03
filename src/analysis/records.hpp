@@ -38,6 +38,16 @@ std::vector<Configuration> configurations();
 /// Human label of a configuration tag, e.g. "A GI run +c".
 std::string label_of(const std::string& tag);
 
+/// The records in the order of their file names ("<tag>.json" compared as
+/// text, so "x-s" comes before "x"; a merged record: the first of its files).
+std::vector<std::pair<std::string, const api::Value*>> in_file_order(
+    const Records& runs);
+
+/// A configuration whose fit equals that of its modified-GI "-s" form (floors
+/// equal to 1e-5 in both systems), both being in `tags`.
+bool duplicate_fit(const Records& main, const std::string& tag,
+                   const std::vector<std::string>& tags);
+
 /// The physical set: c = 0, spin terms on, Fisher matrix not degenerate in
 /// either system (read from the main sweep), without duplicate fits.
 std::vector<std::string> physical_set(const Records& main);
@@ -52,8 +62,11 @@ std::array<double, 2> pooled_floors(const Records& main,
 std::array<Floor, 2> apriori_floors(const Records& main,
                                     const std::vector<std::string>& tags);
 
-/// Rows (objects) as CSV: the union of the keys in order, numbers with "%.6g",
-/// arrays joined by "; ", objects as "key: %.2f" joined by "; ".
-std::string to_csv(const std::vector<api::Value>& rows);
+/// Rows (objects) as CSV: the union of the keys in order, numbers with
+/// "%.<digits>g", null as an empty field, arrays joined by "; ", objects as
+/// "key: %.2f" joined by "; ".
+std::string to_csv(const std::vector<api::Value>& rows, int digits = 6);
+/// The rows of a CSV file written by to_csv; every field as text.
+std::vector<api::Value> read_csv(const std::string& path);
 
 }  // namespace qgem::analysis

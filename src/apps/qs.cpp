@@ -2,6 +2,8 @@
 // C interface and the bindings.
 //   qs run request.json     (or `qs run -` for standard input)
 //   qs selection <results> [--rule pm] [--pdg file] [--csv out.csv]
+//   qs report <results> [--out dir] [--pdg file]
+//   qs multiquark|al1 [--results dir] [--out dir] [--jobs n] [--only regex]
 //   qs sweep <name|all> [--results dir] [--jobs n] [--only regex] [--pdg file]
 //                        [--list]
 //   qs sweep stop [--results dir]
@@ -14,9 +16,15 @@
 #include <string>
 #include <thread>
 
+#include "analysis/multiquark.hpp"
+#include "analysis/report.hpp"
 #include "analysis/sweeps.hpp"
 #include "api/engine.hpp"
 #include "api/value.hpp"
+#include "data/pdg.hpp"
+#ifdef QGEM_HAVE_ROOT
+#include "root/figures.hpp"
+#endif
 
 namespace {
 
@@ -118,6 +126,62 @@ int sweep(int argc, char** argv) {
   return qgem::analysis::run_sweeps(name, opt) == 0 ? 0 : 1;
 }
 
+// the tables of the report from the records of the sweeps
+int report(int argc, char** argv) {
+  std::string results = argv[2], out = "docs/report";
+  std::string pdg = "data/pdg-2026.0.sqlite";
+  for (int i = 3; i < argc; i += 2) {
+    const std::string key = argv[i];
+    if (i + 1 >= argc || (key != "--out" && key != "--pdg"))
+      throw std::invalid_argument("bad option " + key);
+    (key == "--out" ? out : pdg) = argv[i + 1];
+  }
+  const auto sweeps = qgem::analysis::load_sweeps(results);
+  const auto r = qgem::analysis::build_report(sweeps, pdg);
+  qgem::analysis::write_report(r, out);
+  std::cout << "report in " << out << ": " << r.tables.size() << " tables, "
+            << (r.has_winner ? "winner " : "best compromise ") << r.selected
+            << "\n";
+#ifdef QGEM_HAVE_ROOT
+  const int n = qgem::figures::write_figures(r, sweeps, out);
+  const std::string file = results + "/qgem_sweep.root";
+  qgem::figures::write_root_file(r, sweeps, file);
+  std::cout << n << " figures in " << out << "/figures, " << file << "\n";
+#else
+  std::cout << "no figures: built without CERN ROOT\n";
+#endif
+  return 0;
+}
+
+// baryons and tetraquarks; qgem_few is the binary beside this one
+int few(int argc, char** argv, bool al1) {
+  namespace fs = std::filesystem;
+  qgem::analysis::FewOptions opt;
+  opt.qgem_few =
+      (fs::canonical("/proc/self/exe").parent_path() / "qgem_few").string();
+  if (al1) opt.jobs = 1;
+  for (int i = 2; i < argc; i += 2) {
+    const std::string key = argv[i];
+    if (i + 1 >= argc) throw std::invalid_argument(key + ": value missing");
+    const std::string value = argv[i + 1];
+    if (key == "--results")
+      opt.results = value;
+    else if (key == "--out")
+      opt.out = value;
+    else if (key == "--jobs")
+      opt.jobs = std::stoi(value);
+    else if (key == "--only" && !al1)
+      opt.only = value;
+    else
+      throw std::invalid_argument("bad option " + key);
+  }
+  if (al1)
+    qgem::analysis::run_al1(opt);
+  else
+    qgem::analysis::run_multiquark(opt);
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -127,6 +191,22 @@ int main(int argc, char** argv) {
     return 0;
   }
   if (cmd == "selection" && argc >= 3) return selection(argc, argv);
+  if (cmd == "report" && argc >= 3) {
+    try {
+      return report(argc, argv);
+    } catch (const std::exception& e) {
+      std::cerr << "qs report: " << e.what() << "\n";
+      return 2;
+    }
+  }
+  if (cmd == "multiquark" || cmd == "al1") {
+    try {
+      return few(argc, argv, cmd == "al1");
+    } catch (const std::exception& e) {
+      std::cerr << "qs " << cmd << ": " << e.what() << "\n";
+      return 2;
+    }
+  }
   if (cmd == "sweep" && argc >= 3) {
     try {
       return sweep(argc, argv);
@@ -139,6 +219,9 @@ int main(int argc, char** argv) {
     std::cerr << "usage: qs run <request.json | ->\n"
                  "       qs selection <results> [--rule pm|apriori|...] "
                  "[--pdg file] [--csv out.csv]\n"
+                 "       qs report <results> [--out dir] [--pdg file]\n"
+                 "       qs multiquark|al1 [--results dir] [--out dir] "
+                 "[--jobs n]\n"
                  "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
                  "[--only regex] [--pdg file] [--list]\n"
                  "       qs version\n"
