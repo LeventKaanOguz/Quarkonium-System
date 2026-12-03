@@ -6,7 +6,7 @@ full PDG SQLite file.
 
 The fixture keeps, with the original schema, every row of pdgparticle, pdgid
 and pdgdata that belongs to a particle listed in config/*.states (the c cbar,
-b bbar and B_c states the fits use). The reader (src/data/pdg.cpp) touches
+b bbar and B_c states the fits use, plus D, D*, B and B*). The reader (src/data/pdg.cpp) touches
 nothing else, so every number it returns from the fixture equals the number
 from the full file. The data are the PDG's, CC BY 4.0 (see README.md here).
 """
@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 
 TABLES = ("pdgparticle", "pdgid", "pdgdata")
+# D, D*, B, B*: the heavy-quark window of m_b - m_c in the model selection
+EXTRA = {421, 423, 511, 513}
 
 
 def mcids(config_dir):
@@ -29,7 +31,7 @@ def mcids(config_dir):
 
 
 def main(src, dst, config_dir):
-    ids = sorted(mcids(config_dir))
+    ids = sorted(mcids(config_dir) | EXTRA)
     if Path(dst).exists():
         Path(dst).unlink()
     s, d = sqlite3.connect(src), sqlite3.connect(dst)

@@ -8,7 +8,7 @@ one command line, one C ABI with bindings, the Python analysis ported to C++, ru
 | | Content | Release | |
 |---|---|---|---|
 | 1 | Model layer (fitted A/B and AL1, AL2, AP1, AP2) for 2–4 bodies; request interface (`docs/API.md`); `libqs` + `qs.h`; C++, Python, Julia, Wolfram bindings; `qs run` | v1.5.0 | [x] |
-| 2 | Statistics of the analysis (`model_selection.py`, `selection.py`, `apriori.py`) in C++, checked number by number against the Python results | | [ ] |
+| 2 | Statistics of the analysis (`model_selection.py`, `selection.py`, the declared errors of `sweep.py`) in C++, checked against the Python results | v1.6.0 | [x] |
 | 3 | Sweep runner in C++ (replaces `sweep.py`), resumable, one JSON per run | | [ ] |
 | 4 | Run record v2 and the report columns (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); tables and figures | | [ ] |
 | 5 | One `qs` command line absorbing `qgem`, `qgem_few`, `qgem_study`; remove the Python analysis | v2.0.0 | [ ] |
@@ -25,6 +25,14 @@ one command line, one C ABI with bindings, the Python analysis ported to C++, ru
   m_ρ = 770 MeV; κ′ = 1.8093, λ = 0.3972 (arXiv:2602.11744) give 168 and 764 MeV. The former are used. Still to be
   compared with B. Silvestre-Brac, Few-Body Syst. 20, 1 (1996).
 - "AL1N": no source found that defines it; not implemented.
+
+## Increment 2
+
+`src/analysis`: `statistics` (the functions of `model_selection.py`; Shapiro-Wilk and the beta and normal
+distributions without scipy), `records` (records, configurations, physical set, declared errors) and `selection`.
+`qs selection` on the records of the v1.4 sweep gives `docs/report/data/selection.csv` byte for byte; the declared
+errors agree with `analysis/apriori.py` (the test fixture `tests/data/selection` is cut from those records). The
+Python scripts stay until the report and the sweeps are ported (increments 3-5).
 
 ## Open
 
