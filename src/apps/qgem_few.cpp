@@ -6,12 +6,13 @@
 //            --particles c,c,c --S 1.5 [--anti 0,0,0] \
 //            [--basis n,r1,rmax] [--rmax-cluster R] [--random N] [--seed S]
 //            [--rule k] [--levels L]
-//   qgem_few --potential al1 --particles b,b,u,d --S 1 --isospin0 2,3 ...
+//   qgem_few --potential al1|al2|ap1|ap2 --particles b,b,u,d --S 1 --isospin0
+//   2,3 ...
 //
 // --theta f:m,alpha_s,b,c,sigma,mu_s  fitted parameters of the f fbar system
 // --particles  flavours in the supported orders: q q qbar qbar (anti 0,0,1,1),
 //              q qbar q qbar (anti 0,1,0,1), q q q, q qbar
-// --potential fitted|al1  the meson-fit models A/B (default) or the AL1
+// --potential fitted|al1|al2|ap1|ap2  the meson-fit models A/B (default) or a
 //              potential of Semay and Silvestre-Brac (flavours u, d, s, c, b)
 // --isospin0 i,j  particles i and j (u and d, both quarks or both
 //              antiquarks) form an isospin-0 pair: flavour antisymmetric, so
@@ -27,6 +28,7 @@
 #include <vector>
 
 #include "few/quark_model.hpp"
+#include "few/standard.hpp"
 #include "few/system.hpp"
 
 using namespace qgem;
@@ -65,7 +67,6 @@ int main(int argc, char** argv) {
     std::map<char, Vec> theta;
     std::vector<char> flavour;
     std::vector<bool> anti;
-    bool anti_given = false;
     int n = 10, nrand = 0, rule = 0, levels = 4;
     double r1 = 0.05, rmax = 8.0, rclus = -1;
     unsigned long seed = 20261202;
@@ -128,7 +129,6 @@ int main(int argc, char** argv) {
       } else if (a == "--particles") {
         for (const auto& f : split(next(), ',')) flavour.push_back(f.at(0));
       } else if (a == "--anti") {
-        anti_given = true;
         for (const auto& f : split(next(), ',')) anti.push_back(f == "1");
       } else if (a == "--basis") {
         const auto b = split(next(), ',');
@@ -138,75 +138,36 @@ int main(int argc, char** argv) {
         throw std::invalid_argument("unknown option " + a);
       }
     }
-    const int N = static_cast<int>(flavour.size());
-    if (N < 2 || N > 4) throw std::invalid_argument("--particles: 2 to 4");
-    if (!anti_given) {
-      anti.assign(N, false);
-      if (N == 2) anti = {false, true};
-      if (N == 4) anti = {false, false, true, true};
-    }
-    const bool al1 = potential == "al1";
-    if (!al1 && potential != "fitted")
-      throw std::invalid_argument("--potential fitted|al1");
+    const bool sem = potential != "fitted";
+    std::string sem_name = potential;
+    for (auto& ch : sem_name) ch = static_cast<char>(std::toupper(ch));
+    if (sem) semay_params(sem_name);  // throws on an unknown name
     QuarkModel qm;
-    if (!al1) {
+    if (!sem) {
       qm.opt = nr_options(model, running, spin, lambda, gluon);
       qm.theta = theta;
       qm.interp_rule = rule;
     }
 
-    FewBodyProblem p;
-    for (char f : flavour) p.m.push_back(al1 ? al1_mass(f) : quark_mass(qm, f));
-    p.anti = anti;
-    p.S = S;
-    p.pairs = al1 ? al1_pairs(flavour) : quark_pairs(qm, flavour);
-    double off = 0;
-    for (double m : p.m) off += m;
-    p.offset = off;
-    // isospin-0 pairs: a symmetric group (u and d count as one flavour there)
-    std::vector<bool> used(N, false);
-    for (auto [i, j] : iso0) {
-      if (i < 0 || j < 0 || i >= N || j >= N || anti[i] != anti[j] ||
-          std::string("ud").find(flavour[i]) == std::string::npos ||
-          std::string("ud").find(flavour[j]) == std::string::npos ||
-          p.m[i] != p.m[j])
-        throw std::invalid_argument(
-            "--isospin0: two u/d quarks or antiquarks of equal mass");
-      p.identical.push_back({i, j});
-      p.group_sign.push_back(+1);
-      used[i] = used[j] = true;
-    }
-    // identical particles: same flavour and same quark/antiquark type
-    for (int i = 0; i < N; ++i) {
-      if (used[i]) continue;
-      std::vector<int> g = {i};
-      for (int j = i + 1; j < N; ++j)
-        if (!used[j] && flavour[j] == flavour[i] && anti[j] == anti[i])
-          g.push_back(j), used[j] = true;
-      if (g.size() > 1) {
-        p.identical.push_back(g);
-        p.group_sign.push_back(-1);
-      }
-    }
-    // channels: every K-type rotation (N = 2, 3), the three H-type pairings (N
-    // = 4)
-    const double rc = rclus > 0 ? rclus : rmax;
-    if (N == 2) {
-      p.channels = {{{0, 1}, Topology::K, {n}, {r1}, {rmax}}};
-    } else if (N == 3) {
-      for (auto ord : {std::vector<int>{0, 1, 2}, {1, 2, 0}, {2, 0, 1}})
-        p.channels.push_back(
-            {ord, Topology::K, {n, n}, {r1, r1}, {rmax, rmax}});
-    } else {
-      for (auto ord :
-           {std::vector<int>{0, 1, 2, 3}, {0, 2, 1, 3}, {0, 3, 1, 2}})
-        p.channels.push_back(
-            {ord, Topology::H, {n, n, n}, {r1, r1, r1}, {rmax, rmax, rc}});
-    }
-    p.random = {nrand, r1, rc, seed};
-    p.mass_scale_ref = mscale;
-    p.csm_theta = csm;
-    p.eta = 1e-11;
+    StandardSpec spec{.flavour = flavour,
+                      .anti = anti,
+                      .m = {},
+                      .S = S,
+                      .isospin0 = iso0,
+                      .n = n,
+                      .r1 = r1,
+                      .rmax = rmax,
+                      .rmax_cluster = rclus,
+                      .random = nrand,
+                      .seed = seed,
+                      .mass_scale = mscale,
+                      .csm_theta = csm};
+    for (char f : flavour)
+      spec.m.push_back(sem ? semay_mass(semay_params(sem_name), f)
+                           : quark_mass(qm, f));
+    const FewBodyProblem p = standard_problem(
+        spec, sem ? semay_pairs(semay_params(sem_name), flavour)
+                  : quark_pairs(qm, flavour));
     const FewBodyResult r = solve(p, levels);
 
     constexpr double hbarc = 0.1973269804;  // GeV fm
@@ -214,7 +175,7 @@ int main(int argc, char** argv) {
               << std::string(flavour.begin(), flavour.end()) << "\",\n"
               << "  \"potential\": \"" << potential << "\",\n"
               << "  \"anti\": "
-              << jarr(anti, [](bool b) { return std::string(b ? "1" : "0"); })
+              << jarr(p.anti, [](bool b) { return std::string(b ? "1" : "0"); })
               << ",\n  \"S\": " << jnum(S) << ",\n  \"dim\": " << r.dim
               << ", \"kept\": " << r.n_kept
               << ", \"n_spatial\": " << r.n_spatial << ",\n"

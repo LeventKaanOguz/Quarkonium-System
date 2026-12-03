@@ -149,47 +149,83 @@ std::vector<PairInteraction> quark_pairs(const QuarkModel& qm,
   return out;
 }
 
-double al1_mass(char f) {
+const SemayParams& semay_params(const std::string& name) {
+  // name, kappa, r_c, p, lambda, Lambda, kappa', A, B, m_{u,d}, m_s, m_c, m_b
+  static const SemayParams sets[] = {
+      {"AL1", 0.5069, 0.0, 1.0, 0.1653, 0.8321, 1.8609, 1.6553, 0.2204, 0.315,
+       0.577, 1.836, 5.227},
+      {"AL2", 0.5871, 0.1844, 1.0, 0.1673, 0.8182, 1.8475, 1.6560, 0.2132,
+       0.320, 0.587, 1.851, 5.231},
+      {"AP1", 0.4242, 0.0, 2.0 / 3.0, 0.3898, 1.1313, 1.8025, 1.5296, 0.3263,
+       0.277, 0.553, 1.819, 5.206},
+      {"AP2", 0.5743, 0.3466, 2.0 / 3.0, 0.3978, 1.1146, 1.8993, 1.5321, 0.3478,
+       0.280, 0.569, 1.840, 5.213},
+  };
+  for (const auto& s : sets)
+    if (s.name == name) return s;
+  throw std::invalid_argument("semay_params: AL1|AL2|AP1|AP2, got " + name);
+}
+
+double semay_mass(const SemayParams& s, char f) {
   switch (f) {
     case 'u':
     case 'd':
-      return 0.315;
+      return s.mq;
     case 's':
-      return 0.577;
+      return s.ms;
     case 'c':
-      return 1.836;
+      return s.mc;
     case 'b':
-      return 5.227;
+      return s.mb;
   }
-  throw std::invalid_argument(std::string("al1_mass: unknown flavour ") + f);
+  throw std::invalid_argument(std::string("semay_mass: unknown flavour ") + f);
 }
 
-std::vector<PairInteraction> al1_pairs(const std::vector<char>& flavour) {
-  constexpr double kappa = 0.5069, kappap = 1.8609, lam = 0.1653, Lam = 0.8321,
-                   A = 1.6553, B = 0.2204;
+RadialPair semay_radial(const SemayParams& s, char fi, char fj) {
+  const double mi = semay_mass(s, fi), mj = semay_mass(s, fj);
+  const double x0 = s.A * std::pow(2 * mi * mj / (mi + mj), -s.B);
+  const double beta = 1 / (x0 * x0);
+  // coefficient of s_i.s_j = sigma_i.sigma_j / 4
+  const double hyp = 4 * 2 * std::numbers::pi * s.kappap / (3 * mi * mj) /
+                     (std::pow(std::numbers::pi, 1.5) * x0 * x0 * x0);
+  RadialPair out;
+  out.central = {{RadialKind::Coulomb, -s.kappa, 0},
+                 {RadialKind::Power, s.lambda, s.p},
+                 {RadialKind::Const, -s.Lambda, 0}};
+  out.spin = {{RadialKind::Gauss, hyp, beta}};
+  if (s.rc > 0) {
+    // f(r) = 1 - exp(-r/r_c)
+    out.central.push_back({RadialKind::Yukawa, s.kappa, 1 / s.rc});
+    out.spin.push_back({RadialKind::GaussExp, -hyp, beta, 1 / s.rc});
+  }
+  return out;
+}
+
+std::vector<PairInteraction> semay_pairs(const SemayParams& s,
+                                         const std::vector<char>& flavour) {
   std::vector<PairInteraction> out;
   const int N = static_cast<int>(flavour.size());
   for (int i = 0; i < N; ++i)
     for (int j = i + 1; j < N; ++j) {
-      const double mi = al1_mass(flavour[i]), mj = al1_mass(flavour[j]);
-      const double x0 = A * std::pow(2 * mi * mj / (mi + mj), -B);
+      RadialPair r = semay_radial(s, flavour[i], flavour[j]);
       out.push_back({.i = i,
                      .j = j,
                      .colour = true,
                      .spin = false,
-                     .terms = {{RadialKind::Coulomb, -kappa, 0},
-                               {RadialKind::Power, lam, 1.0},
-                               {RadialKind::Const, -Lam, 0}}});
-      // sigma_i.sigma_j = 4 s_i.s_j
-      const double coef = 4 * 2 * std::numbers::pi * kappap / (3 * mi * mj) /
-                          (std::pow(std::numbers::pi, 1.5) * x0 * x0 * x0);
+                     .terms = std::move(r.central)});
       out.push_back({.i = i,
                      .j = j,
                      .colour = true,
                      .spin = true,
-                     .terms = {{RadialKind::Gauss, coef, 1 / (x0 * x0)}}});
+                     .terms = std::move(r.spin)});
     }
   return out;
+}
+
+double al1_mass(char f) { return semay_mass(semay_params("AL1"), f); }
+
+std::vector<PairInteraction> al1_pairs(const std::vector<char>& flavour) {
+  return semay_pairs(semay_params("AL1"), flavour);
 }
 
 }  // namespace qgem::few

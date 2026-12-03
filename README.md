@@ -99,6 +99,19 @@ Per system the output gives:
 
 `--out` writes the same as JSON.
 
+## Use from other languages
+
+Every language drives the same engine through one request object (`docs/API.md`): `libqs` with a C interface
+(`src/capi/qs.h`) and bindings for C++, Python, Julia and the Wolfram Language (`bindings/`).
+
+```bash
+echo '{"task":"spectrum","model":{"family":"AL1"},"particles":["c","c~"]}' | ./build/release/qs run -
+PYTHONPATH=bindings/python python3 -c 'import qs; print(qs.meson_mass({"family":"AL1"},"c","c",S=1))'
+```
+
+Besides the fitted models A–D, the potentials AL1, AL2, AP1 and AP2 of Semay and Silvestre-Brac are available for
+two to four bodies.
+
 ## Analysis
 
 ```bash

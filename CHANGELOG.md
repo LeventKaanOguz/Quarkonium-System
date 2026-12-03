@@ -8,6 +8,25 @@ line and its JSON output.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-03
+
+First increment of the v2 engine (`docs/P0c.md`): one model layer for two to four bodies and one request interface
+for every language. Nothing of v1.4 is removed and no v1.4 number changes.
+
+### Added
+
+- **api** (`src/api`, `docs/API.md`): requests and results as JSON objects (own strict parser, no dependency); tasks
+  `potential`, `spectrum` (two bodies, every partial wave), `system` (2–4 bodies), `fit` (the `qgem` run); every
+  answer carries its request.
+- **libqs** (`src/capi/qs.h`): C interface, `qs_run` plus typed calls; the `qs` command line (`qs run`).
+- **bindings**: C++, Python (ctypes), Julia (`ccall`) and Wolfram (`ForeignFunctionLoad`), none with physics of its own.
+- **models**: the potentials AL2, AP1 and AP2 of Semay and Silvestre-Brac beside AL1, written once as radial terms and
+  used by the two-body code (`PairModel`) and the N-body code (new terms e^{−μr}/r and e^{−βr² − μr}, with complex
+  scaling). AL1 and AP1 reproduce the published meson masses to about 1 MeV. For AP2, κ′ = 1.8993 and λ = 0.3978
+  (arXiv:0710.1790) are used: they give m_π = 138 MeV, the other printed set 168 MeV.
+- **few**: `standard_problem`, the one construction of identical particles and rearrangement channels; `qgem_few
+  --potential al2|ap1|ap2`.
+
 ## [1.4.0] - 2026-12-02
 
 Baryons and tetraquarks: an N-body Gaussian expansion (N = 2–4) with the derivations, and the first predictions of

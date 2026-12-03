@@ -16,12 +16,15 @@ enum class RadialKind {
   ErfOverR,  ///< erf(p r)/r
   Gauss,     ///< exp(-p r^2)
   Exp,       ///< exp(-p r)
-  Const      ///< 1
+  Const,     ///< 1
+  Yukawa,    ///< exp(-p r)/r
+  GaussExp   ///< exp(-p r^2 - q r)
 };
 struct RadialTerm {
   RadialKind kind;
   double coef = 0;
   double p = 0;
+  double q = 0;  ///< second parameter (GaussExp only)
 };
 /// One pair operator: [colour ? -3/16 lambda_i.lambda_j : 1] x [spin ?
 /// s_i.s_j : 1] x sum of radial terms of r_ij.
@@ -106,6 +109,11 @@ struct FewBodyResult {
   std::vector<cplx>
       csm_E;  ///< complex-scaled eigenvalues (+ offset), by real part
 };
+
+/// <f>_c of one radial term (coefficient not included), and its continuation
+/// <f(r e^{i theta})>_c for complex scaling.
+double radial_average(const RadialTerm& t, double c);
+cplx radial_average_scaled(const RadialTerm& t, double c, double theta);
 
 /// Build H and S and solve. `n_levels` levels are returned with observables.
 FewBodyResult solve(const FewBodyProblem& p, int n_levels = 5);

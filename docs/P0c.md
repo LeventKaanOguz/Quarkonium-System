@@ -1,0 +1,32 @@
+# P0c: one engine in C++ (plan and progress)
+
+Goal (PLAN.md): one model layer, the two-body GEM and the N-body correlated-Gaussian solver behind one system layer,
+one command line, one C ABI with bindings, the Python analysis ported to C++, run record v2, parity with v1.4.
+
+## Increments, each merged only with green CI
+
+| | Content | Release | |
+|---|---|---|---|
+| 1 | Model layer (fitted A/B and AL1, AL2, AP1, AP2) for 2–4 bodies; request interface (`docs/API.md`); `libqs` + `qs.h`; C++, Python, Julia, Wolfram bindings; `qs run` | v1.5.0 | [x] |
+| 2 | Statistics of the analysis (`model_selection.py`, `selection.py`, `apriori.py`) in C++, checked number by number against the Python results | | [ ] |
+| 3 | Sweep runner in C++ (replaces `sweep.py`), resumable, one JSON per run | | [ ] |
+| 4 | Run record v2 and the report columns (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); tables and figures | | [ ] |
+| 5 | One `qs` command line absorbing `qgem`, `qgem_few`, `qgem_study`; remove the Python analysis | v2.0.0 | [ ] |
+| 6 | N = 5 in the correlated-Gaussian engine (PLAN.md: numerics for N = 2–5) | | [ ] |
+
+## Decisions taken in increment 1
+
+- The old command lines (`qgem`, `qgem_few`, `qgem_study`) and the Python analysis keep working until their
+  replacements reach parity; nothing is removed before.
+- A published potential is written once, as radial terms (`few/system.hpp`): the two-body code (`PairModel`, every
+  partial wave) and the N-body code integrate the same list, and the tests require them to agree.
+- AL1 and AP1 reproduce the published meson masses to about 1 MeV.
+- AP2: two sources print different κ′ and λ. κ′ = 1.8993, λ = 0.3978 (arXiv:0710.1790) give m_π = 138 MeV and
+  m_ρ = 770 MeV; κ′ = 1.8093, λ = 0.3972 (arXiv:2602.11744) give 168 and 764 MeV. The former are used. Still to be
+  compared with B. Silvestre-Brac, Few-Body Syst. 20, 1 (1996).
+- "AL1N": no source found that defines it; not implemented.
+
+## Open
+
+- C, D for N > 2 (ROADMAP M42) and L > 0 for N > 2 (M43).
+- The fitted models' two-body spin-orbit and tensor terms have no N-body counterpart yet.
