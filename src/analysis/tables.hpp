@@ -89,6 +89,10 @@ struct Agreement {
 };
 Agreement criteria_agreement(const std::vector<Criterion>& criteria);
 
+/// Whether two fits of a system carry the same widths (at leading order): a
+/// stored run made before a change of the width code is recognised by them.
+bool widths_agree(const api::Value* a, const api::Value* b, double rtol = 1e-4);
+
 std::string ic_markdown(const Rows& floor_rows);
 std::string wilks_summary(const Rows& tests, const std::string& floor);
 std::string error_summary(const Rows& error_rows);

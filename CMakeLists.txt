@@ -55,14 +55,12 @@ add_library(qs SHARED src/capi/qs.cpp)
 target_link_libraries(qs PRIVATE qgem)
 set_target_properties(qs PROPERTIES VERSION ${PROJECT_VERSION}
                                     SOVERSION ${PROJECT_VERSION_MAJOR})
-# the request-object command line
-add_executable(qs_cli src/apps/qs.cpp)
+# qs: the one command line
+add_executable(qs_cli src/apps/qs.cpp src/apps/fit.cpp src/apps/few.cpp
+                      src/apps/study.cpp)
 set_target_properties(qs_cli PROPERTIES OUTPUT_NAME qs)
 target_link_libraries(qs_cli PRIVATE qgem)
-
-add_executable(qgem_cli src/apps/qgem.cpp)
-set_target_properties(qgem_cli PROPERTIES OUTPUT_NAME qgem)
-target_link_libraries(qgem_cli PRIVATE qgem)
+target_compile_definitions(qs_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 # Optional ROOT bridge (Minuit2, the figures of the report): only src/root/ and
 # the command lines link ROOT (ROOT itself is built as C++20, the project C++23).
@@ -81,20 +79,10 @@ if(ROOT_FOUND)
                         PRIVATE ROOT::Gpad ROOT::Graf ROOT::Hist ROOT::Tree
                                 ROOT::RIO)
   target_compile_definitions(qgem_root PUBLIC QGEM_HAVE_ROOT)
-  target_link_libraries(qgem_cli PRIVATE qgem_root)
   target_link_libraries(qs_cli PRIVATE qgem_root)
 else()
   message(STATUS "CERN ROOT not used (QGEM_WITH_ROOT=${QGEM_WITH_ROOT})")
 endif()
-target_compile_definitions(qgem_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-
-# Reproducible studies that evaluate a model at given parameters (no fit).
-add_executable(qgem_study src/apps/study.cpp)
-target_link_libraries(qgem_study PRIVATE qgem)
-# Baryons and tetraquarks of Models A/B from the meson-fit parameters.
-add_executable(qgem_few src/apps/qgem_few.cpp)
-target_link_libraries(qgem_few PRIVATE qgem)
-
 enable_testing()
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
 add_executable(qgem_tests ${TEST_SOURCES})

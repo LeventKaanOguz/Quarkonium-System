@@ -1,6 +1,9 @@
-// qs: the engine from the command line, through the same request objects as the
-// C interface and the bindings.
-//   qs run request.json     (or `qs run -` for standard input)
+// qs: the one command line of the engine.
+//   qs fit [options]        a fit with its errors and tests (qs fit --help)
+//   qs few [options]        a baryon or tetraquark (apps/few.cpp)
+//   qs study <name> [...]   evaluations at given parameters (apps/study.cpp)
+//   qs run request.json     the request objects of the C interface and the
+//                           bindings (`qs run -`: standard input)
 //   qs selection <results> [--rule pm] [--pdg file] [--csv out.csv]
 //   qs report <results> [--out dir] [--pdg file]
 //   qs multiquark|al1 [--results dir] [--out dir] [--jobs n] [--only regex]
@@ -21,6 +24,7 @@
 #include "analysis/sweeps.hpp"
 #include "api/engine.hpp"
 #include "api/value.hpp"
+#include "apps/commands.hpp"
 #include "data/pdg.hpp"
 #ifdef QGEM_HAVE_ROOT
 #include "root/figures.hpp"
@@ -78,15 +82,16 @@ int selection(int argc, char** argv) {
   return 0;
 }
 
-// the sweeps over the model configurations; qgem and qgem_study are the
-// binaries beside this one
+// this binary, which the sweeps and the multiquark runs start again
+std::string self() {
+  return std::filesystem::canonical("/proc/self/exe").string();
+}
+
+// the sweeps over the model configurations
 int sweep(int argc, char** argv) {
-  namespace fs = std::filesystem;
   const std::string name = argv[2];
   qgem::analysis::RunOptions opt;
-  const auto here = fs::canonical("/proc/self/exe").parent_path();
-  opt.qgem = (here / "qgem").string();
-  opt.qgem_study = (here / "qgem_study").string();
+  opt.qs = self();
   opt.jobs =
       std::max(1, static_cast<int>(std::thread::hardware_concurrency()) - 2);
   opt.stoppable = true;
@@ -153,12 +158,10 @@ int report(int argc, char** argv) {
   return 0;
 }
 
-// baryons and tetraquarks; qgem_few is the binary beside this one
-int few(int argc, char** argv, bool al1) {
-  namespace fs = std::filesystem;
+// baryons and tetraquarks of the models of the sweep
+int multiquark(int argc, char** argv, bool al1) {
   qgem::analysis::FewOptions opt;
-  opt.qgem_few =
-      (fs::canonical("/proc/self/exe").parent_path() / "qgem_few").string();
+  opt.qs = self();
   if (al1) opt.jobs = 1;
   for (int i = 2; i < argc; i += 2) {
     const std::string key = argv[i];
@@ -190,6 +193,9 @@ int main(int argc, char** argv) {
     std::cout << qgem::api::version() << "\n";
     return 0;
   }
+  if (cmd == "fit") return qgem::cli::fit(argc - 1, argv + 1);
+  if (cmd == "few") return qgem::cli::few(argc - 1, argv + 1);
+  if (cmd == "study") return qgem::cli::study(argc - 1, argv + 1);
   if (cmd == "selection" && argc >= 3) return selection(argc, argv);
   if (cmd == "report" && argc >= 3) {
     try {
@@ -201,7 +207,7 @@ int main(int argc, char** argv) {
   }
   if (cmd == "multiquark" || cmd == "al1") {
     try {
-      return few(argc, argv, cmd == "al1");
+      return multiquark(argc, argv, cmd == "al1");
     } catch (const std::exception& e) {
       std::cerr << "qs " << cmd << ": " << e.what() << "\n";
       return 2;
@@ -216,16 +222,20 @@ int main(int argc, char** argv) {
     }
   }
   if (cmd != "run" || argc != 3) {
-    std::cerr << "usage: qs run <request.json | ->\n"
-                 "       qs selection <results> [--rule pm|apriori|...] "
-                 "[--pdg file] [--csv out.csv]\n"
-                 "       qs report <results> [--out dir] [--pdg file]\n"
-                 "       qs multiquark|al1 [--results dir] [--out dir] "
-                 "[--jobs n]\n"
-                 "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
-                 "[--only regex] [--pdg file] [--list]\n"
-                 "       qs version\n"
-                 "request objects: docs/API.md\n";
+    std::cerr
+        << "usage: qs fit [options]          (qs fit --help)\n"
+           "       qs few [options]\n"
+           "       qs study gi-levels|complex-levels|contact-r0 [options]\n"
+           "       qs run <request.json | ->\n"
+           "       qs selection <results> [--rule pm|apriori|...] "
+           "[--pdg file] [--csv out.csv]\n"
+           "       qs report <results> [--out dir] [--pdg file]\n"
+           "       qs multiquark|al1 [--results dir] [--out dir] "
+           "[--jobs n]\n"
+           "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
+           "[--only regex] [--pdg file] [--list]\n"
+           "       qs version\n"
+           "request objects: docs/API.md\n";
     return 2;
   }
   std::stringstream text;

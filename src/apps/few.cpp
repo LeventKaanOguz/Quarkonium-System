@@ -1,12 +1,12 @@
-// qgem_few: baryons and tetraquarks of Models A/B from the parameters of the
+// qs few: baryons and tetraquarks of Models A/B from the parameters of the
 // meson fits (multiquark notes). Prints one JSON object to stdout.
 //
-//   qgem_few --model A --running apt --spin smeared \
+//   qs few --model A --running apt --spin smeared \
 //            --theta c:1.668,1.966,0.117,0,1.540,0.1 \
 //            --particles c,c,c --S 1.5 [--anti 0,0,0] \
 //            [--basis n,r1,rmax] [--rmax-cluster R] [--random N] [--seed S]
 //            [--rule k] [--levels L]
-//   qgem_few --potential al1|al2|ap1|ap2 --particles b,b,u,d --S 1 --isospin0
+//   qs few --potential al1|al2|ap1|ap2 --particles b,b,u,d --S 1 --isospin0
 //   2,3 ...
 //
 // --theta f:m,alpha_s,b,c,sigma,mu_s  fitted parameters of the f fbar system
@@ -27,6 +27,7 @@
 #include <string>
 #include <vector>
 
+#include "apps/commands.hpp"
 #include "few/quark_model.hpp"
 #include "few/standard.hpp"
 #include "few/system.hpp"
@@ -60,7 +61,7 @@ std::string jarr(const std::vector<T>& v, F&& f) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int qgem::cli::few(int argc, char** argv) {
   try {
     std::string model = "A", running = "const", spin = "first";
     double lambda = 0.30, gluon = 0.50, S = 0;
@@ -212,7 +213,7 @@ int main(int argc, char** argv) {
     }
     std::cout << "\n}\n";
   } catch (const std::exception& e) {
-    std::cerr << "qgem_few: " << e.what() << "\n";
+    std::cerr << "qs few: " << e.what() << "\n";
     return 1;
   }
   return 0;

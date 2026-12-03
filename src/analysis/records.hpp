@@ -31,7 +31,7 @@ Records merge_systems(const Records& runs);
 
 struct Configuration {
   std::string tag;
-  std::vector<std::string> args;  ///< of the qgem command line
+  std::vector<std::string> args;  ///< options of `qs fit`
 };
 /// Every model the command line allows, in the order of the sweeps.
 std::vector<Configuration> configurations();
