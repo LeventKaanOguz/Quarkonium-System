@@ -103,6 +103,10 @@ Prints one JSON object.
 | `--rmax-cluster R` | `rmax` | longest range of the coordinate between clusters |
 | `--random N`, `--seed S` | 0, 20261202 | extra fully correlated Gaussians |
 | `--mass-scale mu` | off | scale ranges with the reduced mass of each coordinate |
+| `--select N` | 0 | add `N` Gaussians by [stochastic selection](../physics/few-body.md#selecting-the-basis) for the lowest level |
+| `--select-pool M`, `--select-take K` | 150, 5 | candidates drawn and kept per round |
+| `--select-range r1,rmax` | `0.1,6` | range window of the candidates (GeV⁻¹, scaled like `--random` with `--mass-scale`) |
+| `--select-seed S` | 20261204 | seed of the candidates |
 | `--csm theta` | 0 | complex-scaling angle (rad) |
 | `--csm-window lo,hi` | all | energy window of the complex eigenvalues (GeV) |
 | `--levels L` | 4 | number of levels |

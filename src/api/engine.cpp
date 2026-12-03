@@ -13,6 +13,7 @@
 #include "analysis/selection.hpp"
 #include "api/model.hpp"
 #include "core/constants.hpp"
+#include "few/select.hpp"
 #include "few/standard.hpp"
 #include "models/cache.hpp"
 #include "report/run.hpp"
@@ -124,7 +125,8 @@ Value system(const Value& req) {
   only_keys(
       req,
       {"task", "model", "particles", "S", "isospin0", "basis", "rmax_cluster",
-       "random", "seed", "mass_scale", "csm_theta", "levels"},
+       "random", "seed", "mass_scale", "csm_theta", "levels", "select",
+       "select_pool", "select_take", "select_range", "select_seed"},
       "system");
   const auto q = particles(req);
   const SystemModel sm = SystemModel::from(req.at("model"));
@@ -154,6 +156,23 @@ Value system(const Value& req) {
   few::FewBodyProblem p = few::standard_problem(s, sm.pairs(s.flavour));
   p.eta = b.eta;
   const int levels = req.integer("levels", 4);
+  few::SelectionSpec sel;
+  sel.n_add = req.integer("select", 0);
+  sel.pool = req.integer("select_pool", sel.pool);
+  sel.take = req.integer("select_take", sel.take);
+  sel.seed = static_cast<unsigned long>(
+      req.number("select_seed", static_cast<double>(sel.seed)));
+  if (const Value* range = req.find("select_range")) {
+    if (range->items().size() != 2)
+      throw std::invalid_argument("system: select_range [r1, rmax]");
+    sel.r1 = range->items()[0].number(), sel.rmax = range->items()[1].number();
+  }
+  few::Selection chosen;
+  if (sel.n_add != 0) {
+    chosen = few::select_functions(p, sel);
+    p.extra.insert(p.extra.end(), chosen.functions.begin(),
+                   chosen.functions.end());
+  }
   const few::FewBodyResult r = few::solve(p, levels);
 
   Value lv = Value::array();
@@ -176,6 +195,12 @@ Value system(const Value& req) {
       .set("colour_labels", Value::list(r.colour_labels))
       .set("rms_pairs", std::move(pairs))
       .set("levels", std::move(lv));
+  if (!chosen.history.empty()) {
+    Value h = Value::array();
+    for (const auto& x : chosen.history)
+      h.push(Value(Value::Array{x.n_spatial, x.E}));
+    out.set("selection", std::move(h));
+  }
   if (s.csm_theta > 0) {
     Value e = Value::array();
     for (const auto& z : r.csm_E)

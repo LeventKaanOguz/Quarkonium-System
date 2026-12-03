@@ -38,8 +38,8 @@ std::vector<PairInteraction> quark_pairs(const QuarkModel& qm,
                                          const std::vector<char>& flavour);
 
 /// The potentials of Semay and Silvestre-Brac (Z. Phys. C 61, 271 (1994);
-/// B. Silvestre-Brac, Few-Body Syst. 20, 1 (1996)), global fits of light and
-/// heavy mesons and baryons: for every pair
+/// B. Silvestre-Brac, Few-Body Syst. 20, 1 (1996)), global fits to light and
+/// heavy meson masses (also applied to baryons there): for every pair
 ///   -3/16 lambda_i.lambda_j [ -kappa f(r)/r + lambda r^p - Lambda
 ///     + (2 pi kappa'/(3 m_i m_j)) f(r) exp(-r^2/x0^2)/(pi^{3/2} x0^3)
 ///     sigma_i.sigma_j ],

@@ -7,6 +7,8 @@
 //            --particles c,c,c --S 1.5 [--anti 0,0,0]
 //            [--basis n,r1,rmax] [--rmax-cluster R] [--random N] [--seed S]
 //            [--rule k] [--levels L]
+//            [--select N [--select-pool M] [--select-take K]
+//             [--select-range r1,rmax] [--select-seed S]]
 //   qs few --potential al1|al2|ap1|ap2 --particles b,b,u,d --S 1
 //            --isospin0 2,3 ...
 //
@@ -23,6 +25,12 @@
 //              H(theta) (GeV, [re, im]), restricted by --csm-window lo,hi
 // --mass-scale mu_ref  scale the ranges of each coordinate/pair with its
 //              reduced mass (r1 by (mu_ref/mu)^1/2, rmax by (mu_ref/mu)^1/3)
+// --select N   add N Gaussians chosen by stochastic variational selection for
+//              the lowest level: in each round M candidates (default 150) with
+//              ranges in the window r1,rmax (default 0.1,6 GeV^-1) are drawn
+//              with seed S and the best K (default 5) are kept; the enlarged
+//              problem is then solved from scratch. Adds "selection":
+//              [[spatial functions, lowest level (GeV)], ...] per round.
 #include <iostream>
 #include <map>
 #include <sstream>
@@ -31,6 +39,7 @@
 
 #include "apps/commands.hpp"
 #include "few/quark_model.hpp"
+#include "few/select.hpp"
 #include "few/standard.hpp"
 #include "few/system.hpp"
 
@@ -76,6 +85,7 @@ int qgem::cli::few(int argc, char** argv) {
     std::string potential = "fitted";
     double mscale = 0, csm = 0, csm_lo = -1e9, csm_hi = 1e9;
     std::vector<std::pair<int, int>> iso0;
+    SelectionSpec sel;
     for (int i = 1; i < argc; ++i) {
       const std::string a = argv[i];
       auto next = [&]() -> std::string {
@@ -85,7 +95,20 @@ int qgem::cli::few(int argc, char** argv) {
       };
       if (a == "--model")
         model = next();
-      else if (a == "--running")
+      else if (a == "--select")
+        sel.n_add = std::stoi(next());
+      else if (a == "--select-pool")
+        sel.pool = std::stoi(next());
+      else if (a == "--select-take")
+        sel.take = std::stoi(next());
+      else if (a == "--select-seed")
+        sel.seed = std::stoul(next());
+      else if (a == "--select-range") {
+        const auto v = split(next(), ',');
+        if (v.size() != 2)
+          throw std::invalid_argument("--select-range r1,rmax");
+        sel.r1 = std::stod(v[0]), sel.rmax = std::stod(v[1]);
+      } else if (a == "--running")
         running = next();
       else if (a == "--spin")
         spin = next();
@@ -168,9 +191,15 @@ int qgem::cli::few(int argc, char** argv) {
     for (char f : flavour)
       spec.m.push_back(sem ? semay_mass(semay_params(sem_name), f)
                            : quark_mass(qm, f));
-    const FewBodyProblem p = standard_problem(
+    FewBodyProblem p = standard_problem(
         spec, sem ? semay_pairs(semay_params(sem_name), flavour)
                   : quark_pairs(qm, flavour));
+    Selection chosen;
+    if (sel.n_add != 0) {
+      chosen = select_functions(p, sel);
+      p.extra.insert(p.extra.end(), chosen.functions.begin(),
+                     chosen.functions.end());
+    }
     const FewBodyResult r = solve(p, levels);
 
     constexpr double hbarc = 0.1973269804;  // GeV fm
@@ -202,6 +231,12 @@ int qgem::cli::few(int argc, char** argv) {
                 << (l + 1 < r.levels.size() ? "," : "") << "\n";
     }
     std::cout << "  ]";
+    if (!chosen.history.empty())
+      std::cout << ",\n  \"selection\": "
+                << jarr(chosen.history, [](const SelectionRound& h) {
+                     return "[" + std::to_string(h.n_spatial) + ", " +
+                            jnum(h.E) + "]";
+                   });
     if (csm > 0) {
       std::cout << ",\n  \"csm_theta\": " << jnum(csm) << ",\n  \"csm_E\": [";
       bool first = true;
