@@ -23,3 +23,6 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }}
       - name: Test (the PDG tests run on tests/data/pdg-subset.sqlite)
         run: ctest --preset ${{ matrix.preset }}
+      - name: Install into a temporary prefix and use it
+        if: matrix.preset == 'release'
+        run: scripts/install-smoke.sh build/release

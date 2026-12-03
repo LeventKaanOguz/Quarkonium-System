@@ -1,7 +1,7 @@
 # Archive of the fit results
 
-From v2.0 the archives are not kept in the git tree: each release attaches its archive as a GitHub Release asset (and
-Zenodo keeps a copy with the DOI of that version). The archives of v1.1.0–v1.4.0 stay in the tree of their tags, e.g.
+From v2.0 the archives are not kept in the git tree: each release attaches its archive as a GitHub Release asset.
+(Zenodo's GitHub integration stores only the source of a tag; an archive has to be uploaded there separately.) The archives of v1.1.0–v1.4.0 stay in the tree of their tags, e.g.
 
     git checkout v1.4.0 -- results-archive        # restores the v1.x archives and SHA256SUMS
     (cd results-archive && sha256sum -c SHA256SUMS)

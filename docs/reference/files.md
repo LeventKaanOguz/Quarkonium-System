@@ -13,7 +13,8 @@
 | `src/api`, `capi`, `apps` | request objects; C interface; the `qs` program |
 | `config/` | which PDG state is which model level |
 | `tests/` | unit tests; `tests/validation/` slow convergence checks |
-| `bindings/`, `examples/` | C++, Python, Julia, Wolfram; a worked application |
+| `bindings/`, `examples/` | C++, Python, Julia, Wolfram; a worked application; a program using the installed library |
+| `cmake/`, `scripts/` | install and package rules; bootstrap, background runs, install test |
 | `docs/` | these pages and the generated report |
 
 `data/`, `results/` and `logs/` are created locally and not committed.

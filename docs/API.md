@@ -4,8 +4,8 @@ One request object in, one result object out. The command line (`qs run file.jso
 (`src/capi/qs.h`) and every binding use it. Units: GeV and GeV⁻¹.
 
 ```
-answer = { "ok": true,  "version": "2.1.0", "request": {...}, "result": {...} }
-       | { "ok": false, "version": "2.1.0", "error": "..." }
+answer = { "ok": true,  "version": "2.2.0", "request": {...}, "result": {...} }
+       | { "ok": false, "version": "2.2.0", "error": "..." }
 ```
 
 The answer carries its request, so any result can be replayed (`qs run`). Unknown keys are errors: a misspelt option

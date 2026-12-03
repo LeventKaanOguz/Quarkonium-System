@@ -19,8 +19,17 @@ struct QSError <: Exception
 end
 Base.showerror(io::IO, e::QSError) = print(io, "QSError: ", e.message)
 
-const LIB = get(ENV, "QS_LIBRARY",
-    normpath(joinpath(@__DIR__, "..", "..", "build", "release", "libqs.so")))
+# in the repository, or installed in <prefix>/share/quarkonium-system/julia
+function find_library()
+    places = [("..", "..", "build", "release"), ("..", "..", "..", "lib"),
+              ("..", "..", "..", "lib64")]
+    for p in places
+        f = normpath(joinpath(@__DIR__, p..., "libqs.so"))
+        isfile(f) && return f
+    end
+    return "libqs.so"
+end
+const LIB = get(ENV, "QS_LIBRARY", find_library())
 
 # --- JSON ------------------------------------------------------------------
 quoted(s) = "\"" * replace(String(s), "\\" => "\\\\", "\"" => "\\\"",

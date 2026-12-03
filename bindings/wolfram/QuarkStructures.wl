@@ -8,7 +8,7 @@
              "particles" -> {"c", "c~"}|>]
 
    The library is Environment["QS_LIBRARY"], else build/release/libqs.so of
-   this repository. *)
+   this repository, else the one of the installation this file belongs to. *)
 
 BeginPackage["QuarkStructures`"];
 
@@ -22,9 +22,12 @@ Begin["`Private`"];
 
 $source = $InputFileName;
 
-library[] := library[] = Module[{env = Environment["QS_LIBRARY"]},
-  If[StringQ[env], env,
-    FileNameJoin[{DirectoryName[$source, 3], "build", "release", "libqs.so"}]]];
+(* in the repository, or installed in <prefix>/share/quarkonium-system/wolfram *)
+library[] := library[] = Module[{env = Environment["QS_LIBRARY"], places},
+  places = {FileNameJoin[{DirectoryName[$source, 3], "build", "release", "libqs.so"}],
+    FileNameJoin[{DirectoryName[$source, 4], "lib", "libqs.so"}],
+    FileNameJoin[{DirectoryName[$source, 4], "lib64", "libqs.so"}]};
+  If[StringQ[env], env, SelectFirst[places, FileExistsQ, "libqs.so"]]];
 
 byte = "RawPointer"::["UnsignedInteger8"];
 

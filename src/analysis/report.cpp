@@ -591,15 +591,19 @@ Report build_report(const Sweeps& sw, const std::string& pdg_path) {
   if (!sw.stats.empty()) {
     const Rows e = error_methods(sw.stats, sw.minuit);
     rep.add("error_methods", e);
-    text += "## Four error estimates\n\n" +
-            table(e,
-                  {"label", "system", "param", "value", "linear", "minos_lo",
-                   "minos_hi", "bootstrap", "mcmc", "jackknife", "mcmc_rhat"},
-                  {"configuration", "system", "param", "value", "linear",
-                   "Minos −", "Minos +", "bootstrap", "MCMC", "jackknife", "R̂"},
-                  {"", "", "", ".4f", ".4f", ".4f", ".4f", ".4f", ".4f", ".4f",
-                   ".3f"}) +
-            "\n" + error_summary(e);
+    text +=
+        "## Four error estimates\n\n"
+        "Minos errors are blank where the one-start Minuit2 run is not "
+        "valid or ends in another minimum than the fit (floors differing "
+        "by more than 5 %).\n\n" +
+        table(e,
+              {"label", "system", "param", "value", "linear", "minos_lo",
+               "minos_hi", "bootstrap", "mcmc", "jackknife", "mcmc_rhat"},
+              {"configuration", "system", "param", "value", "linear", "Minos −",
+               "Minos +", "bootstrap", "MCMC", "jackknife", "R̂"},
+              {"", "", "", ".4f", ".4f", ".4f", ".4f", ".4f", ".4f", ".4f",
+               ".3f"}) +
+        "\n" + error_summary(e);
   }
 
   Tags with_spin;

@@ -147,7 +147,14 @@ TEST_F(ReportParity, TextAsThePythonAnalysisWroteIt) {
   const auto want = lines_of(replaced(
       replaced(slurp(kData + "/expected/tables.md"), "fitmu_s", "fit mu_s"),
       "analysis/selection.py", "src/analysis/selection.cpp"));
-  const auto got = lines_of(slurp(out + "/tables.md"));
+  // and one added sentence, on which Minos errors are listed
+  const std::string note =
+      "Minos errors are blank where the one-start Minuit2 run is not valid or "
+      "ends in another minimum than the fit (floors differing by more than "
+      "5 %).\n\n";
+  const std::string text = slurp(out + "/tables.md");
+  ASSERT_NE(text.find(note), std::string::npos);
+  const auto got = lines_of(replaced(text, note, ""));
   ASSERT_EQ(got.size(), want.size());
   int bad = 0;
   for (std::size_t i = 1; i < want.size() && bad < 5; ++i) {  // not the title

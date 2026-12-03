@@ -12,6 +12,7 @@
 //   qs sweep stop [--results dir]
 //   qs version
 #include <algorithm>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -25,10 +26,24 @@
 #include "api/engine.hpp"
 #include "api/value.hpp"
 #include "apps/commands.hpp"
+#include "core/paths.hpp"
 #include "data/pdg.hpp"
 #ifdef QGEM_HAVE_ROOT
 #include "root/figures.hpp"
 #endif
+
+namespace qgem::cli {
+
+std::string data_root() {
+  const char* env = std::getenv("QS_ROOT");
+  std::error_code ec;
+  const std::string exe =
+      std::filesystem::read_symlink("/proc/self/exe", ec).string();
+  return ::qgem::data_root(env ? env : "", QGEM_SOURCE_DIR, exe,
+                           QGEM_INSTALL_DATADIR);
+}
+
+}  // namespace qgem::cli
 
 namespace {
 
@@ -90,6 +105,8 @@ std::string self() {
 // the sweeps over the model configurations
 int sweep(int argc, char** argv) {
   const std::string name = argv[2];
+  // the frozen copy of the binary that runs the jobs finds config/ through it
+  ::setenv("QS_ROOT", qgem::cli::data_root().c_str(), 0);
   qgem::analysis::RunOptions opt;
   opt.qs = self();
   opt.jobs =

@@ -1,7 +1,12 @@
 # Heavy-quarkonium spectroscopy across 80 model configurations
 
-> This report was produced with v1.4. The scripts under `analysis/` that it names are in the v1.x tags; from v2.0.0
-> the same sweeps, tables and figures come from `qs sweep all` and `qs report results`.
+> This report was written for v1.4. Its tables, CSV files and figures were regenerated with v2.2.0 from a full rerun of
+> every sweep (`qs sweep all`, then `qs report`); the commentary is as written, apart from §7.6, §8 and §9. The
+> selection, the a-priori verdicts, the goodness-of-fit tables and the level tables agree with the v1.4 ones to 1 %
+> or better. What differs: the Minos errors of B APT (blank for b b̄, where the one-start Minuit2 run ends in another
+> minimum), minimiser diagnostics, and some quantities of fits with an unconstrained direction (mainly C free and
+> D free). The [development log](../P0c.md) has the comparison record by record. The scripts under `analysis/` named
+> below are in the v1.x tags.
 
 *qgem v1.3.0 analysis report. The declared mass error is new in v1.3.0 (next note); the rest is the v1.1.0 analysis (S–D sign fix; see the second note). Every number comes from `analysis/sweep.py` and `analysis/analyze.py` (PyROOT,
 ROOT 6.40.04). Each table has a CSV in [`data/`](https://github.com/LeventKaanOguz/Quarkonium-System/tree/main/docs/report/data), each figure a PDF in [`figures/`](https://github.com/LeventKaanOguz/Quarkonium-System/tree/main/docs/report/figures), and all
@@ -585,11 +590,11 @@ adds the absolute decay test and the physics constraints.
 ### 7.6 Minimisers and basis
 
 **Minimisers.** Levenberg–Marquardt from 9 starts ends more than 5 % above the final minimum in 40 of 160
-system fits; Minuit2 from one start does so in 2. Every reported fit therefore starts from the best minimum
+system fits; Minuit2 from one start does so in 3 (B APT b b̄ among them: 21 MeV against 3.5 MeV). Every reported fit therefore starts from the best minimum
 found by either minimiser, or by any model nested in it.
 
 **Basis.** The basis converges at n = 37 to 0.1 MeV in 159 of 160 fits. The largest change from n = 73 to 145
-is 0.41 MeV.
+is 0.40 MeV.
 
 ### 7.7 Limits of the potential description
 
@@ -628,18 +633,17 @@ floor proportional to ⟨p⁴⟩ improves LOO but worsens LMO.
   rejections, and all three verdicts are reported.
 - **Width theory.** NLO only, with a scale band that reaches α_s ≈ 0.5 in c c̄. Relativistic corrections enter
   only through the ⟨v²⟩Γ error term.
-- **Widths after the S–D sign fix.** Every stored width that the analysis reads (`main`, `floor2`, `joint`,
-  `joint2`, `widths`, `stats`) carries the corrected sign. The other sweeps (`cv`, `nested`, `bgrid`, `shape`,
-  `rel`, …) store widths too, but the analysis reads none of them, and they were not refit.
+- **Widths after the S–D sign fix.** Every sweep behind the regenerated tables was rerun, so all stored widths carry
+  the corrected sign.
 - **Global minimum.** Two minimisers and nested seeding give the best minima found, not provably global ones.
 - **B_c.** The parameters are interpolated between the systems, or taken from the joint fit. Since v1.2.0 the
   largest shift of the mass under three alternative interpolation rules (linear in r, in ln r, in 1/r, r the reduced
   mass) is reported as `sigma_interp_GeV`: 50, 22, 77 and 2 MeV for the representatives A–D, against parametric errors
   of 9, 33, 14 and 6 MeV and misses of −39, −30, −26 and +2 MeV.
 
-Planned for v2.0.0 ([`../../ROADMAP.md`](https://github.com/LeventKaanOguz/Quarkonium-System/blob/main/ROADMAP.md)):
+Not yet done ([`../../ROADMAP.md`](https://github.com/LeventKaanOguz/Quarkonium-System/blob/main/ROADMAP.md)):
 
-- the log-form decay test and its posterior predictive check in the C++ output;
+- the log-form decay test and its posterior predictive check in the `qs fit` output;
 - the one-loop hyperfine term and the one-loop potential for the running-coupling models;
 - coupled channels above threshold.
 
@@ -651,10 +655,10 @@ of error at the level of the model; and the one-loop short-distance potential fo
 
 ```bash
 cmake --preset release && cmake --build --preset release && ctest --preset release
-python3 analysis/sweep.py all -j 32   # every sweep in order (hours on 32 cores; resumable)
-python3 analysis/analyze.py           # results/qgem_sweep.root, docs/report/{figures,data,tables.md}
+build/release/qs sweep all --results results   # every sweep in order (about 6 h with 26 jobs; resumable)
+build/release/qs report results                # results/qgem_sweep.root, docs/report/{figures,data,*.md}
 ```
 
 - Every run writes its table to `results/<sweep>/<tag>.txt` and `<tag>.json`. The analysis reads only the JSON.
 - The ROOT file has two trees: `fits`, one row per configuration and system, and `states`, one row per state.
-- The selection is `analysis/selection.py` (`select_both`). It reads the `main`, `floor2` and `nested` sweeps.
+- The selection is `src/analysis/selection.cpp` (`select_both`). It reads the `main`, `floor2` and `nested` sweeps.

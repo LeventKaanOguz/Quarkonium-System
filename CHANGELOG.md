@@ -8,6 +8,24 @@ line (until v1.x: `qgem`) and its JSON output.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-03
+
+Documentation and packaging.
+
+### Added
+
+- A documentation site built from `docs/` (getting started, tutorials, command reference, the physics with
+  derivations, a walkthrough of how the code was written, validation).
+- `cmake --install`: `qs`, `libqs` with `qs.h`, the CMake package `QuarkoniumSystem` and the pkg-config file `qs`,
+  the Python, Julia and Wolfram bindings, the state files and the PDG extract; `cpack` archives;
+  `examples/consumer`; `scripts/install-smoke.sh`, run by the CI.
+- `QS_ROOT`: the directory that holds `config/`, if not the source tree or the installation.
+- A workflow that drafts a GitHub release, with notes and archives, when a version tag is pushed.
+
+### Fixed
+
+- `qs fit --help` gave a wrong default for `--basis`; `--help` of the other commands printed an error.
+
 ## [2.1.0] - 2026-12-03
 
 Sixth increment of the v2 engine: five bodies.

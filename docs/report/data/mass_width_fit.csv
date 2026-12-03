@@ -1,39 +1,39 @@
 tag,label,system,floor_mass_only,floor_combined,chi2w_n,p_w,shift_par,shift
 A-apt-coff-smeared,A APT smeared,ccbar,7.30916,8.89353,1.78559,0.0976431,sigma,-1.22743
-A-apt-coff-smeared,A APT smeared,bbar,2.27295,2.2715,1.31551,0.267297,b,0.0349329
+A-apt-coff-smeared,A APT smeared,bbar,2.27295,2.2715,1.31551,0.267298,b,0.0349393
 A-frozen-coff-smeared,A frozen smeared,ccbar,7.38742,8.57814,1.56226,0.153634,sigma,-1.07021
 A-frozen-coff-smeared,A frozen smeared,bbar,2.50535,2.5037,1.80274,0.144232,sigma,-0.033999
 A-gi-coff-smeared,A GI run smeared,ccbar,7.30481,8.52681,1.65923,0.126545,sigma,-1.10055
-A-gi-coff-smeared,A GI run smeared,bbar,3.06751,3.06505,2.24717,0.0806094,b,0.0551652
-B-apt-coff-smeared,B APT smeared,ccbar,8.23541,10.0838,1.41483,0.204424,sigma,-1.11103
-B-apt-coff-smeared,B APT smeared,bbar,3.11473,3.11339,2.79558,0.0386597,sigma,0.0859483
-B-gi-coff-smeared,B GI run smeared,ccbar,7.75908,9.11147,1.37902,0.218703,sigma,-1.025
-B-gi-coff-smeared,B GI run smeared,bbar,4.22597,4.25935,4.13292,0.00613485,sigma,0.43028
-B-frozen-coff-smeared,B frozen smeared,ccbar,9.20696,10.8692,1.18928,0.308481,sigma,-0.986857
-B-frozen-coff-smeared,B frozen smeared,bbar,3.62568,3.64118,3.5586,0.0136145,sigma,0.315317
+A-gi-coff-smeared,A GI run smeared,bbar,3.06751,3.06505,2.24717,0.0806094,b,0.0551648
+B-apt-coff-smeared,B APT smeared,ccbar,8.23541,10.0837,1.41483,0.204421,sigma,-1.11102
+B-apt-coff-smeared,B APT smeared,bbar,3.11473,3.11339,2.79558,0.0386597,sigma,0.085942
+B-gi-coff-smeared,B GI run smeared,ccbar,7.75908,9.11169,1.37899,0.218713,sigma,-1.02507
+B-gi-coff-smeared,B GI run smeared,bbar,4.22597,4.25937,4.13291,0.00613492,sigma,0.430324
+B-frozen-coff-smeared,B frozen smeared,ccbar,9.20696,10.869,1.18931,0.308468,sigma,-0.986785
+B-frozen-coff-smeared,B frozen smeared,bbar,3.62568,3.64118,3.5586,0.0136145,sigma,0.315321
 A-const-coff-first,A const,ccbar,8.34371,8.36387,1.13914,0.33639,b,-0.0923405
 A-const-coff-first,A const,bbar,5.467,5.43729,0.078944,0.971435,alpha_s,-0.11938
-C-const-coff-s,C const (s free),ccbar,10.3114,10.68,1.16072,0.324157,s,-0.440655
+C-const-coff-s,C const (s free),ccbar,10.3114,10.6799,1.16074,0.324148,s,-0.44057
 C-const-coff-s,C const (s free),bbar,3.49683,3.48782,0.250476,0.861046,s,0.115049
-D-const-coff-s,D const (s free),ccbar,11.6614,12.0313,1.10643,0.35557,s,-0.393145
-D-const-coff-s,D const (s free),bbar,2.07137,2.06931,0.307786,0.819788,s,0.138017
+D-const-coff-s,D const (s free),ccbar,11.6614,12.0314,1.10641,0.355577,s,-0.393296
+D-const-coff-s,D const (s free),bbar,2.07137,2.0693,0.307785,0.819788,s,0.138019
 B-const-coff-first,B const,ccbar,13.5661,13.6063,1.05027,0.390262,b,-0.199905
 B-const-coff-first,B const,bbar,3.15791,3.15036,0.433596,0.728946,sigma,-0.093727
 A-gi-coff-first,A GI run,ccbar,14.3604,14.2831,0.90736,0.488231,sigma,-0.24198
 A-gi-coff-first,A GI run,bbar,3.14475,3.16056,2.8496,0.0359322,sigma,-0.329034
 A-const-coff-smeared,A const smeared,ccbar,14.7764,17.9755,0.946733,0.459927,sigma,-1.10359
 A-const-coff-smeared,A const smeared,bbar,6.03021,6.00445,0.0715422,0.975194,alpha_s,-0.110483
-C-gi-coff-s,C GI run (s free),ccbar,14.2996,15.4099,1.03459,0.400348,s,-0.817281
-C-gi-coff-s,C GI run (s free),bbar,7.20435,7.48992,1.27968,0.279377,s,-0.838536
+C-gi-coff-s,C GI run (s free),ccbar,14.2996,15.4101,1.03456,0.400367,s,-0.817358
+C-gi-coff-s,C GI run (s free),bbar,7.20435,7.4899,1.2797,0.279369,s,-0.838508
 A-frozen-coff-first,A frozen,ccbar,15.9481,15.8711,0.91218,0.484716,b,-0.275288
 A-frozen-coff-first,A frozen,bbar,2.89307,2.90263,2.36761,0.0686918,sigma,-0.280448
-D-gi-coff-s,D GI run (s free),ccbar,16.5283,17.7268,0.961572,0.449508,s,-0.780796
-D-gi-coff-s,D GI run (s free),bbar,2.66614,2.67684,0.868948,0.456291,s,-0.348499
+D-gi-coff-s,D GI run (s free),ccbar,16.5283,17.7271,0.961517,0.449546,s,-0.780919
+D-gi-coff-s,D GI run (s free),bbar,2.66614,2.67684,0.86895,0.45629,s,-0.348491
 B-gi-coff-first,B GI run,ccbar,16.6095,16.5077,0.943837,0.461977,b,-0.344127
-B-gi-coff-first,B GI run,bbar,4.19994,4.35721,5.66228,0.000711161,sigma,-0.694922
+B-gi-coff-first,B GI run,bbar,4.19994,4.3572,5.66229,0.000711152,sigma,-0.694909
 B-apt-coff-first,B APT,ccbar,17.4911,17.3219,0.914226,0.483228,b,-0.303026
-B-apt-coff-first,B APT,bbar,3.46631,3.52045,3.92639,0.00817925,sigma,-0.498747
-B-const-coff-smeared,B const smeared,ccbar,18.9884,21.7511,0.635145,0.702253,sigma,-0.798296
-B-const-coff-smeared,B const smeared,bbar,3.72037,3.71328,0.30601,0.821075,b,0.0260731
+B-apt-coff-first,B APT,bbar,3.46631,3.52044,3.92639,0.00817916,sigma,-0.498729
+B-const-coff-smeared,B const smeared,ccbar,18.9884,21.7509,0.635135,0.702261,sigma,-0.798319
+B-const-coff-smeared,B const smeared,bbar,3.72037,3.71328,0.30601,0.821075,b,0.0260723
 B-frozen-coff-first,B frozen,ccbar,19.0361,18.9151,0.942952,0.462604,b,-0.383849
 B-frozen-coff-first,B frozen,bbar,3.87953,3.999,5.08294,0.0016159,sigma,-0.636806

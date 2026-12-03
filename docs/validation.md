@@ -33,9 +33,10 @@ non-relativistic models, against model errors of several MeV. `--nested-check` t
 
 ## Parity of version 2 with version 1.4
 
-Version 2 removed the Python analysis layer and rewrote it in C++. Before that, the same inputs were run through
-both: record comparison of the sweeps, the multiquark and AL1 tables, and the a-priori analysis. The
-[development log](P0c.md) records the outcome and every known difference.
+Version 2 removed the Python analysis layer and rewrote it in C++. Both were run on the same inputs (multiquark and
+AL1 tables, a-priori analysis), and every sweep was rerun and compared with the version 1 archives. All differences
+found in the sweeps are reproduced by version 1.4.0 itself; the [development log](P0c.md#parity-of-the-reruns) lists
+them.
 
 ## Known limits
 
