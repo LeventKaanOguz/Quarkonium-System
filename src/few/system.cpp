@@ -12,28 +12,11 @@
 #include "few/cg.hpp"
 #include "few/colourspin.hpp"
 #include "linalg/gep.hpp"
+#include "math/special.hpp"
 
 namespace qgem::few {
 
 namespace {
-
-double radial_average(const RadialTerm& t, double c) {
-  switch (t.kind) {
-    case RadialKind::Power:
-      return avg_power(c, t.p);
-    case RadialKind::Coulomb:
-      return avg_coulomb(c);
-    case RadialKind::ErfOverR:
-      return avg_erf_over_r(c, t.p);
-    case RadialKind::Gauss:
-      return avg_gauss(c, t.p);
-    case RadialKind::Exp:
-      return avg_exp(c, t.p);
-    case RadialKind::Const:
-      return 1.0;
-  }
-  return 0.0;
-}
 
 // every permutation of 0..N-1 that maps each group of identical particles onto
 // itself
@@ -67,6 +50,69 @@ Mat real_part_checked(const CMat& m) {
   return m.real();
 }
 
+// sqrt(2/pi) Int_0^12 s^2 f(s) e^{-s^2/2} ds, Gauss-Legendre with 400 nodes
+template <class F>
+cplx gaussian_weight_average(F&& f) {
+  constexpr int nq = 400;
+  static thread_local std::vector<double> x, w;
+  if (x.empty()) {
+    x.resize(nq);
+    w.resize(nq);
+    for (int i = 0; i < nq; ++i) {
+      double z = std::cos(std::numbers::pi * (i + 0.75) / (nq + 0.5)), dp = 0;
+      for (int it = 0; it < 100; ++it) {
+        double p0 = 1, p1 = 0;
+        for (int k = 1; k <= nq; ++k) {
+          const double p2 = p1;
+          p1 = p0;
+          p0 = ((2.0 * k - 1) * z * p1 - (k - 1.0) * p2) / k;
+        }
+        dp = nq * (z * p0 - p1) / (z * z - 1);
+        const double dz = p0 / dp;
+        z -= dz;
+        if (std::abs(dz) < 1e-16) break;
+      }
+      x[i] = z;
+      w[i] = 2 / ((1 - z * z) * dp * dp);
+    }
+  }
+  cplx sum = 0;
+  for (int i = 0; i < nq; ++i) {
+    const double sv = 6.0 * (1 + x[i]);
+    sum += w[i] * sv * sv * std::exp(-0.5 * sv * sv) * f(sv);
+  }
+  return std::sqrt(2 / std::numbers::pi) * 6.0 * sum;
+}
+
+}  // namespace
+
+double radial_average(const RadialTerm& t, double c) {
+  switch (t.kind) {
+    case RadialKind::Power:
+      return avg_power(c, t.p);
+    case RadialKind::Coulomb:
+      return avg_coulomb(c);
+    case RadialKind::ErfOverR:
+      return avg_erf_over_r(c, t.p);
+    case RadialKind::Gauss:
+      return avg_gauss(c, t.p);
+    case RadialKind::Exp:
+      return avg_exp(c, t.p);
+    case RadialKind::Const:
+      return 1.0;
+    case RadialKind::Yukawa: {
+      // 4 pi (c/2pi)^{3/2} Int r e^{-c r^2/2 - p r} dr
+      double Q[2];
+      screened_moments(1, 0.5 * c, t.p, Q);
+      return 4 * std::numbers::pi * std::pow(c / (2 * std::numbers::pi), 1.5) *
+             Q[1];
+    }
+    case RadialKind::GaussExp:
+      return std::pow(c / (c + 2 * t.p), 1.5) * avg_exp(c + 2 * t.p, t.q);
+  }
+  return 0.0;
+}
+
 // <f(r e^{i theta})>_c: the closed forms of radial_average continued
 // analytically (principal branches; valid for theta < pi/4), the screened
 // exponential by Gauss-Legendre quadrature on the real axis
@@ -82,47 +128,24 @@ cplx radial_average_scaled(const RadialTerm& t, double c, double th) {
              std::sqrt(c / (c + 2 * t.p * t.p * e2));
     case RadialKind::Gauss:
       return std::pow(c / (c + 2 * t.p * e2), 1.5);
-    case RadialKind::Exp: {
-      // sqrt(2/pi) Int_0^12 s^2 exp(-mu e^{i th} s / sqrt c - s^2/2) ds
-      constexpr int nq = 400;
-      static thread_local std::vector<double> x, w;
-      if (x.empty()) {
-        x.resize(nq);
-        w.resize(nq);
-        for (int i = 0; i < nq; ++i) {
-          double z = std::cos(std::numbers::pi * (i + 0.75) / (nq + 0.5)),
-                 dp = 0;
-          for (int it = 0; it < 100; ++it) {
-            double p0 = 1, p1 = 0;
-            for (int k = 1; k <= nq; ++k) {
-              const double p2 = p1;
-              p1 = p0;
-              p0 = ((2.0 * k - 1) * z * p1 - (k - 1.0) * p2) / k;
-            }
-            dp = nq * (z * p0 - p1) / (z * z - 1);
-            const double dz = p0 / dp;
-            z -= dz;
-            if (std::abs(dz) < 1e-16) break;
-          }
-          x[i] = z;
-          w[i] = 2 / ((1 - z * z) * dp * dp);
-        }
-      }
-      const cplx a = t.p * e1 / std::sqrt(c);
-      cplx sum = 0;
-      for (int i = 0; i < nq; ++i) {
-        const double sv = 6.0 * (1 + x[i]);
-        sum += w[i] * sv * sv * std::exp(-a * sv - 0.5 * sv * sv);
-      }
-      return std::sqrt(2 / std::numbers::pi) * 6.0 * sum;
-    }
+    case RadialKind::Exp:
+      return gaussian_weight_average(
+          [&](double s) { return std::exp(-t.p * e1 * s / std::sqrt(c)); });
+    case RadialKind::Yukawa:
+      return gaussian_weight_average([&](double s) {
+        const cplx r = e1 * s / std::sqrt(c);
+        return std::exp(-t.p * r) / r;
+      });
+    case RadialKind::GaussExp:
+      return gaussian_weight_average([&](double s) {
+        const cplx r = e1 * s / std::sqrt(c);
+        return std::exp(-t.p * r * r - t.q * r);
+      });
     case RadialKind::Const:
       return 1.0;
   }
   return 0.0;
 }
-
-}  // namespace
 
 std::vector<Mat> channel_functions(const FewBodyProblem& p) {
   const int N = static_cast<int>(p.m.size());

@@ -1,10 +1,12 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 1.4.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 1.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# the static engine also goes into the shared library libqs
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -33,7 +35,7 @@ endif()
 
 # Library: every src/**/*.cpp except apps. Header-only until the first .cpp exists.
 file(GLOB_RECURSE QGEM_SOURCES CONFIGURE_DEPENDS src/*.cpp)
-list(FILTER QGEM_SOURCES EXCLUDE REGEX "src/(apps|root)/")
+list(FILTER QGEM_SOURCES EXCLUDE REGEX "src/(apps|root|capi)/")
 if(QGEM_SOURCES)
   add_library(qgem STATIC ${QGEM_SOURCES})
   target_include_directories(qgem PUBLIC src)
@@ -43,6 +45,19 @@ else()
   target_include_directories(qgem INTERFACE src)
   target_link_libraries(qgem INTERFACE Eigen3::Eigen SQLite3::SQLite3)
 endif()
+
+set_source_files_properties(src/api/engine.cpp PROPERTIES
+  COMPILE_DEFINITIONS "QGEM_VERSION=\"${PROJECT_VERSION}\"")
+
+# libqs: the C interface (src/capi/qs.h) every language binding loads.
+add_library(qs SHARED src/capi/qs.cpp)
+target_link_libraries(qs PRIVATE qgem)
+set_target_properties(qs PROPERTIES VERSION ${PROJECT_VERSION}
+                                    SOVERSION ${PROJECT_VERSION_MAJOR})
+# the request-object command line
+add_executable(qs_cli src/apps/qs.cpp)
+set_target_properties(qs_cli PROPERTIES OUTPUT_NAME qs)
+target_link_libraries(qs_cli PRIVATE qgem)
 
 add_executable(qgem_cli src/apps/qgem.cpp)
 set_target_properties(qgem_cli PROPERTIES OUTPUT_NAME qgem)
@@ -78,7 +93,7 @@ target_link_libraries(qgem_few PRIVATE qgem)
 enable_testing()
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
 add_executable(qgem_tests ${TEST_SOURCES})
-target_link_libraries(qgem_tests PRIVATE qgem GTest::gtest_main)
+target_link_libraries(qgem_tests PRIVATE qgem qs GTest::gtest_main)
 target_compile_definitions(qgem_tests PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 include(GoogleTest)
 # The few-body variational tests with hundreds of correlated Gaussians take
@@ -99,9 +114,29 @@ if(ROOT_FOUND)
   gtest_discover_tests(qgem_root_tests)
 endif()
 
+# Language bindings of libqs; the C++ example links the engine directly.
+add_executable(qs_example_cpp bindings/cpp/example.cpp)
+target_link_libraries(qs_example_cpp PRIVATE qgem)
+add_test(NAME binding_cpp COMMAND qs_example_cpp)
+find_program(QGEM_JULIA julia)
+if(QGEM_JULIA AND NOT QGEM_SANITIZE)
+  add_test(NAME binding_julia
+           COMMAND ${QGEM_JULIA} --startup-file=no
+                   ${CMAKE_SOURCE_DIR}/bindings/julia/test.jl)
+  set_tests_properties(binding_julia PROPERTIES
+                       ENVIRONMENT "QS_LIBRARY=$<TARGET_FILE:qs>")
+endif()
+
 # The analysis statistics (model_selection.py) when Python 3 with numpy and
 # scipy is available.
 find_package(Python3 COMPONENTS Interpreter)
+# (a sanitized libqs cannot be loaded into an uninstrumented interpreter)
+if(Python3_Interpreter_FOUND AND NOT QGEM_SANITIZE)
+  add_test(NAME binding_python
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/bindings/python/test_qs.py)
+  set_tests_properties(binding_python PROPERTIES
+                       ENVIRONMENT "QS_LIBRARY=$<TARGET_FILE:qs>")
+endif()
 if(Python3_Interpreter_FOUND)
   execute_process(COMMAND ${Python3_EXECUTABLE} -c "import numpy, scipy"
                   RESULT_VARIABLE QGEM_PY_NUMPY OUTPUT_QUIET ERROR_QUIET)

@@ -1,0 +1,60 @@
+# Request interface (`libqs`)
+
+One request object in, one result object out. The command line (`qs run file.json`), the C interface
+(`src/capi/qs.h`) and every binding use it. Units: GeV and GeV⁻¹.
+
+```
+answer = { "ok": true,  "version": "1.5.0", "request": {...}, "result": {...} }
+       | { "ok": false, "version": "1.5.0", "error": "..." }
+```
+
+The answer carries its request, so any result can be replayed (`qs run`). Unknown keys are errors: a misspelt option
+never runs with a silent default.
+
+## `model`
+
+| | |
+|---|---|
+| `{"family": "AL1" \| "AL2" \| "AP1" \| "AP2"}` | Semay and Silvestre-Brac, global meson + baryon fits; flavours u, d, s, c, b |
+| `{"family": "A" \| "B", "theta": {...}}` | the fitted Cornell / screened models; `theta` maps a flavour to `{"m", "alpha_s", "b", "c", "sigma", "mu_s"}` of its quarkonium fit |
+
+Further keys of A/B: `running` (`const`, `gi`, `frozen`, `apt`), `spin` (`none`, `first`, `smeared`),
+`interp_rule` (0–3, unequal flavours), `lambda_qcd`, `gluon_mass`, `nf`. Models C and D are available through `fit`.
+
+Particles are flavours, `~` (or `bar`) marking an antiquark: `"c"`, `"c~"`, `"ubar"`.
+
+## Tasks
+
+| `task` | keys | result |
+|---|---|---|
+| `version`, `models` | – | – |
+| `potential` | `model`, `particles` (q, q̄), `r` (array) | `central_GeV`, `spin_coefficient_GeV`: V(r) = central + s₁·s₂ coefficient (colour singlet) |
+| `spectrum` | `model`, `particles` (q, q̄), `L_max` (2), `levels` (3), `basis` | `states`: `state`, `n`, `L`, `S`, `J`, `P`, `C`, `mass_GeV`, `rms_fm`, `weights`; `jm_degenerate` is true for potentials without spin-orbit and tensor terms |
+| `system` | `model`, `particles` (2–4), `S`, `isospin0` ([[i, j]]), `basis`, `rmax_cluster`, `random`, `seed`, `mass_scale`, `csm_theta`, `levels` (4) | L = 0 correlated Gaussians: `levels` (`mass_GeV`, `colour_weight`, `rms_fm`), `dim`, `kept`, `n_spatial`, `threshold_masses_GeV` (sum of quark masses), `colour_labels`, `rms_pairs`, `csm_E_GeV` |
+| `fit` | `options` | the end-to-end run of `qgem`: `status`, `log` (text), `record` (the JSON run record) |
+
+`basis` is `{"n", "r1", "rmax", "eta"}`: the geometric Gaussian ranges of every coordinate.
+
+`fit.options` mirrors the `qgem` command line: `model`, `running`, `spin`, `kinetic`, `systems`, `root`, `pdg`,
+`basis`, `c`, `mu_s`, `fit_mu_s`, `floor_GeV`, `fix` (object), `free`, `shared`, `multistart`, `fit_widths`, `loo`,
+`lmo`, `kfold`, `learning_curve`, `bootstrap`, `mcmc`, `threads`, `seed`, `optimize_basis`, `one_loop`, `mu_ref`,
+`lambda_qcd`, `gluon_mass`, `nf`. `root` is the repository (for `config/` and `data/`).
+
+## Example
+
+```json
+{"task": "system", "model": {"family": "AL1"}, "particles": ["b", "b", "u~", "d~"],
+ "S": 1, "isospin0": [[2, 3]], "basis": {"n": 6, "r1": 0.1, "rmax": 12}, "levels": 2}
+```
+
+## Languages
+
+| | file | test |
+|---|---|---|
+| C++ | link `qgem`, `api/engine.hpp` (`bindings/cpp/example.cpp`) | ctest `binding_cpp` |
+| C | `src/capi/qs.h`, `libqs.so` | `tests/test_api.cpp` |
+| Python | `bindings/python/qs.py` (ctypes, standard library only) | ctest `binding_python` |
+| Julia | `bindings/julia/QuarkStructures.jl` (`ccall`, no packages) | ctest `binding_julia` (when Julia is installed) |
+| Wolfram | `bindings/wolfram/QuarkStructures.wl` (`ForeignFunctionLoad`, 13.3+) | `wolframscript -file bindings/wolfram/test.wls` |
+
+Set `QS_LIBRARY` to use a `libqs.so` outside `build/release`.
