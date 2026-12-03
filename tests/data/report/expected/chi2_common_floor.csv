@@ -1,0 +1,11 @@
+tag,label,ccbar_chi2nu,ccbar_p,bbar_chi2nu,bbar_p,chi2nu,p
+A-apt-coff-smeared,A APT smeared,0.301999,0.87678,0.388379,0.941387,0.361801,0.981155
+A-frozen-coff-smeared,A frozen smeared,0.308518,0.872458,0.47015,0.895536,0.420417,0.963469
+D-const-coff-s,D const (s free),0.768514,0.54551,0.311092,0.971705,0.451837,0.950623
+A-gi-coff-smeared,A GI run smeared,0.301641,0.877016,0.673123,0.734089,0.558821,0.888002
+D-gi-coff-s,D GI run (s free),1.54362,0.172472,0.54887,0.856238,0.880453,0.586329
+B-gi-coff-smeared,B GI run smeared,0.340329,0.85089,1.16249,0.31436,0.90952,0.542146
+B-apt-coff-first,B APT,1.72864,0.140473,0.819072,0.598485,1.09894,0.354001
+B-const-coff-smeared,B const smeared,2.03707,0.086295,0.933617,0.494142,1.27314,0.220659
+A-const-coff-first,A const,0.393501,0.813457,1.8581,0.0532366,1.40745,0.146569
+C-gi-coff-s,C GI run (s free),1.15545,0.328502,2.91303,0.00118691,2.32717,0.00253463

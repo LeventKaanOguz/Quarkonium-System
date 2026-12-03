@@ -2,6 +2,7 @@
 // C interface and the bindings.
 //   qs run request.json     (or `qs run -` for standard input)
 //   qs selection <results> [--rule pm] [--pdg file] [--csv out.csv]
+//   qs report <results> [--out dir] [--pdg file]
 //   qs sweep <name|all> [--results dir] [--jobs n] [--only regex] [--pdg file]
 //                        [--list]
 //   qs sweep stop [--results dir]
@@ -14,9 +15,11 @@
 #include <string>
 #include <thread>
 
+#include "analysis/report.hpp"
 #include "analysis/sweeps.hpp"
 #include "api/engine.hpp"
 #include "api/value.hpp"
+#include "data/pdg.hpp"
 
 namespace {
 
@@ -118,6 +121,25 @@ int sweep(int argc, char** argv) {
   return qgem::analysis::run_sweeps(name, opt) == 0 ? 0 : 1;
 }
 
+// the tables of the report from the records of the sweeps
+int report(int argc, char** argv) {
+  std::string results = argv[2], out = "docs/report";
+  std::string pdg = "data/pdg-2026.0.sqlite";
+  for (int i = 3; i < argc; i += 2) {
+    const std::string key = argv[i];
+    if (i + 1 >= argc || (key != "--out" && key != "--pdg"))
+      throw std::invalid_argument("bad option " + key);
+    (key == "--out" ? out : pdg) = argv[i + 1];
+  }
+  const auto r =
+      qgem::analysis::build_report(qgem::analysis::load_sweeps(results), pdg);
+  qgem::analysis::write_report(r, out);
+  std::cout << "report in " << out << ": " << r.tables.size() << " tables, "
+            << (r.has_winner ? "winner " : "best compromise ") << r.selected
+            << "\n";
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -127,6 +149,14 @@ int main(int argc, char** argv) {
     return 0;
   }
   if (cmd == "selection" && argc >= 3) return selection(argc, argv);
+  if (cmd == "report" && argc >= 3) {
+    try {
+      return report(argc, argv);
+    } catch (const std::exception& e) {
+      std::cerr << "qs report: " << e.what() << "\n";
+      return 2;
+    }
+  }
   if (cmd == "sweep" && argc >= 3) {
     try {
       return sweep(argc, argv);
@@ -139,6 +169,7 @@ int main(int argc, char** argv) {
     std::cerr << "usage: qs run <request.json | ->\n"
                  "       qs selection <results> [--rule pm|apriori|...] "
                  "[--pdg file] [--csv out.csv]\n"
+                 "       qs report <results> [--out dir] [--pdg file]\n"
                  "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
                  "[--only regex] [--pdg file] [--list]\n"
                  "       qs version\n"

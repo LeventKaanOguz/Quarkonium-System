@@ -1,0 +1,6 @@
+tag,label,ccbar_kf_train,ccbar_kf_test,ccbar_kf_median,bbar_kf_train,bbar_kf_test,bbar_kf_median
+A-apt-coff-smeared,A APT smeared,3.82553,15.409,14.17,2.01277,5.06902,3.56242
+A-const-coff-first,A const,4.94846,27.3991,12.8846,4.52308,22.087,7.00396
+C-gi-coff-s,C GI run (s free),10.6413,23.6937,16.6276,6.06127,13.3607,8.61717
+D-gi-coff-s,D GI run (s free),12.2336,29.9014,15.6051,2.75731,5.15158,3.66121
+B-apt-coff-first,B APT,10.8696,328331,26.0761,2.87413,9.54251,4.44953

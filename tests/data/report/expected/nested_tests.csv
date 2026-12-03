@@ -1,0 +1,3 @@
+null,alt,system,test,dchi2,dp,p_value,verdict,p_holm,p_bh
+A const,A const +c,ccbar,c free,1.62087,1,0.202971,not significant,0.405941,0.405941
+A const,A const +c,bbar,c free,0.153578,1,0.695139,not significant,0.695139,0.695139

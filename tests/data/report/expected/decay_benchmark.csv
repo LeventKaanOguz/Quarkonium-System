@@ -1,0 +1,21 @@
+tag,label,system,n,chi2n,p,ppp,worst,worst_pull,log_chi2n,log_p,log_worst,log_worst_z
+A-apt-coff-smeared,A APT smeared,ccbar,6,1.5816,0.147859,0.0223779,chi_c0(1P),-1.97182,3.9643,0.000571817,chi_c0(1P),-3.94353
+A-apt-coff-smeared,A APT smeared,bbar,3,1.3145,0.267629,0.26683,Upsilon(3S),1.79358,1.02639,0.379581,Upsilon(3S),1.60087
+A-frozen-coff-smeared,A frozen smeared,ccbar,6,1.37204,0.221578,nan,chi_c0(1P),-1.95931,3.84742,0.000768664,chi_c0(1P),-4.06206
+A-frozen-coff-smeared,A frozen smeared,bbar,3,1.8033,0.144128,nan,Upsilon(3S),2.13049,1.36114,0.252596,Upsilon(3S),1.86487
+A-gi-coff-smeared,A GI run smeared,ccbar,6,1.4704,0.183815,nan,chi_c0(1P),-1.99904,3.75335,0.000974221,chi_c0(1P),-3.95821
+A-gi-coff-smeared,A GI run smeared,bbar,3,2.25082,0.0802209,nan,Upsilon(3S),2.43105,1.65076,0.175325,Upsilon(3S),2.09582
+B-gi-coff-smeared,B GI run smeared,ccbar,6,1.15253,0.32876,nan,chi_c0(1P),-1.66264,3.13641,0.00448144,chi_c0(1P),-3.58791
+B-gi-coff-smeared,B GI run smeared,bbar,3,4.20972,0.00551122,nan,Upsilon(3S),3.44586,2.80143,0.0383548,Upsilon(3S),2.82769
+A-const-coff-first,A const,ccbar,6,1.13088,0.34116,0.317812,chi_c0(1P),-1.89137,2.02444,0.0587757,chi_c0(1P),-2.56895
+A-const-coff-first,A const,bbar,3,0.0805493,0.970601,0.951347,Upsilon(1S),-0.365051,0.078677,0.971573,Upsilon(1S),-0.375957
+D-const-coff-s,D const (s free),ccbar,6,1.14412,0.333538,nan,chi_c0(1P),-1.77963,5.34501,1.58205e-05,chi_c0(1P),-4.90715
+D-const-coff-s,D const (s free),bbar,3,0.284263,0.836804,nan,Upsilon(1S),0.912594,0.254718,0.85802,Upsilon(1S),0.850591
+C-gi-coff-s,C GI run (s free),ccbar,6,1.18988,0.308158,0.203338,chi_c0(1P),-1.82669,6.95311,2.08956e-07,chi_c0(1P),-5.48746
+C-gi-coff-s,C GI run (s free),bbar,3,2.00458,0.110943,0.0752718,Upsilon(3S),-2.25027,3.41195,0.0166641,Upsilon(3S),-2.85409
+D-gi-coff-s,D GI run (s free),ccbar,6,1.16009,0.324511,0.236613,chi_c0(1P),-1.79924,6.42728,8.71446e-07,chi_c0(1P),-5.33287
+D-gi-coff-s,D GI run (s free),bbar,3,0.840532,0.471401,0.386473,Upsilon(2S),-1.42797,1.10645,0.344958,Upsilon(2S),-1.6234
+B-apt-coff-first,B APT,ccbar,6,0.980819,0.436205,0.295848,chi_c0(1P),-1.55892,1.54302,0.159574,eta_c(1S),-2.04771
+B-apt-coff-first,B APT,bbar,3,3.9975,0.00740885,0.005123,Upsilon(3S),3.37035,2.65996,0.0464293,Upsilon(3S),2.76032
+B-const-coff-smeared,B const smeared,ccbar,6,0.86624,0.518751,nan,chi_c0(1P),-1.51828,3.55307,0.00160788,chi_c0(1P),-3.89424
+B-const-coff-smeared,B const smeared,bbar,3,0.306494,0.820724,nan,Upsilon(3S),0.867887,0.266383,0.849671,Upsilon(3S),0.817939

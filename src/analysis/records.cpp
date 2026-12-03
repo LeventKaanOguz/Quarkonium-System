@@ -108,29 +108,6 @@ double condition_of(const Value& s) {
                                     : std::numeric_limits<double>::infinity();
 }
 
-bool duplicate_fit(const Records& main, const std::string& tag,
-                   const std::vector<std::string>& tags) {
-  const std::string s = tag + "-s";
-  if (std::find(tags.begin(), tags.end(), s) == tags.end()) return false;
-  std::array<std::vector<double>, 2> floors;
-  int k = 0;
-  for (const auto& t : {tag, s}) {
-    for (const auto& sys : main.at(t).at("systems").items()) {
-      const std::string name = sys.str("system", "");
-      if (name == "ccbar" || name == "bbar")
-        floors[k].push_back(number_or_nan(sys, "sigma_th_GeV"));
-    }
-    ++k;
-  }
-  for (std::size_t i = 0; i < std::min(floors[0].size(), floors[1].size());
-       ++i) {
-    const double a = floors[0][i], b = floors[1][i];
-    if (!(std::fabs(a - b) <= 1e-5 * std::max(std::fabs(a), std::fabs(b))))
-      return false;
-  }
-  return true;
-}
-
 std::string format(const char* fmt, double v) {
   if (std::isnan(v)) return "nan";
   char buf[64];
@@ -141,7 +118,7 @@ std::string format(const char* fmt, double v) {
 std::string cell(const Value& v) {
   switch (v.type()) {
     case Value::Type::Null:
-      return "nan";
+      return "";
     case Value::Type::Bool:
       return v.boolean() ? "True" : "False";
     case Value::Type::Number:
@@ -227,6 +204,7 @@ bool truthy(const Value& v, const std::string& key) {
 
 Records merge_systems(const Records& runs) {
   std::map<std::string, std::pair<Value, Value::Array>> parts;
+  std::map<std::string, std::string> first;  // the first file of each tag
   for (const auto& [key, r] : runs) {
     const auto at = key.rfind('-');
     if (at == std::string::npos)
@@ -234,6 +212,8 @@ Records merge_systems(const Records& runs) {
     const std::string tag = key.substr(0, at), sys = key.substr(at + 1);
     auto [it, fresh] = parts.try_emplace(tag);
     if (fresh) it->second.first = r.at("config");
+    const auto [f, new_tag] = first.try_emplace(tag, key + ".json");
+    if (!new_tag) f->second = std::min(f->second, key + ".json");
     for (const auto& s : r.at("systems").items())
       if (s.str("system", "") == sys) it->second.second.push_back(s);
   }
@@ -242,9 +222,46 @@ Records merge_systems(const Records& runs) {
     Value v = Value::object();
     v.set("systems", Value(std::move(p.second)));
     v.set("config", std::move(p.first));
+    v.set("file", first.at(tag));
     out.emplace(tag, std::move(v));
   }
   return out;
+}
+
+std::vector<std::pair<std::string, const Value*>> in_file_order(
+    const Records& runs) {
+  std::vector<std::pair<std::string, const Value*>> out;
+  for (const auto& [tag, r] : runs) out.emplace_back(tag, &r);
+  const auto file = [](const std::pair<std::string, const Value*>& x) {
+    return x.second->str("file", x.first + ".json");
+  };
+  std::stable_sort(out.begin(), out.end(), [&](const auto& a, const auto& b) {
+    return file(a) < file(b);
+  });
+  return out;
+}
+
+bool duplicate_fit(const Records& main, const std::string& tag,
+                   const std::vector<std::string>& tags) {
+  const std::string s = tag + "-s";
+  if (std::find(tags.begin(), tags.end(), s) == tags.end()) return false;
+  std::array<std::vector<double>, 2> floors;
+  int k = 0;
+  for (const auto& t : {tag, s}) {
+    for (const auto& sys : main.at(t).at("systems").items()) {
+      const std::string name = sys.str("system", "");
+      if (name == "ccbar" || name == "bbar")
+        floors[k].push_back(number_or_nan(sys, "sigma_th_GeV"));
+    }
+    ++k;
+  }
+  for (std::size_t i = 0; i < std::min(floors[0].size(), floors[1].size());
+       ++i) {
+    const double a = floors[0][i], b = floors[1][i];
+    if (!(std::fabs(a - b) <= 1e-5 * std::max(std::fabs(a), std::fabs(b))))
+      return false;
+  }
+  return true;
 }
 
 std::vector<Configuration> configurations() {

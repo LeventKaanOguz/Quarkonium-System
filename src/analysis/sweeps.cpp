@@ -87,11 +87,12 @@ Args operator+(Args a, const Args& b) {
   return a;
 }
 
-// the configurations nested in `tag` (one parameter or group fewer)
-Args nulls(const std::string& tag) {
+}  // namespace
+
+std::vector<std::string> nested_nulls(const std::string& tag) {
   Args out;
   if (ends(tag, "-s")) {  // modified GI: the same nesting
-    for (const auto& n : nulls(tag.substr(0, tag.size() - 2)))
+    for (const auto& n : nested_nulls(tag.substr(0, tag.size() - 2)))
       if (has(n, "-coff")) out.push_back(n + "-s");
     return out;
   }
@@ -114,9 +115,11 @@ Args nulls(const std::string& tag) {
   return out;
 }
 
+namespace {
+
 int depth(const std::string& tag) {
   int d = 0;
-  for (const auto& n : nulls(tag)) d = std::max(d, 1 + depth(n));
+  for (const auto& n : nested_nulls(tag)) d = std::max(d, 1 + depth(n));
   return d;
 }
 
@@ -175,10 +178,10 @@ Args seeds(Store& store, const std::string& tag, const Args& sources) {
       if (name == k) return &v;
     return nullptr;
   };
-  Args family = Args{tag} + nulls(tag);
+  Args family = Args{tag} + nested_nulls(tag);
   if (ends(tag, "-s")) {  // also the sigma0 parametrisation
     const std::string base = tag.substr(0, tag.size() - 2);
-    family = family + (Args{base} + nulls(base));
+    family = family + (Args{base} + nested_nulls(base));
   }
   Args out;
   std::vector<std::pair<std::string, Params>> seen;

@@ -13,6 +13,7 @@ docs/report/data/** linguist-generated=true
 docs/report/tables.md linguist-generated=true
 docs/report/figures/** linguist-generated=true
 docs/figures/algorithm.svg linguist-generated=true
+tests/data/report/** linguist-generated=true
 
 # The lecture notes are documentation, not code
 docs/notes/*.tex linguist-documentation=true

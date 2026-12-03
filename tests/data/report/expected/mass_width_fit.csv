@@ -1,0 +1,11 @@
+tag,label,system,floor_mass_only,floor_combined,chi2w_n,p_w,shift_par,shift
+A-apt-coff-smeared,A APT smeared,ccbar,7.30916,8.89353,1.78559,0.0976431,sigma,-1.22743
+A-apt-coff-smeared,A APT smeared,bbar,2.27295,2.2715,1.31551,0.267297,b,0.0349329
+A-const-coff-first,A const,ccbar,8.34371,8.36387,1.13914,0.33639,b,-0.0923405
+A-const-coff-first,A const,bbar,5.467,5.43729,0.078944,0.971435,alpha_s,-0.11938
+C-gi-coff-s,C GI run (s free),ccbar,14.2996,15.4099,1.03459,0.400348,s,-0.817281
+C-gi-coff-s,C GI run (s free),bbar,7.20435,7.48992,1.27968,0.279377,s,-0.838536
+D-gi-coff-s,D GI run (s free),ccbar,16.5283,17.7268,0.961572,0.449508,s,-0.780796
+D-gi-coff-s,D GI run (s free),bbar,2.66614,2.67684,0.868948,0.456291,s,-0.348499
+B-apt-coff-first,B APT,ccbar,17.4911,17.3219,0.914226,0.483228,b,-0.303026
+B-apt-coff-first,B APT,bbar,3.46631,3.52045,3.92639,0.00817925,sigma,-0.498747

@@ -1,0 +1,51 @@
+tag,label,ratio,model_lo,model_nlo,pdg,pdg_err
+A-apt-coff-smeared,A APT smeared,psi(2S) / J/psi(1S),0.404833,0.448359,0.420889,0.0103092
+A-apt-coff-smeared,A APT smeared,Upsilon(2S) / Upsilon(1S),0.421141,0.425115,0.456716,0.0102482
+A-apt-coff-smeared,A APT smeared,Upsilon(3S) / Upsilon(1S),0.295913,0.300232,0.330597,0.00744069
+A-apt-coff-smeared,A APT smeared,Upsilon(4S) / Upsilon(1S),0.240269,0.2447,0.203234,0.0214731
+A-apt-coff-smeared,A APT smeared,chi_c2(1P) / chi_c0(1P),0.0488503,0.022477,0.229911,0.0170959
+A-frozen-coff-smeared,A frozen smeared,psi(2S) / J/psi(1S),0.406363,0.44997,0.420889,0.0103092
+A-frozen-coff-smeared,A frozen smeared,Upsilon(2S) / Upsilon(1S),0.420773,0.424751,0.456716,0.0102482
+A-frozen-coff-smeared,A frozen smeared,Upsilon(3S) / Upsilon(1S),0.296058,0.300381,0.330597,0.00744069
+A-frozen-coff-smeared,A frozen smeared,Upsilon(4S) / Upsilon(1S),0.241369,0.24582,0.203234,0.0214731
+A-frozen-coff-smeared,A frozen smeared,chi_c2(1P) / chi_c0(1P),0.0476809,0.0219316,0.229911,0.0170959
+A-gi-coff-smeared,A GI run smeared,psi(2S) / J/psi(1S),0.39625,0.438796,0.420889,0.0103092
+A-gi-coff-smeared,A GI run smeared,Upsilon(2S) / Upsilon(1S),0.421524,0.425521,0.456716,0.0102482
+A-gi-coff-smeared,A GI run smeared,Upsilon(3S) / Upsilon(1S),0.291812,0.296071,0.330597,0.00744069
+A-gi-coff-smeared,A GI run smeared,Upsilon(4S) / Upsilon(1S),0.234797,0.239103,0.203234,0.0214731
+A-gi-coff-smeared,A GI run smeared,chi_c2(1P) / chi_c0(1P),0.0525464,0.0241827,0.229911,0.0170959
+B-gi-coff-smeared,B GI run smeared,psi(2S) / J/psi(1S),0.38219,0.423117,0.420889,0.0103092
+B-gi-coff-smeared,B GI run smeared,Upsilon(2S) / Upsilon(1S),0.42803,0.432115,0.456716,0.0102482
+B-gi-coff-smeared,B GI run smeared,Upsilon(3S) / Upsilon(1S),0.280727,0.28481,0.330597,0.00744069
+B-gi-coff-smeared,B GI run smeared,Upsilon(4S) / Upsilon(1S),0.20966,0.213428,0.203234,0.0214731
+B-gi-coff-smeared,B GI run smeared,chi_c2(1P) / chi_c0(1P),0.0432289,0.0198838,0.229911,0.0170959
+A-const-coff-first,A const,psi(2S) / J/psi(1S),0.425332,0.471883,0.420889,0.0103092
+A-const-coff-first,A const,Upsilon(2S) / Upsilon(1S),0.426532,0.430459,0.456716,0.0102482
+A-const-coff-first,A const,Upsilon(3S) / Upsilon(1S),0.313533,0.318113,0.330597,0.00744069
+A-const-coff-first,A const,Upsilon(4S) / Upsilon(1S),0.260834,0.265742,0.203234,0.0214731
+A-const-coff-first,A const,chi_c2(1P) / chi_c0(1P),0.266667,0.122706,0.229911,0.0170959
+D-const-coff-s,D const (s free),psi(2S) / J/psi(1S),0.448137,0.495942,0.420889,0.0103092
+D-const-coff-s,D const (s free),Upsilon(2S) / Upsilon(1S),0.472293,0.476728,0.456716,0.0102482
+D-const-coff-s,D const (s free),Upsilon(3S) / Upsilon(1S),0.338832,0.343779,0.330597,0.00744069
+D-const-coff-s,D const (s free),Upsilon(4S) / Upsilon(1S),0.27056,0.275527,0.203234,0.0214731
+D-const-coff-s,D const (s free),chi_c2(1P) / chi_c0(1P),0.102862,0.0473647,0.229911,0.0170959
+C-gi-coff-s,C GI run (s free),psi(2S) / J/psi(1S),0.547328,0.606755,0.420889,0.0103092
+C-gi-coff-s,C GI run (s free),Upsilon(2S) / Upsilon(1S),0.521522,0.526235,0.456716,0.0102482
+C-gi-coff-s,C GI run (s free),Upsilon(3S) / Upsilon(1S),0.395881,0.401587,0.330597,0.00744069
+C-gi-coff-s,C GI run (s free),Upsilon(4S) / Upsilon(1S),0.334917,0.341115,0.203234,0.0214731
+C-gi-coff-s,C GI run (s free),chi_c2(1P) / chi_c0(1P),0.0702884,0.0322948,0.229911,0.0170959
+D-gi-coff-s,D GI run (s free),psi(2S) / J/psi(1S),0.502462,0.55702,0.420889,0.0103092
+D-gi-coff-s,D GI run (s free),Upsilon(2S) / Upsilon(1S),0.505449,0.510128,0.456716,0.0102482
+D-gi-coff-s,D GI run (s free),Upsilon(3S) / Upsilon(1S),0.357881,0.363056,0.330597,0.00744069
+D-gi-coff-s,D GI run (s free),Upsilon(4S) / Upsilon(1S),0.280271,0.285355,0.203234,0.0214731
+D-gi-coff-s,D GI run (s free),chi_c2(1P) / chi_c0(1P),0.0820772,0.0377137,0.229911,0.0170959
+B-apt-coff-first,B APT,psi(2S) / J/psi(1S),0.392586,0.434841,0.420889,0.0103092
+B-apt-coff-first,B APT,Upsilon(2S) / Upsilon(1S),0.430822,0.434909,0.456716,0.0102482
+B-apt-coff-first,B APT,Upsilon(3S) / Upsilon(1S),0.287771,0.291955,0.330597,0.00744069
+B-apt-coff-first,B APT,Upsilon(4S) / Upsilon(1S),0.218227,0.22217,0.203234,0.0214731
+B-apt-coff-first,B APT,chi_c2(1P) / chi_c0(1P),0.266667,0.122614,0.229911,0.0170959
+B-const-coff-smeared,B const smeared,psi(2S) / J/psi(1S),0.413467,0.457563,0.420889,0.0103092
+B-const-coff-smeared,B const smeared,Upsilon(2S) / Upsilon(1S),0.436808,0.440866,0.456716,0.0102482
+B-const-coff-smeared,B const smeared,Upsilon(3S) / Upsilon(1S),0.30215,0.306536,0.330597,0.00744069
+B-const-coff-smeared,B const smeared,Upsilon(4S) / Upsilon(1S),0.234394,0.238685,0.203234,0.0214731
+B-const-coff-smeared,B const smeared,chi_c2(1P) / chi_c0(1P),0.0292714,0.0134335,0.229911,0.0170959

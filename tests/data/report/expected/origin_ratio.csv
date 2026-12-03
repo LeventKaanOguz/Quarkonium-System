@@ -1,0 +1,11 @@
+tag,label,ratio_model,ratio_pdg,excess,etac_gg_nlo_over_pdg
+A-apt-coff-smeared,A APT smeared,1.67059,0.548768,3.04426,2.75996
+A-frozen-coff-smeared,A frozen smeared,1.67989,0.548915,3.06039,2.52298
+A-gi-coff-smeared,A GI run smeared,1.62676,0.54872,2.96465,2.50712
+B-gi-coff-smeared,B GI run smeared,1.71473,0.549008,3.12333,2.37762
+A-const-coff-first,A const,1.65141,0.547236,3.01773,2.69897
+D-const-coff-s,D const (s free),1.40065,0.54844,2.55387,2.87014
+C-gi-coff-s,C GI run (s free),1.66227,0.548082,3.03288,4.10344
+D-gi-coff-s,D GI run (s free),1.57636,0.547621,2.87856,3.58838
+B-apt-coff-first,B APT,2.01153,0.548707,3.66594,2.55753
+B-const-coff-smeared,B const smeared,1.93829,0.549692,3.52613,2.87133
