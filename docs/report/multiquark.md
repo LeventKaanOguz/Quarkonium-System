@@ -168,7 +168,7 @@ Representative model, S = 0, standard basis with the range of the meson-meson co
 ## Reading
 
 * Baryons. No parameter is fitted to a baryon; the masses follow from each model's own charmonium and
-  bottomonium parameters with the pairwise colour factor −2/3 of the meson one (Casimir scaling). The
+  bottomonium parameters with the pairwise colour factor −3/16 λ·λ, half the meson one for a quark pair (Casimir). The
   15 models spread over 15–27 MeV for a given state. Against the one lattice calculation that covers
   all six states, the median is within the lattice error for bbb and ccb, about one lattice error
   (20 MeV) above it for ccc and one lattice error below it for bbc. The mixed-flavour states carry in

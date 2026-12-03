@@ -55,9 +55,9 @@ are C++ (`src/analysis`, tests in `tests/`), and the programs `qgem` and `qgem_f
 | M43 | Orbital excitations (global-vector representation), Y-shaped three-body confinement, flip-flop four-body confinement | — | [ ] |
 | M44 | Five bodies, L = 0: the pentaquark qqqq q̄ (three colour singlets, spin 1/2–5/2, Pauli among the quarks), baryon + meson and pair + pair + antiquark Jacobi sets | `tests/test_few_five.cpp`: harmonic forces exact; baryon + meson threshold; antisymmetrised levels are levels of the unsymmetrised problem; colour and spin eigenvalues. No convergence study yet | [x] |
 
-Planned for v2.0.0: the one-loop hyperfine (contact) term and a one-loop treatment for the running-coupling models; the
-log-form decay test and its posterior predictive check in the `qgem` output (v1.0.0 computes the log form
-in `analysis/selection.py` from the logged widths, with the parametric error diagonal).
+Planned, not yet done: the one-loop hyperfine (contact) term and a one-loop treatment for the running-coupling models;
+the log-form decay test and its posterior predictive check in the `qs fit` output (the selection computes the log form
+from the logged widths, with the parametric error diagonal).
 
 Open items, deliberately left: coupled-channel (meson-loop) effects for the states near and above threshold (a separate model, not a fix); the §10.9 optimization of the running coupling (the machinery — priors, FH/finite-difference
 Jacobians, profile/bootstrap/MCMC — is in place; the parametrization with label-switching constraints is not written);

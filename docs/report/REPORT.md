@@ -637,9 +637,9 @@ floor proportional to ⟨p⁴⟩ improves LOO but worsens LMO.
   mass) is reported as `sigma_interp_GeV`: 50, 22, 77 and 2 MeV for the representatives A–D, against parametric errors
   of 9, 33, 14 and 6 MeV and misses of −39, −30, −26 and +2 MeV.
 
-Planned for v2.0.0 ([`../../ROADMAP.md`](https://github.com/LeventKaanOguz/Quarkonium-System/blob/main/ROADMAP.md)):
+Not yet done ([`../../ROADMAP.md`](https://github.com/LeventKaanOguz/Quarkonium-System/blob/main/ROADMAP.md)):
 
-- the log-form decay test and its posterior predictive check in the C++ output;
+- the log-form decay test and its posterior predictive check in the `qs fit` output;
 - the one-loop hyperfine term and the one-loop potential for the running-coupling models;
 - coupled channels above threshold.
 
