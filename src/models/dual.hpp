@@ -10,6 +10,7 @@ namespace qgem {
 
 inline constexpr int kMaxP = 24;
 
+// --8<-- [start:dual]
 struct Dual {
   double v = 0.0;
   std::array<double, kMaxP> d{};
@@ -38,6 +39,7 @@ inline Dual operator*(const Dual& a, const Dual& b) {
   for (int i = 0; i < kMaxP; ++i) r.d[i] = a.d[i] * b.v + a.v * b.d[i];
   return r;
 }
+// --8<-- [end:dual]
 inline Dual operator/(const Dual& a, const Dual& b) {
   Dual r(a.v / b.v);
   for (int i = 0; i < kMaxP; ++i) r.d[i] = (a.d[i] - r.v * b.d[i]) / b.v;

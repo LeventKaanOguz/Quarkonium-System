@@ -18,6 +18,7 @@ Mat orthonormalizer(const Mat& S, double eta) {
          s.tail(m).cwiseSqrt().cwiseInverse().asDiagonal();
 }
 
+// --8<-- [start:gep]
 GepResult solve_gep(const Mat& H, const Mat& S, double eta) {
   if (H.rows() != H.cols() || H.rows() != S.rows() || S.rows() != S.cols())
     throw std::invalid_argument(
@@ -38,6 +39,7 @@ GepResult solve_gep(const Mat& H, const Mat& S, double eta) {
   Eigen::SelfAdjointEigenSolver<Mat> eh(Hp);
   return {eh.eigenvalues(), X * eh.eigenvectors(), X, m, s(first), s(n - 1)};
 }
+// --8<-- [end:gep]
 
 GepResult solve_gep_cholesky(const Mat& H, const Mat& S) {
   Eigen::LLT<Mat> llt(S);

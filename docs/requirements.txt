@@ -1,0 +1,5 @@
+# Material for MkDocs receives critical fixes until May 2027; mkdocs.yml keeps to
+# options its successor (Zensical) also reads.
+mkdocs==1.6.1
+mkdocs-material==9.7.7
+pymdown-extensions==12.3

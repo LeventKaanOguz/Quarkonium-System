@@ -498,6 +498,7 @@ struct Progress {
 };
 
 // one run: <dir>/<tag>.json (and .txt, .log); skipped if the JSON exists
+// --8<-- [start:run_one]
 void run_one(const std::string& sweep, const Job& job, const RunOptions& opt,
              const std::string& binary, Progress& progress) {
   const bool study = sweep == "studies";
@@ -533,6 +534,7 @@ void run_one(const std::string& sweep, const Job& job, const RunOptions& opt,
       std::chrono::steady_clock::now() - start;
   progress.report(sweep, job.tag, status, dt.count());
 }
+// --8<-- [end:run_one]
 
 int run_one_sweep(const std::string& sweep, const RunOptions& opt,
                   const std::string& binary) {

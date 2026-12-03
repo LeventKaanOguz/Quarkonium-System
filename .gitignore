@@ -66,3 +66,6 @@ dist/
 # --- Logs of scripts/run.sh, toolchain wrapper of scripts/bootstrap.sh ---
 /logs/
 /scripts/env.sh
+
+# built documentation
+/site/

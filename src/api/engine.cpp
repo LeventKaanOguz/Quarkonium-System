@@ -382,6 +382,7 @@ Value selection(const Value& req) {
 
 }  // namespace
 
+// --8<-- [start:run]
 Value run(const Value& req) {
   const std::string task = req.at("task").str();
   Value result;
@@ -413,6 +414,7 @@ Value run(const Value& req) {
       .set("result", std::move(result));
   return out;
 }
+// --8<-- [end:run]
 
 std::string run_text(const std::string& request) noexcept {
   try {

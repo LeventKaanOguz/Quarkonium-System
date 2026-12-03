@@ -1,0 +1,6 @@
+/* long equations scroll inside their own box on narrow screens */
+.md-typeset div.arithmatex {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}

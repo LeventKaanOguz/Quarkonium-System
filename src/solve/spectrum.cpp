@@ -49,6 +49,7 @@ SolvedChannel solve_channel(const Model& model, const Channel& ch,
   return out;
 }
 
+// --8<-- [start:gradient]
 Vec SolvedChannel::mass_gradient(int k, const Model& model,
                                  const Vec& theta) const {
   if (mats.n_dp == 0)
@@ -79,6 +80,7 @@ Vec SolvedChannel::mass_gradient(int k, const Model& model,
   }
   return g;
 }
+// --8<-- [end:gradient]
 
 int track_level(const Mat& S, const Vec& c_before, const SolvedChannel& now) {
   int best = 0;
