@@ -2,12 +2,19 @@
 // C interface and the bindings.
 //   qs run request.json     (or `qs run -` for standard input)
 //   qs selection <results> [--rule pm] [--pdg file] [--csv out.csv]
+//   qs sweep <name|all> [--results dir] [--jobs n] [--only regex] [--pdg file]
+//                        [--list]
+//   qs sweep stop [--results dir]
 //   qs version
+#include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <thread>
 
+#include "analysis/sweeps.hpp"
 #include "api/engine.hpp"
 #include "api/value.hpp"
 
@@ -63,6 +70,54 @@ int selection(int argc, char** argv) {
   return 0;
 }
 
+// the sweeps over the model configurations; qgem and qgem_study are the
+// binaries beside this one
+int sweep(int argc, char** argv) {
+  namespace fs = std::filesystem;
+  const std::string name = argv[2];
+  qgem::analysis::RunOptions opt;
+  const auto here = fs::canonical("/proc/self/exe").parent_path();
+  opt.qgem = (here / "qgem").string();
+  opt.qgem_study = (here / "qgem_study").string();
+  opt.jobs =
+      std::max(1, static_cast<int>(std::thread::hardware_concurrency()) - 2);
+  opt.stoppable = true;
+  bool list = false;
+  for (int i = 3; i < argc; ++i) {
+    const std::string key = argv[i];
+    if (key == "--list") {
+      list = true;
+      continue;
+    }
+    if (i + 1 >= argc) throw std::invalid_argument(key + ": value missing");
+    const std::string value = argv[++i];
+    if (key == "--results")
+      opt.results = value;
+    else if (key == "--jobs")
+      opt.jobs = std::stoi(value);
+    else if (key == "--only")
+      opt.only = value;
+    else if (key == "--pdg")
+      opt.pdg = value;
+    else
+      throw std::invalid_argument("bad option " + key);
+  }
+  if (name == "stop") {
+    qgem::analysis::stop_sweeps(opt.results);
+    return 0;
+  }
+  if (list) {
+    for (const auto& j :
+         qgem::analysis::sweep_jobs(opt.results, name, opt.only)) {
+      std::cout << j.tag;
+      for (const auto& a : j.args) std::cout << '\t' << a;
+      std::cout << '\n';
+    }
+    return 0;
+  }
+  return qgem::analysis::run_sweeps(name, opt) == 0 ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -72,10 +127,20 @@ int main(int argc, char** argv) {
     return 0;
   }
   if (cmd == "selection" && argc >= 3) return selection(argc, argv);
+  if (cmd == "sweep" && argc >= 3) {
+    try {
+      return sweep(argc, argv);
+    } catch (const std::exception& e) {
+      std::cerr << "qs sweep: " << e.what() << "\n";
+      return 2;
+    }
+  }
   if (cmd != "run" || argc != 3) {
     std::cerr << "usage: qs run <request.json | ->\n"
                  "       qs selection <results> [--rule pm|apriori|...] "
                  "[--pdg file] [--csv out.csv]\n"
+                 "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
+                 "[--only regex] [--pdg file] [--list]\n"
                  "       qs version\n"
                  "request objects: docs/API.md\n";
     return 2;

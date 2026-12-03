@@ -8,6 +8,16 @@ line and its JSON output.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-03
+
+Third increment of the v2 engine: the sweep runner in C++.
+
+### Added
+
+- **analysis**, **apps** (`src/analysis/sweeps`): `qs sweep <name|all|stop>` with `--results`, `--jobs`, `--only`,
+  `--pdg` and `--list`; the 24 sweeps of `analysis/sweep.py`, resumable (a run whose JSON exists is skipped), with
+  the same seeds. On the records of the v1.4 sweep all 1065 jobs have the command lines of the Python runner.
+
 ## [1.6.0] - 2026-12-03
 
 Second increment of the v2 engine: the model-selection statistics in C++.
