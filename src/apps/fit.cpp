@@ -188,9 +188,7 @@ int qgem::cli::fit(int argc, char** argv) {
   try {
     qgem::RunOptions o;
     std::string log_path;
-#ifdef QGEM_SOURCE_DIR
-    o.root = QGEM_SOURCE_DIR;
-#endif
+    o.root = data_root();
 #ifdef QGEM_HAVE_ROOT
     // Minuit2 by default: in the model sweep, Levenberg-Marquardt with nine
     // starts stopped in a local minimum in 33 of 134 fits, one Minuit2 start

@@ -77,7 +77,7 @@ report. Units in options: GeV, except `--floor` and `--nested-check`, which take
 | `--gi-nq N` | 64 | quadrature nodes of the momentum integrals (C, D) |
 | `--gi-sandwich closure\|exact` | `closure` | how C and D evaluate \(f(p)\,W(r)\,f(p)\) |
 | `--threads T`, `--seed S` | 1, 20261011 | |
-| `--pdg FILE`, `--root DIR` | `data/…`, repository | PDG file; repository root (for `config/`) |
+| `--pdg FILE`, `--root DIR` | `data/…`, repository | PDG file; directory with `config/` (repository or installation; `QS_ROOT`) |
 | `--out FILE`, `--log FILE` | | JSON record; copy of the printed text |
 
 ## qs few

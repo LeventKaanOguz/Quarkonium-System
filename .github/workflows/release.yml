@@ -1,0 +1,43 @@
+name: release
+
+# A pushed version tag gets a DRAFT GitHub release with the notes of that
+# version from CHANGELOG.md, a source archive and a binary archive (built on Arch
+# Linux). Publishing the draft stays a manual step.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install toolchain
+        run: pacman -Syu --noconfirm --needed base-devel cmake ninja eigen gtest sqlite git python github-cli
+      - uses: actions/checkout@v5
+      - name: Build and test
+        run: |
+          cmake --preset release -DQGEM_WITH_ROOT=OFF
+          cmake --build --preset release
+          ctest --preset release
+          scripts/install-smoke.sh build/release
+      - name: Archives
+        working-directory: build/release
+        run: |
+          cpack -G TGZ
+          cpack --config CPackSourceConfig.cmake
+          mkdir assets
+          cp quarkonium-system-*-source.tar.gz assets/
+          for f in quarkonium-system-*-linux-*.tar.gz; do cp "$f" "assets/${f%.tar.gz}-archlinux.tar.gz"; done
+          (cd assets && sha256sum -- *.tar.gz >SHA256SUMS)
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          scripts/release-notes.sh "$version" >notes.md
+          gh release create "$GITHUB_REF_NAME" build/release/assets/* --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

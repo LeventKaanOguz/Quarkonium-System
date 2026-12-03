@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 2.1.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 2.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # the static engine also goes into the shared library libqs
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+include(GNUInstallDirs)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -60,7 +61,8 @@ add_executable(qs_cli src/apps/qs.cpp src/apps/fit.cpp src/apps/few.cpp
                       src/apps/study.cpp)
 set_target_properties(qs_cli PROPERTIES OUTPUT_NAME qs)
 target_link_libraries(qs_cli PRIVATE qgem)
-target_compile_definitions(qs_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_compile_definitions(qs_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+  QGEM_INSTALL_DATADIR="${CMAKE_INSTALL_FULL_DATADIR}/quarkonium-system")
 
 # Optional ROOT bridge (Minuit2, the figures of the report): only src/root/ and
 # the command lines link ROOT (ROOT itself is built as C++20, the project C++23).
@@ -141,3 +143,5 @@ if(VALIDATION_SOURCES)
   add_test(NAME validation COMMAND qgem_validation)
   set_tests_properties(validation PROPERTIES LABELS slow TIMEOUT 1800)
 endif()
+
+include(cmake/Install.cmake)

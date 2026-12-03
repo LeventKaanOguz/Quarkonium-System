@@ -44,7 +44,7 @@ All examples compute the \(J/\psi\) in the AL1 potential, 3.1013 GeV.
     # PYTHONPATH=bindings/python
     import qs
 
-    qs.version()                                          # '2.1.0'
+    qs.version()                                          # '2.2.0'
     qs.meson_mass({"family": "AL1"}, "c", "c", S=1)       # 3.10125...  (GeV)
     qs.potential({"family": "AL1"}, "c", "c", 1, 2.0)     # -0.7448...  (GeV at r = 2 /GeV)
     r = qs.run(task="spectrum", model={"family": "AL1"}, particles=["c", "c~"])
@@ -94,4 +94,5 @@ All examples compute the \(J/\psi\) in the AL1 potential, 3.1013 GeV.
     cc -I src/capi example.c -L build/release -lqs -Wl,-rpath,$PWD/build/release -o example
     ```
 
-The bindings look for `build/release/libqs.so`; set `QS_LIBRARY` to use another one.
+The bindings look for `build/release/libqs.so`, or, when [installed](../getting-started.md#installing), for the library
+of their installation (`share/quarkonium-system/python` and so on); set `QS_LIBRARY` to use another one.

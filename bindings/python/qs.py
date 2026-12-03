@@ -5,7 +5,8 @@
     qs.meson_mass({"family": "AL1"}, "c", "c", L=0, S=1, n=0)
 
 The library is taken from $QS_LIBRARY, else from build/release of this
-repository, else from the system search path. Requests and results are the
+repository, else from the installation this file belongs to, else from the
+system search path. Requests and results are the
 objects of docs/API.md; there is no physics in this file. Standard library only.
 """
 import ctypes
@@ -24,8 +25,12 @@ class QSError(RuntimeError):
 def _load():
     path = os.environ.get("QS_LIBRARY")
     if not path:
-        local = Path(__file__).resolve().parents[2] / "build" / "release" / "libqs.so"
-        path = str(local) if local.exists() else "libqs.so"
+        here = Path(__file__).resolve()
+        # in the repository; installed in <prefix>/share/quarkonium-system/python
+        places = [here.parents[2] / "build" / "release"]
+        places += [here.parents[3] / lib for lib in ("lib", "lib64")] if len(here.parents) > 3 else []
+        found = [p / "libqs.so" for p in places if (p / "libqs.so").exists()]
+        path = str(found[0]) if found else "libqs.so"
     lib = ctypes.CDLL(path)
     lib.qs_version.restype = ctypes.c_char_p
     lib.qs_run.argtypes = [ctypes.c_char_p]

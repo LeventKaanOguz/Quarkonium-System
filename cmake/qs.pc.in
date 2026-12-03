@@ -1,0 +1,9 @@
+prefix=${pcfiledir}/../..
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: qs
+Description: Gaussian Expansion Method engine for quarkonia and multiquarks (C interface)
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lqs
+Cflags: -I${includedir}

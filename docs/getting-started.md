@@ -32,6 +32,30 @@ undefined-behaviour sanitizers use the `asan` preset instead of `release`.
     too old, builds, and runs the fast tests. It writes `scripts/env.sh`; prefix later commands with it, for example
     `scripts/env.sh cmake --build --preset release`.
 
+## Installing
+
+```bash
+cmake --install build/release --prefix ~/.local     # any prefix
+scripts/install-smoke.sh build/release              # or first try it in a temporary one
+```
+
+installs `bin/qs`, `lib/libqs.so`, `include/qs.h`, and under `share/quarkonium-system/` the state files, the language
+bindings and the PDG extract. The installed `qs fit` finds its state files by itself; give it the PDG file with
+`--pdg`. Set `QS_ROOT` to use another directory with a `config/` in it.
+
+Your own programs find the library through CMake or pkg-config (`examples/consumer` is a complete project):
+
+```cmake
+find_package(QuarkoniumSystem 2 REQUIRED)
+target_link_libraries(mine PRIVATE QuarkoniumSystem::qs)
+```
+
+```bash
+cc mine.c $(pkg-config --cflags --libs qs) -o mine
+```
+
+`cd build/release && cpack -G TGZ` makes a binary archive of the same tree.
+
 ## The PDG data
 
 Fits and reports read masses and widths from the PDG's SQLite file, `pdg-2026.0.sqlite`, which you download from the
