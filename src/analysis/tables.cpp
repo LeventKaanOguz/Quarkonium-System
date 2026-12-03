@@ -626,11 +626,18 @@ Rows error_methods(const Records& stats, const Records& minuit) {
       const Value& bs = member(boot, "summary");
       const Value& mcmc = member(an, "mcmc");
       const Value& mc = member(mcmc, "summary");
+      // Minos errors belong to the minimum Minuit2 found: they are listed only
+      // if that is the minimum of the fit (floors within 5 %).
       const Value* cc = nullptr;
+      bool same_minimum = false;
       if (const Value* m = find_run(minuit, tag))
-        if (const Value* sm = system_of(*m, sys))
+        if (const Value* sm = system_of(*m, sys)) {
           cc = analysis_of(*sm).find("cross_check");
-      const bool valid = cc && truthy(*cc, "valid");
+          const double ratio = number_or_nan(*sm, "sigma_th_GeV") /
+                               number_or_nan(*s, "sigma_th_GeV");
+          same_minimum = !(std::fabs(ratio - 1) > 0.05);
+        }
+      const bool valid = cc && truthy(*cc, "valid") && same_minimum;
       const auto names = names_of(an);
       const auto jack = list_of(an, "jackknife_sigma");
       const auto boot_sd = list_of(bs, "std"), mc_sd = list_of(mc, "std");
