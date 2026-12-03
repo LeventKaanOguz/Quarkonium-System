@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 1.5.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 1.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,7 +29,8 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   add_compile_options(-Wno-maybe-uninitialized)
 endif()
 if(QGEM_SANITIZE)
-  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  # -O1: the checks of the sanitizers are kept, Eigen runs several times faster
+  add_compile_options(-O1 -fsanitize=address,undefined -fno-omit-frame-pointer)
   add_link_options(-fsanitize=address,undefined)
 endif()
 

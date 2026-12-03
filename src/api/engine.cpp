@@ -9,6 +9,8 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "analysis/records.hpp"
+#include "analysis/selection.hpp"
 #include "api/model.hpp"
 #include "core/constants.hpp"
 #include "few/standard.hpp"
@@ -319,6 +321,65 @@ Value models() {
   return out;
 }
 
+// The model-selection rule applied to the records of a sweep.
+Value selection(const Value& req) {
+  only_keys(req, {"task", "results", "pdg", "rule"}, "selection");
+  const std::string results = req.at("results").str();
+  const std::string pdg = req.str("pdg", "data/pdg-2026.0.sqlite");
+  const std::string rule = req.str("rule", "pm");
+  double scale = 0;  // of the a-priori floor
+  if (rule == "apriori")
+    scale = 1.0;
+  else if (rule == "apriori_half")
+    scale = 0.5;
+  else if (rule == "apriori_double")
+    scale = 2.0;
+  else if (rule != "pm")
+    throw std::invalid_argument(
+        "selection: rule pm, apriori, apriori_half or apriori_double");
+  const auto main = analysis::load_records(results + "/main");
+  const auto nested = analysis::load_records(results + "/nested");
+  const auto graded = analysis::merge_systems(
+      analysis::load_records(results + (scale > 0 ? "/" + rule : "/floor2")));
+  const auto tags = analysis::physical_set(main);
+  std::array<double, 2> floors{};
+  Value declared = Value::object();
+  if (scale > 0) {
+    const auto f = analysis::apriori_floors(main, tags);
+    for (int k = 0; k < 2; ++k) {
+      floors[k] = scale * f[k].value;
+      Value x = Value::object();
+      x.set("value", floors[k]);
+      x.set("apriori_lo", f[k].lo);
+      x.set("apriori_hi", f[k].hi);
+      declared.set(analysis::kSystems[k], std::move(x));
+    }
+  } else {
+    floors = analysis::pooled_floors(main, tags);
+    for (int k = 0; k < 2; ++k) {
+      Value x = Value::object();
+      x.set("value", floors[k]);
+      declared.set(analysis::kSystems[k], std::move(x));
+    }
+  }
+  const PdgDatabase db(pdg);
+  const auto window = analysis::quark_mass_window(db);
+  const auto sel =
+      analysis::select_both({main, graded, nested, tags, floors, window});
+  Value out = Value::object();
+  out.set("rule", rule);
+  out.set("floors_mev", std::move(declared));
+  out.set("quark_mass_window_GeV",
+          Value::list(std::array<double, 2>{window.first, window.second}));
+  out.set("physical_set", Value::list(tags));
+  out.set("winner", sel.winner ? Value(*sel.winner) : Value());
+  out.set("best_compromise",
+          sel.best_compromise ? Value(*sel.best_compromise) : Value());
+  out.set("rows", Value(sel.rows));
+  out.set("csv", analysis::to_csv(sel.rows));
+  return out;
+}
+
 }  // namespace
 
 Value run(const Value& req) {
@@ -336,11 +397,14 @@ Value run(const Value& req) {
     result = spectrum(req);
   } else if (task == "system") {
     result = system(req);
+  } else if (task == "selection") {
+    result = selection(req);
   } else if (task == "fit") {
     result = fit(req);
   } else {
     throw std::invalid_argument(
-        "task: version|models|potential|spectrum|system|fit, got " + task);
+        "task: version|models|potential|spectrum|system|selection|fit, got " +
+        task);
   }
   Value out = Value::object();
   out.set("ok", true)

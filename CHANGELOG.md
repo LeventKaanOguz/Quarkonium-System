@@ -8,6 +8,24 @@ line and its JSON output.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-03
+
+Second increment of the v2 engine: the model-selection statistics in C++.
+
+### Added
+
+- **analysis** (`src/analysis`): information criteria and Laplace evidence, predictive and stacking weights, model
+  averaging, Holm and Benjamini-Hochberg, the exact runs test, Shapiro-Wilk, Kendall's tau, the severity grading
+  (`statistics`); the run records, the physical set and the Paule-Mandel and a-priori mass errors (`records`); the
+  model-selection rule (`selection`).
+- **api**, **apps**: task `selection` and `qs selection <results>`. On the records of the v1.4 sweep it reproduces
+  `docs/report/data/selection.csv` byte for byte (test `Selection.ReproducesTheTableOfThePythonRule`).
+
+### Changed
+
+- The sanitizer build compiles with `-O1`, and CTest runs four tests at a time.
+- The PDG subset of the tests also holds D, D*, B and B*.
+
 ## [1.5.0] - 2026-12-03
 
 First increment of the v2 engine (`docs/P0c.md`): one model layer for two to four bodies and one request interface

@@ -4,8 +4,8 @@ One request object in, one result object out. The command line (`qs run file.jso
 (`src/capi/qs.h`) and every binding use it. Units: GeV and GeV⁻¹.
 
 ```
-answer = { "ok": true,  "version": "1.5.0", "request": {...}, "result": {...} }
-       | { "ok": false, "version": "1.5.0", "error": "..." }
+answer = { "ok": true,  "version": "1.6.0", "request": {...}, "result": {...} }
+       | { "ok": false, "version": "1.6.0", "error": "..." }
 ```
 
 The answer carries its request, so any result can be replayed (`qs run`). Unknown keys are errors: a misspelt option
@@ -31,6 +31,7 @@ Particles are flavours, `~` (or `bar`) marking an antiquark: `"c"`, `"c~"`, `"ub
 | `potential` | `model`, `particles` (q, q̄), `r` (array) | `central_GeV`, `spin_coefficient_GeV`: V(r) = central + s₁·s₂ coefficient (colour singlet) |
 | `spectrum` | `model`, `particles` (q, q̄), `L_max` (2), `levels` (3), `basis` | `states`: `state`, `n`, `L`, `S`, `J`, `P`, `C`, `mass_GeV`, `rms_fm`, `weights`; `jm_degenerate` is true for potentials without spin-orbit and tensor terms |
 | `system` | `model`, `particles` (2–4), `S`, `isospin0` ([[i, j]]), `basis`, `rmax_cluster`, `random`, `seed`, `mass_scale`, `csm_theta`, `levels` (4) | L = 0 correlated Gaussians: `levels` (`mass_GeV`, `colour_weight`, `rms_fm`), `dim`, `kept`, `n_spatial`, `threshold_masses_GeV` (sum of quark masses), `colour_labels`, `rms_pairs`, `csm_E_GeV` |
+| `selection` | `results` (directory of a sweep), `pdg`, `rule` (`pm`, `apriori`, `apriori_half`, `apriori_double`) | the model-selection rule: `floors_mev`, `physical_set`, `rows` (every check of every model), `winner`, `best_compromise`, `csv` |
 | `fit` | `options` | the end-to-end run of `qgem`: `status`, `log` (text), `record` (the JSON run record) |
 
 `basis` is `{"n", "r1", "rmax", "eta"}`: the geometric Gaussian ranges of every coordinate.
@@ -39,6 +40,12 @@ Particles are flavours, `~` (or `bar`) marking an antiquark: `"c"`, `"c~"`, `"ub
 `basis`, `c`, `mu_s`, `fit_mu_s`, `floor_GeV`, `fix` (object), `free`, `shared`, `multistart`, `fit_widths`, `loo`,
 `lmo`, `kfold`, `learning_curve`, `bootstrap`, `mcmc`, `threads`, `seed`, `optimize_basis`, `one_loop`, `mu_ref`,
 `lambda_qcd`, `gluon_mass`, `nf`. `root` is the repository (for `config/` and `data/`).
+
+## Selection
+
+`qs selection results --rule apriori --csv selection.csv` applies the model-selection rule (`src/analysis/selection.hpp`)
+to the records of a sweep: `results/main`, `results/nested` and the fits at the declared mass error (`results/floor2`
+for `pm`, else `results/<rule>`).
 
 ## Example
 
