@@ -14,7 +14,7 @@ authors:
   - family-names: "Oğuz"
     given-names: "Levent Kaan"
 license: MIT
-version: "1.7.0"
+version: "1.8.0"
 date-released: "2026-12-03"
 repository-code: "https://github.com/LeventKaanOguz/Quarkonium-System"
 keywords:

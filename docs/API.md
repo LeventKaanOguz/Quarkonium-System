@@ -4,8 +4,8 @@ One request object in, one result object out. The command line (`qs run file.jso
 (`src/capi/qs.h`) and every binding use it. Units: GeV and GeV⁻¹.
 
 ```
-answer = { "ok": true,  "version": "1.7.0", "request": {...}, "result": {...} }
-       | { "ok": false, "version": "1.7.0", "error": "..." }
+answer = { "ok": true,  "version": "1.8.0", "request": {...}, "result": {...} }
+       | { "ok": false, "version": "1.8.0", "error": "..." }
 ```
 
 The answer carries its request, so any result can be replayed (`qs run`). Unknown keys are errors: a misspelt option
@@ -46,6 +46,27 @@ Particles are flavours, `~` (or `bar`) marking an antiquark: `"c"`, `"c~"`, `"ub
 `qs selection results --rule apriori --csv selection.csv` applies the model-selection rule (`src/analysis/selection.hpp`)
 to the records of a sweep: `results/main`, `results/nested` and the fits at the declared mass error (`results/floor2`
 for `pm`, else `results/<rule>`).
+
+## Run record
+
+The JSON of a run (`qgem --out`, task `fit`, every sweep) is run record 2 (`config.record`). It keeps every key of
+version 1 and adds:
+
+| where | key | meaning |
+|---|---|---|
+| fitted system | `sigma_th_GeV` | the mass error the fit used (as before) |
+| fitted system | `floor_mode` | `paule-mandel` (iterated to χ²/ν = 1) or `declared` (held fixed, `--floor`) |
+| fitted system | `sigma_pm_GeV` | the Paule–Mandel error of the model; at a declared error it is iterated from the fit's minimum |
+| fitted system | `converged` | 1 if the minimiser converged |
+| state | `jpc` | J^PC, e.g. `1--`; J^P for B_c |
+
+## Report
+
+`qs report <results>` writes the tables of a sweep to `--out` (`docs/report`): `data/*.csv`, `tables.md`, `apriori.md`
+(when the a-priori sweeps were run), `states.md` and `data/states.csv` (every state of every model: J^PC, datum, model,
+the declared error σ_th and σ_PM, the pull at each, convergence flag) and, when built with CERN ROOT, `figures/` and
+`<results>/qgem_sweep.root`. Records of version 1 are read too. `qs multiquark` and `qs al1` run the baryons and
+tetraquarks and write their tables.
 
 ## Example
 

@@ -118,11 +118,13 @@ two to four bodies.
 ./build/release/qs sweep all       # every sweep, in dependency order (hours; resumable)
 ./build/release/qs sweep stop      # stop running sweeps and their fits
 ./build/release/qs selection results --csv selection.csv   # the model-selection rule
-python3 analysis/analyze.py        # ROOT file, figures, CSV and tables -> docs/report/
+./build/release/qs report results  # tables, CSVs and (with ROOT) figures and ROOT file -> docs/report/
 ```
 
-The analysis uses the system Python that ships PyROOT, plus numpy and scipy. With uv, create the venv with
-`--system-site-packages` so that ROOT stays visible.
+The report lists every state of every model with J^PC, datum, model value, both errors (the declared truncation error
+σ_th and the Paule–Mandel error σ_PM), the pull at each and the convergence flag of the fit
+(`docs/report/states.md` for the selected model, `data/states.csv` for all). Figures need a build with CERN ROOT. The
+Python scripts of v1.x in `analysis/` are kept until v2.0.0.
 
 A model wins only by a pre-registered rule: it must reproduce the observables (Pearson χ² of the masses at
 one declared error, and of the measured widths in Γ and in ln Γ as a held-out benchmark, Holm-corrected) and be physically
@@ -155,7 +157,7 @@ flowchart TD
   F -->|"σ_th not converged"| X
   F --> U["errors: linear, Minos, bootstrap, Bayesian, jackknife;<br/>LOO, LMO, K-fold; σ_num"]
   U --> P["every PDG state, wave functions,<br/>widths (decay benchmark), B_c<br/>text + JSON"]
-  P --> R["analysis/: sweeps → PyROOT TTrees,<br/>goodness of fit, figures, report"]
+  P --> R["qs: sweeps → ROOT TTrees,<br/>goodness of fit, figures, report"]
   R --> W["pre-registered selection:<br/>observables + physics →<br/>winner or best compromise"]
 ```
 
@@ -187,10 +189,11 @@ build/release/qgem_few --model A --running apt --spin smeared \
 # T_bb in AL1 (isospin 0), ranges scaled with the reduced mass
 build/release/qgem_few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 --isospin0 2,3 \
     --basis 6,0.05,6 --rmax-cluster 12 --random 200 --mass-scale 1
-python3 analysis/multiquark.py -j 2   # every A/B model of the physical set -> docs/report/multiquark.md
-python3 analysis/al1_light.py         # light-quark systems in AL1 -> docs/report/al1.md
-python3 analysis/multiquark_tex.py    # the tables of the notes, from the CSVs of the two scripts
+build/release/qs multiquark --jobs 2  # every A/B model of the physical set -> docs/report/multiquark.md
+build/release/qs al1                  # light-quark systems in AL1 -> docs/report/al1.md
 ```
+
+Both write the tables of the notes (`docs/report/tex/`) from their CSVs.
 
 What comes out: the triply heavy baryons Ω_ccc, Ω_bbb, Ω_ccb, Ω_bbc of the 15 models agree with lattice QCD to about
 one lattice error (≈ 20 MeV) or better; no cc c̄c̄ or bb b̄b̄ tetraquark is bound (the lowest levels are two-meson
@@ -212,12 +215,13 @@ Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confi
 | `src/solve`, `src/obs`, `src/hyper` | levels and tracking; observables; basis optimisation and convergence |
 | `src/data`, `src/fit`, `src/stats` | PDG reader; χ², minimisers, theory floor, cross-validation; bootstrap, MCMC |
 | `src/few` | N-body (N = 2–4) Gaussian expansion: Jacobi coordinates, correlated Gaussians, colour and spin, Pauli, complex scaling; Models A/B and AL1 for N quarks |
-| `src/root` | optional ROOT bridge: Minuit2 Migrad/Hesse/Minos |
+| `src/analysis` | sweeps, statistics, model selection, tables of the report, multiquark runs |
+| `src/root` | optional ROOT bridge: Minuit2 Migrad/Hesse/Minos; figures of the report and the ROOT file |
 | `src/report`, `src/apps` | the end-to-end run and the `qgem` CLI; `qgem_few` (baryons, tetraquarks) |
 | `config/` | which PDG state is which model level |
 | `tests/` | GoogleTest (`root/`: ROOT build; `validation/`: slow statistics suite) |
 | `examples/` | an application of the stored wave functions: quarkonium in a Debye-screened medium (`medium_dissociation.py`, test `test_medium_dissociation.py`) |
-| `analysis/` | sweep driver; statistics (`model_selection.py`), tables, figures, report driver |
+| `analysis/` | the Python analysis of v1.x, replaced by `qs` (removed in v2.0.0) |
 | `docs/report/` | the analysis report: tables, figures, CSVs and the LaTeX tables the papers input |
 
 Units: GeV and GeV⁻¹, ħ = c = 1.

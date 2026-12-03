@@ -8,6 +8,27 @@ line and its JSON output.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-03
+
+Fourth increment of the v2 engine: the report and the multiquark runs in C++, and run record 2.
+
+### Added
+
+- **apps**, **analysis**: `qs report <results>` (the tables of `analyze.py`, `tables.py`, `validity.py` and
+  `apriori.py`), `qs multiquark` and `qs al1` (`multiquark.py`, `al1_light.py`, `multiquark_tex.py`).
+- **root**: the 21 figures of the report and the ROOT file of the sweep in C++, built when CERN ROOT is found. On the
+  records of the v1.4 sweep, 20 figures match the Python ones pixel for pixel; `ranking_floor` differs in one label.
+- **report**: run record 2 (`config.record`): `jpc` of every state; `floor_mode`, `sigma_pm_GeV` and `converged` of
+  every fitted system. Version 1 records are still read.
+- **analysis**: `states.md` and `data/states.csv`: every state with J^PC, datum, model, σ_th, σ_PM, the pull at each
+  and the convergence flag.
+
+### Changed
+
+- On the records of the v1.4 sweep the CSVs of `qs report` agree with the committed ones except for the label
+  "fit mu_s" (was "fitmu_s"), the sign of two eigenvectors (largest component now positive), the printing of large
+  integer values and round-off.
+
 ## [1.7.0] - 2026-12-03
 
 Third increment of the v2 engine: the sweep runner in C++.
