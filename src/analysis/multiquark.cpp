@@ -677,7 +677,8 @@ std::string al1_markdown(const Value& results, const Rows& rows) {
          "are converged to well below 1 MeV, so a negative difference is a "
          "lower bound on the binding: in AL1, T_bb, T_cc and both T_bc are "
          "bound. The larger basis is the convergence check; T_bb is converged "
-         "to about 1 MeV, T_cc and T_bc are not (5 MeV between the bases). "
+         "to about 1 MeV, T_cc and T_bc are not (5 MeV between the bases; the "
+         "stochastic selection of `qs few --select` lowers them further). "
          "Published AL1 values (arXiv:1910.13394): T_bb 10.493 GeV, 151 MeV "
          "below B̄B̄*; T_cc 3.865 GeV, 13 MeV below DD*.\n";
 }
