@@ -113,6 +113,7 @@ nav:
       - Analysis report: report/REPORT.md
       - A-priori error: report/apriori.md
       - All tables: report/tables.md
+      - Every state: report/states.md
       - Baryons and tetraquarks: report/multiquark.md
       - Light quarks (AL1): report/al1.md
   - Development log (v2): P0c.md

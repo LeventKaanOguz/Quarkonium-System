@@ -1,10 +1,10 @@
 tag,label,system,nu,chi2_pdg,floor,ci68_lo,ci68_hi,ci95_lo,ci95_hi,loo_rms_t,loo_rms_t_expected,chi2_pdg_refit,shift_par,shift_sigma
 A-apt-coff-smeared,A APT smeared,ccbar,4,1.14413e+06,7.30916,5.68958,12.2853,4.33408,21.5517,1.3576,1.73205,14644.6,sigma,1.05166
-A-apt-coff-smeared,A APT smeared,bbar,9,380.355,2.27295,1.82756,3.20335,1.4478,4.53528,1.07354,1.1547,242.095,sigma,0.739691
+A-apt-coff-smeared,A APT smeared,bbar,9,380.356,2.27295,1.82756,3.20335,1.4478,4.53528,1.07354,1.1547,242.095,sigma,0.73969
 A-frozen-coff-smeared,A frozen smeared,ccbar,4,1.39278e+06,7.38742,5.75035,12.4172,4.38016,21.7833,1.69465,1.73205,10036.9,sigma,0.871924
 A-frozen-coff-smeared,A frozen smeared,bbar,9,409.494,2.50535,2.0083,3.55474,1.58818,5.06627,1.03902,1.1547,244.776,alpha_s,0.632103
 A-gi-coff-smeared,A GI run smeared,ccbar,4,1.12346e+06,7.30481,5.68619,12.278,4.33149,21.539,1.25991,1.73205,17309.3,sigma,1.17664
-A-gi-coff-smeared,A GI run smeared,bbar,9,657.084,3.06751,2.45635,4.36825,1.94685,6.23371,1.0062,1.1547,355.414,sigma,0.935742
+A-gi-coff-smeared,A GI run smeared,bbar,9,657.083,3.06751,2.45635,4.36825,1.94685,6.23371,1.0062,1.1547,355.414,sigma,0.935743
 B-apt-coff-smeared,B APT smeared,ccbar,4,1.50327e+06,8.23541,6.41043,13.8425,4.88295,24.2838,1.72125,1.73205,9355.06,sigma,0.581622
 B-apt-coff-smeared,B APT smeared,bbar,9,383.832,3.11473,2.49296,4.44211,1.97609,6.34778,1.36145,1.1547,308.042,alpha_s,0.424744
 B-gi-coff-smeared,B GI run smeared,ccbar,4,1.5685e+06,7.75908,6.03971,13.0418,4.60065,22.8789,1.66897,1.73205,10032.6,sigma,0.688603

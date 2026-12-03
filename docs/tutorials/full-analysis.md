@@ -69,7 +69,7 @@ the winner (if any) and the best compromise. With `--csv` it writes every check 
 [The selection rule](../physics/selection.md) defines the checks.
 
 `qs report results` regenerates everything under `docs/report/`: some 47 CSV files, `tables.md`, `apriori.md`,
-`states.md` and the figures. The [analysis report](../report/REPORT.md) is the commentary on the v1.4 numbers.
+`states.md` and the figures. The [analysis report](../report/REPORT.md) is the commentary, written for v1.4.
 
 ## Baryons and tetraquarks of the fitted models
 
