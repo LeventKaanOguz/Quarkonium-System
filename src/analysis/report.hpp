@@ -14,7 +14,8 @@ namespace qgem::analysis {
 /// The records of the sweeps; a sweep that has not been run is empty.
 struct Sweeps {
   Records main, lm, minuit, floor, floor0, floor2, cv, stats, nested, bopt,
-      bgrid, joint, joint2, widths, shape, rel;
+      bgrid, joint, joint2, widths, shape, rel, apriori, apriori_half,
+      apriori_double;
 };
 Sweeps load_sweeps(const std::string& results);
 
@@ -26,6 +27,7 @@ struct Report {
   /// (name of the CSV file without ".csv", rows), in the order of writing.
   std::vector<std::pair<std::string, Rows>> tables;
   std::string markdown;
+  std::string apriori_markdown;  ///< empty without the a-priori sweeps
   std::string selected;  ///< the winner of the rule, or the best compromise
   bool has_winner = false;
   Tags physical;  ///< ordered by the combined theory floor
@@ -41,7 +43,11 @@ struct Report {
 /// `pdg`: the PDG database (the heavy-light mesons and eta_c, J/psi).
 Report build_report(const Sweeps& sweeps, const std::string& pdg);
 
-/// <out>/data/*.csv and <out>/tables.md.
+/// The tables at the a-priori (truncation) error and at half and twice it;
+/// throws if a fit of the physical set is missing.
+void add_apriori(const Sweeps& sweeps, const std::string& pdg, Report& report);
+
+/// <out>/data/*.csv, <out>/tables.md and <out>/apriori.md.
 void write_report(const Report& report, const std::string& out);
 
 /// ln P(chi^2_nu >= x), also where the probability underflows.

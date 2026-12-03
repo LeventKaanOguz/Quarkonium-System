@@ -1,0 +1,258 @@
+// The declared mass error from the truncation: the part of the first omitted
+// relativistic term, -<p^4>(1/8 m1^3 + 1/8 m2^3), that the A/B models cannot
+// absorb by refitting, pooled over them. No PDG residual enters it, so the
+// Pearson mass test at it is an absolute test. Every model of the physical set
+// is refitted at it (sweep `apriori`) and at half and twice it.
+#include <algorithm>
+#include <array>
+#include <stdexcept>
+#include <tuple>
+
+#include "analysis/markdown.hpp"
+#include "analysis/report.hpp"
+#include "analysis/selection.hpp"
+#include "data/pdg.hpp"
+#include "stats/stats.hpp"
+
+namespace qgem::analysis {
+
+using api::Value;
+
+namespace {
+const char* const kName[2] = {"c c̄", "b b̄"};
+
+// chi^2/nu and p of the mass fit of one system
+std::pair<double, double> mass_test(const Records& runs, const std::string& tag,
+                                    const std::string& system) {
+  const Value& s = need_system(need_run(runs, tag), system);
+  const double chi2 = number_or_nan(s, "chi2");
+  const int nu = s.at("nu").integer();
+  return {chi2_sf(chi2, nu), chi2 / nu};
+}
+
+std::string failures_of(const Value& row, const std::string& sep) {
+  std::string out;
+  for (const auto& f : row.at("fails").items())
+    out += (out.empty() ? "" : sep) + f.str();
+  return out;
+}
+
+const Value& row_of_tag(const Rows& rows, const std::string& tag) {
+  for (const auto& r : rows)
+    if (r.str("tag", "") == tag) return r;
+  throw std::runtime_error("a priori: no verdict for " + tag);
+}
+}  // namespace
+
+void add_apriori(const Sweeps& sw, const std::string& pdg_path, Report& rep) {
+  const PdgDatabase pdg(pdg_path);
+  const auto window = quark_mass_window(pdg);
+  const Tags tags = physical_set(sw.main);
+  const auto fl = apriori_floors(sw.main, tags);
+  const auto pm = pooled_floors(sw.main, tags);
+
+  struct Rule {
+    std::string name;
+    Records runs;
+    std::array<double, 2> floors;
+    Selection selection;
+  };
+  std::vector<Rule> rules;
+  for (const auto& [name, source, scale] :
+       {std::tuple<std::string, const Records*, double>{"apriori", &sw.apriori,
+                                                        1.0},
+        {"apriori_half", &sw.apriori_half, 0.5},
+        {"apriori_double", &sw.apriori_double, 2.0}})
+    rules.push_back({name,
+                     merge_systems(*source),
+                     {scale * fl[0].value, scale * fl[1].value},
+                     {}});
+  std::string missing;
+  for (const auto& r : rules)
+    for (const auto& t : tags) {
+      const Value* run = find_run(r.runs, t);
+      if (!run || run->at("systems").items().size() != 2)
+        missing += " " + r.name + "/" + t;
+    }
+  if (!missing.empty())
+    throw std::runtime_error("a priori: missing fits:" +
+                             missing.substr(0, 200) + " (qs sweep apriori*)");
+  rules.push_back({"pm", merge_systems(sw.floor2), pm, {}});
+  for (auto& r : rules)
+    r.selection = select_both(
+        SelectionInput{sw.main, r.runs, sw.nested, tags, r.floors, window});
+  const auto rule = [&](const std::string& name) -> const Rule& {
+    for (const auto& r : rules)
+      if (r.name == name) return r;
+    throw std::logic_error("a priori: no rule " + name);
+  };
+
+  for (const auto& r : rules) {
+    if (r.name == "pm") continue;
+    Rows rows = r.selection.rows;  // the columns of selection.csv
+    for (auto& row : rows) {
+      row.set("fails", failures_of(row, "; "));
+      row.set("sev", "");
+    }
+    rep.add(r.name + "_selection", std::move(rows));
+  }
+
+  Rows rows;
+  for (const auto& t : tags) {
+    Value row = Value::object();
+    row.set("tag", t).set("label", label_of(t));
+    for (const auto& r : rules)
+      for (const std::string s : kSystems) {
+        const auto [p, per_nu] = mass_test(r.runs, t, s);
+        row.set(r.name + "_" + s + "_p", p);
+        row.set(r.name + "_" + s + "_chi2nu", per_nu);
+      }
+    for (const auto& r : rules) {
+      const Value& v = row_of_tag(r.selection.rows, t);
+      std::string mass;
+      for (const auto& f : v.at("fails").items())
+        if (f.str().starts_with("mass_"))
+          mass += (mass.empty() ? "" : ", ") +
+                  f.str().substr(0, f.str().find(" ("));
+      row.set(r.name + "_verdict", v.at("verdict"));
+      row.set(r.name + "_mass_fail", mass.empty() ? std::string("–") : mass);
+      row.set(r.name + "_worst", v.at("severity"));
+      row.set(r.name + "_fails", failures_of(v, "; "));
+    }
+    rows.push_back(std::move(row));
+  }
+  rep.add("apriori_mass_tests", rows);
+
+  const auto table = [](const Rows& r, const std::vector<std::string>& keys,
+                        const std::vector<std::string>& heads,
+                        const std::vector<std::string>& formats) {
+    return md_table(r, columns(keys, heads, formats));
+  };
+  std::string md =
+      "# Declared mass error from the truncation\n\n"
+      "Generated by `qs report`. The declared error is fixed by the physics "
+      "the "
+      "Hamiltonians omit, not by the PDG residuals; see `docs/EXPLANATION.md` "
+      "of v1.4.0, \"Theory error of the masses\".\n\n"
+      "## The two declared errors\n\n";
+  Rows floors;
+  for (int k = 0; k < 2; ++k) {
+    Value r = Value::object();
+    r.set("system", kName[k]).set("apriori", fl[k].value);
+    r.set("lo", fl[k].lo).set("hi", fl[k].hi).set("pm", pm[k]);
+    r.set("ratio", pm[k] / fl[k].value);
+    floors.push_back(std::move(r));
+  }
+  const auto nonrelativistic = std::count_if(
+      tags.begin(), tags.end(),
+      [](const std::string& t) { return t[0] == 'A' || t[0] == 'B'; });
+  md += table(floors, {"system", "apriori", "lo", "hi", "pm", "ratio"},
+              {"system", "a-priori (truncation)", "68 % low", "68 % high",
+               "Paule–Mandel (residuals)", "PM / a-priori"},
+              {"", ".2f", ".2f", ".2f", ".2f", ".2f"}) +
+        "\n(MeV.) The a-priori value pools the unabsorbed omitted-p⁴ residuals "
+        "R of the " +
+        std::to_string(nonrelativistic) +
+        " A/B models of the physical set; the Paule–Mandel value pools the PDG "
+        "residuals of all " +
+        std::to_string(tags.size()) +
+        " models. The 68 % interval is the Q-profile of the pooled R.\n\n"
+        "## Ensemble χ² (all models of the physical set, summed)\n\n";
+
+  const std::pair<const char*, const char*> ensembles[] = {
+      {"pm", "Paule–Mandel (v1.2 rule)"},
+      {"apriori_half", "½ × a-priori"},
+      {"apriori", "a-priori (v1.3 rule)"},
+      {"apriori_double", "2 × a-priori"}};
+  Rows sums;
+  for (const auto& [name, label] : ensembles)
+    for (int k = 0; k < 2; ++k) {
+      double chi2 = 0;
+      int nu = 0;
+      for (const auto& t : tags) {
+        const Value* run = find_run(rule(name).runs, t);
+        if (!run) continue;
+        const Value& s = need_system(*run, kSystems[k]);
+        chi2 += number_or_nan(s, "chi2");
+        nu += s.at("nu").integer();
+      }
+      Value r = Value::object();
+      r.set("rule", label).set("system", kName[k]).set("chi2", chi2);
+      r.set("nu", nu).set("chi2nu", chi2 / nu).set("p", chi2_sf(chi2, nu));
+      sums.push_back(std::move(r));
+    }
+  md +=
+      table(sums, {"rule", "system", "chi2", "nu", "chi2nu", "p"},
+            {"declared error", "system", "Σχ²", "Σν", "Σχ²/Σν", "p"},
+            {"", "", ".1f", "d", ".2f", ".3g"}) +
+      "\nAt the Paule–Mandel error Σχ²/Σν is 1 up to the refit (the error was "
+      "solved for it); at the a-priori error it is a measurement. The models "
+      "are fitted to the same states, so the summed χ² is descriptive, not a "
+      "test.\n\n"
+      "## Mass test per model\n\n" +
+      table(rows,
+            {"label", "apriori_ccbar_chi2nu", "apriori_ccbar_p",
+             "apriori_bbar_chi2nu", "apriori_bbar_p", "apriori_half_mass_fail",
+             "apriori_mass_fail", "apriori_double_mass_fail", "pm_mass_fail"},
+            {"model", "χ²/ν cc̄", "p cc̄", "χ²/ν bb̄", "p bb̄", "mass fails ½×",
+             "mass fails 1×", "mass fails 2×", "mass fails (PM)"},
+            {"", ".2f", ".3f", ".2f", ".3f", "", "", "", ""}) +
+      "\nχ²/ν and p (before Holm) at the a-priori error; the fail columns "
+      "list the mass tests that the full rule (Holm over the four tests of "
+      "the model) rejects.\n\n"
+      "## Selection rule at each declared error\n\n";
+
+  const std::pair<const char*, const char*> verdicts[] = {
+      {"pm", "Paule–Mandel (v1.2)"},
+      {"apriori_half", "½ × a-priori"},
+      {"apriori", "a-priori (v1.3)"},
+      {"apriori_double", "2 × a-priori"}};
+  Rows summary;
+  for (const auto& [name, label] : verdicts) {
+    const Selection& s = rule(name).selection;
+    int mass = 0, pass = 0;
+    for (const auto& x : s.rows) {
+      mass += std::any_of(
+          x.at("fails").items().begin(), x.at("fails").items().end(),
+          [](const Value& f) { return f.str().starts_with("mass_"); });
+      pass += x.str("verdict", "") == "pass";
+    }
+    Value r = Value::object();
+    r.set("rule", label);
+    r.set("mass_pass", static_cast<int>(s.rows.size()) - mass);
+    r.set("n", static_cast<int>(s.rows.size())).set("pass", pass);
+    r.set("winner", s.winner ? row_of_tag(s.rows, *s.winner).str("label", "")
+                             : std::string("none"));
+    std::string best = "–";
+    if (s.best_compromise) {
+      const Value& b = row_of_tag(s.rows, *s.best_compromise);
+      best = b.str("label", "") + " (" +
+             num("%.1f", cell_number(b, "severity")) + "σ)";
+    }
+    r.set("best", best);
+    summary.push_back(std::move(r));
+  }
+  md += table(summary, {"rule", "mass_pass", "n", "pass", "winner", "best"},
+              {"declared error", "pass the mass tests", "models",
+               "pass everything", "winner", "best compromise (worst failure)"},
+              {"", "d", "d", "d", "", ""}) +
+        "\n### Failed checks at the a-priori error\n\n";
+  Rows failed = rule("apriori").selection.rows;
+  std::stable_sort(
+      failed.begin(), failed.end(), [](const Value& a, const Value& b) {
+        return std::pair(cell_number(a, "severity"), cell_number(a, "aic")) <
+               std::pair(cell_number(b, "severity"), cell_number(b, "aic"));
+      });
+  auto c = columns({"label", "severity", "fails"},
+                   {"model", "worst (σ)", "failed checks"}, {"", ".1f", ""});
+  c[2].custom = [](const Value* v) {
+    std::string out;
+    if (v)
+      for (const auto& f : v->items())
+        out += (out.empty() ? "" : "; ") + f.str();
+    return out.empty() ? std::string("–") : out;
+  };
+  rep.apriori_markdown = md + md_table(failed, c);
+}
+
+}  // namespace qgem::analysis

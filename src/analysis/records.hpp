@@ -62,9 +62,11 @@ std::array<double, 2> pooled_floors(const Records& main,
 std::array<Floor, 2> apriori_floors(const Records& main,
                                     const std::vector<std::string>& tags);
 
-/// Rows (objects) as CSV: the union of the keys in order, numbers with "%.6g",
-/// null as an empty field, arrays joined by "; ", objects as "key: %.2f" joined
-/// by "; ".
-std::string to_csv(const std::vector<api::Value>& rows);
+/// Rows (objects) as CSV: the union of the keys in order, numbers with
+/// "%.<digits>g", null as an empty field, arrays joined by "; ", objects as
+/// "key: %.2f" joined by "; ".
+std::string to_csv(const std::vector<api::Value>& rows, int digits = 6);
+/// The rows of a CSV file written by to_csv; every field as text.
+std::vector<api::Value> read_csv(const std::string& path);
 
 }  // namespace qgem::analysis

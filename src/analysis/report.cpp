@@ -441,6 +441,9 @@ Sweeps load_sweeps(const std::string& results) {
   s.widths = load("widths");
   s.shape = load("shape");
   s.rel = load("rel");
+  s.apriori = load("apriori");
+  s.apriori_half = load("apriori_half");
+  s.apriori_double = load("apriori_double");
   if (s.main.empty())
     throw std::invalid_argument(results + "/main: no runs (qs sweep main)");
   return s;
@@ -1141,6 +1144,9 @@ Report build_report(const Sweeps& sw, const std::string& pdg_path) {
             num("%.4f", rise) + " MeV.\n\n";
   }
   rep.markdown = std::move(text);
+  if (!sw.apriori.empty() || !sw.apriori_half.empty() ||
+      !sw.apriori_double.empty())
+    add_apriori(sw, pdg_path, rep);
   return rep;
 }
 
@@ -1154,6 +1160,8 @@ void write_report(const Report& report, const std::string& out) {
   for (const auto& [name, rows] : report.tables)
     if (!rows.empty()) write(out + "/data/" + name + ".csv", to_csv(rows));
   write(out + "/tables.md", report.markdown);
+  if (!report.apriori_markdown.empty())
+    write(out + "/apriori.md", report.apriori_markdown);
 }
 
 }  // namespace qgem::analysis

@@ -115,19 +115,20 @@ std::string format(const char* fmt, double v) {
   return buf;
 }
 
-std::string cell(const Value& v) {
+std::string cell(const Value& v, const char* number) {
   switch (v.type()) {
     case Value::Type::Null:
       return "";
     case Value::Type::Bool:
       return v.boolean() ? "True" : "False";
     case Value::Type::Number:
-      return format("%.6g", v.number());
+      return format(number, v.number());
     case Value::Type::String:
       return v.str();
     case Value::Type::Array: {
       std::string s;
-      for (const auto& x : v.items()) s += (s.empty() ? "" : "; ") + cell(x);
+      for (const auto& x : v.items())
+        s += (s.empty() ? "" : "; ") + cell(x, number);
       return s;
     }
     case Value::Type::Object: {
@@ -405,7 +406,8 @@ std::array<Floor, 2> apriori_floors(const Records& main,
   return out;
 }
 
-std::string to_csv(const std::vector<Value>& rows) {
+std::string to_csv(const std::vector<Value>& rows, int digits) {
+  const std::string number = "%." + std::to_string(digits) + "g";
   std::vector<std::string> keys;
   for (const auto& r : rows)
     for (const auto& [k, v] : r.members())
@@ -418,9 +420,52 @@ std::string to_csv(const std::vector<Value>& rows) {
   for (const auto& r : rows) {
     for (std::size_t i = 0; i < keys.size(); ++i) {
       const Value* v = r.find(keys[i]);
-      out += (i ? "," : "") + (v ? csv_field(cell(*v)) : std::string());
+      out += (i ? "," : "") +
+             (v ? csv_field(cell(*v, number.c_str())) : std::string());
     }
     out += "\r\n";
+  }
+  return out;
+}
+
+std::vector<Value> read_csv(const std::string& path) {
+  std::ifstream f(path, std::ios::binary);
+  if (!f) throw std::runtime_error("cannot read " + path);
+  std::stringstream text;
+  text << f.rdbuf();
+  const std::string s = text.str();
+  std::vector<std::vector<std::string>> lines(1, std::vector<std::string>(1));
+  bool quoted = false;
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    const char c = s[i];
+    std::string& field = lines.back().back();
+    if (quoted) {
+      if (c != '"')
+        field += c;
+      else if (i + 1 < s.size() && s[i + 1] == '"')
+        field += s[++i];
+      else
+        quoted = false;
+    } else if (c == '"') {
+      quoted = true;
+    } else if (c == ',') {
+      lines.back().emplace_back();
+    } else if (c == '\n') {
+      lines.emplace_back(1);
+    } else if (c != '\r') {
+      field += c;
+    }
+  }
+  if (lines.back() == std::vector<std::string>(1)) lines.pop_back();
+  std::vector<Value> out;
+  for (std::size_t i = 1; i < lines.size(); ++i) {
+    if (lines[i].size() != lines[0].size())
+      throw std::runtime_error(path + ": line " + std::to_string(i + 1) +
+                               " has a different number of fields");
+    Value row = Value::object();
+    for (std::size_t k = 0; k < lines[0].size(); ++k)
+      row.set(lines[0][k], lines[i][k]);
+    out.push_back(std::move(row));
   }
   return out;
 }

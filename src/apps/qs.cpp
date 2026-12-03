@@ -3,6 +3,7 @@
 //   qs run request.json     (or `qs run -` for standard input)
 //   qs selection <results> [--rule pm] [--pdg file] [--csv out.csv]
 //   qs report <results> [--out dir] [--pdg file]
+//   qs multiquark|al1 [--results dir] [--out dir] [--jobs n] [--only regex]
 //   qs sweep <name|all> [--results dir] [--jobs n] [--only regex] [--pdg file]
 //                        [--list]
 //   qs sweep stop [--results dir]
@@ -15,6 +16,7 @@
 #include <string>
 #include <thread>
 
+#include "analysis/multiquark.hpp"
 #include "analysis/report.hpp"
 #include "analysis/sweeps.hpp"
 #include "api/engine.hpp"
@@ -140,6 +142,35 @@ int report(int argc, char** argv) {
   return 0;
 }
 
+// baryons and tetraquarks; qgem_few is the binary beside this one
+int few(int argc, char** argv, bool al1) {
+  namespace fs = std::filesystem;
+  qgem::analysis::FewOptions opt;
+  opt.qgem_few =
+      (fs::canonical("/proc/self/exe").parent_path() / "qgem_few").string();
+  if (al1) opt.jobs = 1;
+  for (int i = 2; i < argc; i += 2) {
+    const std::string key = argv[i];
+    if (i + 1 >= argc) throw std::invalid_argument(key + ": value missing");
+    const std::string value = argv[i + 1];
+    if (key == "--results")
+      opt.results = value;
+    else if (key == "--out")
+      opt.out = value;
+    else if (key == "--jobs")
+      opt.jobs = std::stoi(value);
+    else if (key == "--only" && !al1)
+      opt.only = value;
+    else
+      throw std::invalid_argument("bad option " + key);
+  }
+  if (al1)
+    qgem::analysis::run_al1(opt);
+  else
+    qgem::analysis::run_multiquark(opt);
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -157,6 +188,14 @@ int main(int argc, char** argv) {
       return 2;
     }
   }
+  if (cmd == "multiquark" || cmd == "al1") {
+    try {
+      return few(argc, argv, cmd == "al1");
+    } catch (const std::exception& e) {
+      std::cerr << "qs " << cmd << ": " << e.what() << "\n";
+      return 2;
+    }
+  }
   if (cmd == "sweep" && argc >= 3) {
     try {
       return sweep(argc, argv);
@@ -170,6 +209,8 @@ int main(int argc, char** argv) {
                  "       qs selection <results> [--rule pm|apriori|...] "
                  "[--pdg file] [--csv out.csv]\n"
                  "       qs report <results> [--out dir] [--pdg file]\n"
+                 "       qs multiquark|al1 [--results dir] [--out dir] "
+                 "[--jobs n]\n"
                  "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
                  "[--only regex] [--pdg file] [--list]\n"
                  "       qs version\n"
