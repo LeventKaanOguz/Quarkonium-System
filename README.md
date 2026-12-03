@@ -115,8 +115,9 @@ two to four bodies.
 ## Analysis
 
 ```bash
-python3 analysis/sweep.py all      # every sweep, in dependency order (hours; resumable)
-python3 analysis/sweep.py stop     # stop running sweeps and their fits
+./build/release/qs sweep all       # every sweep, in dependency order (hours; resumable)
+./build/release/qs sweep stop      # stop running sweeps and their fits
+./build/release/qs selection results --csv selection.csv   # the model-selection rule
 python3 analysis/analyze.py        # ROOT file, figures, CSV and tables -> docs/report/
 ```
 

@@ -9,7 +9,7 @@ one command line, one C ABI with bindings, the Python analysis ported to C++, ru
 |---|---|---|---|
 | 1 | Model layer (fitted A/B and AL1, AL2, AP1, AP2) for 2–4 bodies; request interface (`docs/API.md`); `libqs` + `qs.h`; C++, Python, Julia, Wolfram bindings; `qs run` | v1.5.0 | [x] |
 | 2 | Statistics of the analysis (`model_selection.py`, `selection.py`, the declared errors of `sweep.py`) in C++, checked against the Python results | v1.6.0 | [x] |
-| 3 | Sweep runner in C++ (replaces `sweep.py`), resumable, one JSON per run | | [ ] |
+| 3 | Sweep runner in C++ (replaces `sweep.py`), resumable, one JSON per run | v1.7.0 | [x] |
 | 4 | Run record v2 and the report columns (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); tables and figures | | [ ] |
 | 5 | One `qs` command line absorbing `qgem`, `qgem_few`, `qgem_study`; remove the Python analysis | v2.0.0 | [ ] |
 | 6 | N = 5 in the correlated-Gaussian engine (PLAN.md: numerics for N = 2–5) | | [ ] |
@@ -33,6 +33,12 @@ distributions without scipy), `records` (records, configurations, physical set, 
 `qs selection` on the records of the v1.4 sweep gives `docs/report/data/selection.csv` byte for byte; the declared
 errors agree with `analysis/apriori.py` (the test fixture `tests/data/selection` is cut from those records). The
 Python scripts stay until the report and the sweeps are ported (increments 3-5).
+
+## Increment 3
+
+`src/analysis/sweeps`, `qs sweep`. Parity: the job lists of all 24 sweeps (1065 command lines, seeds included) equal
+those of `analysis/sweep.py` on the records of the v1.4 sweep; `tests/data/selection/jobs` keeps three of them. One
+difference: a failed `studies` run is kept as `<tag>.failed`, so that it is run again (Python marked it as done).
 
 ## Open
 
