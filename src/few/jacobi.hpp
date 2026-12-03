@@ -3,6 +3,10 @@
 //   K-type ((o0 o1) o2) o3 ...:  xi_k = X_{first k} - x_{o_k}
 //   H-type (o0 o1)(o2 o3), N = 4: xi_1 = x_o0 - x_o1, xi_2 = x_o2 - x_o3,
 //                                  xi_3 = X_{o0 o1} - X_{o2 o3}
+//   BM     (o0 o1 o2)(o3 o4), N = 5: baryon and meson: o0 - o1, X_01 - o2,
+//                                  o3 - o4, X_012 - X_34
+//   DD     ((o0 o1)(o2 o3)) o4, N = 5: two pairs and the fifth particle:
+//                                  o0 - o1, o2 - o3, X_01 - X_23, X_0123 - o4
 // The internal kinetic energy is sum_k pi_k^2 / 2 mu_k in every such set.
 #include <vector>
 
@@ -10,7 +14,7 @@
 
 namespace qgem::few {
 
-enum class Topology { K, H };
+enum class Topology { K, H, BM, DD };
 
 struct Coordinates {
   int N = 0;
@@ -23,8 +27,8 @@ struct Coordinates {
 };
 
 /// Jacobi coordinates of the particles taken in `order` (a permutation of
-/// 0..N-1) with the given topology. Throws on a bad order, H-type with N != 4,
-/// or a non-positive mass.
+/// 0..N-1) with the given topology. Throws on a bad order, a topology of the
+/// wrong N, or a non-positive mass.
 Coordinates make_coordinates(const std::vector<double>& m,
                              const std::vector<int>& order,
                              Topology t = Topology::K);

@@ -1,17 +1,19 @@
-// qs few: baryons and tetraquarks of Models A/B from the parameters of the
-// meson fits (multiquark notes). Prints one JSON object to stdout.
+// qs few: baryons, tetraquarks and pentaquarks of Models A/B from the
+// parameters of the meson fits (multiquark notes). Prints one JSON object to
+// stdout.
 //
-//   qs few --model A --running apt --spin smeared \
-//            --theta c:1.668,1.966,0.117,0,1.540,0.1 \
-//            --particles c,c,c --S 1.5 [--anti 0,0,0] \
+//   qs few --model A --running apt --spin smeared
+//            --theta c:1.668,1.966,0.117,0,1.540,0.1
+//            --particles c,c,c --S 1.5 [--anti 0,0,0]
 //            [--basis n,r1,rmax] [--rmax-cluster R] [--random N] [--seed S]
 //            [--rule k] [--levels L]
-//   qs few --potential al1|al2|ap1|ap2 --particles b,b,u,d --S 1 --isospin0
-//   2,3 ...
+//   qs few --potential al1|al2|ap1|ap2 --particles b,b,u,d --S 1
+//            --isospin0 2,3 ...
 //
 // --theta f:m,alpha_s,b,c,sigma,mu_s  fitted parameters of the f fbar system
 // --particles  flavours in the supported orders: q q qbar qbar (anti 0,0,1,1),
-//              q qbar q qbar (anti 0,1,0,1), q q q, q qbar
+//              q qbar q qbar (anti 0,1,0,1), q q q, q qbar,
+//              q q q q qbar (anti 0,0,0,0,1; use a small basis, n = 2 or 3)
 // --potential fitted|al1|al2|ap1|ap2  the meson-fit models A/B (default) or a
 //              potential of Semay and Silvestre-Brac (flavours u, d, s, c, b)
 // --isospin0 i,j  particles i and j (u and d, both quarks or both

@@ -8,6 +8,22 @@ line (until v1.x: `qgem`) and its JSON output.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-03
+
+Sixth increment of the v2 engine: five bodies.
+
+### Added
+
+- **few**: L = 0 correlated Gaussians for the pentaquark q q q q q̄ (`qs few`, task `system`): the three colour
+  singlets, spin 1/2, 3/2 and 5/2, the Pauli principle among identical quarks, Jacobi sets of baryon + meson and
+  quark-pair + quark-pair + antiquark form; `FewBodyProblem::max_dim` refuses a basis too large for the dense solver.
+  Validated against exact answers; no convergence study yet.
+
+### Changed
+
+- **few**: the colour weights of a level are the expectation values of the singlet projectors averaged over the
+  exchange group; unchanged for two to four bodies.
+
 ## [2.0.0] - 2026-12-03
 
 Fifth increment of the v2 engine: one command line, all in C++.

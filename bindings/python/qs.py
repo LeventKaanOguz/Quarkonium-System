@@ -87,7 +87,7 @@ def meson_mass(model, quark, antiquark, L=0, S=0, n=0):
 
 
 def system_masses(levels=4, **fields):
-    """Level masses (GeV) of an N = 2..4 system request."""
+    """Level masses (GeV) of an N = 2..5 system request."""
     fields = dict(fields, task="system", levels=levels)
     buffer = (ctypes.c_double * levels)()
     n = _lib.qs_system_masses(json.dumps(fields).encode(), buffer, levels)

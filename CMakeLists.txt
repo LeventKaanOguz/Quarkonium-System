@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 2.0.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 2.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -95,7 +95,7 @@ include(GoogleTest)
 # few-body tests run every code path (three and four bodies, colour, Pauli,
 # complex scaling) under the sanitizers.
 set(QGEM_HEAVY_TESTS
-    "FewSystem.PositroniumNegativeIon:FewSystem.PositroniumMolecule:FewSystem.SeparatedClustersGiveTheThreshold:FewComplexScaling.ThreeBodyOscillatorIsThetaIndependent"
+    "FewSystem.PositroniumNegativeIon:FewSystem.PositroniumMolecule:FewSystem.SeparatedClustersGiveTheThreshold:FewComplexScaling.ThreeBodyOscillatorIsThetaIndependent:FewFive.TheStandardPentaquarkAndTheSizeLimit"
 )
 gtest_discover_tests(qgem_tests TEST_FILTER "-${QGEM_HEAVY_TESTS}")
 gtest_discover_tests(qgem_tests TEST_FILTER "${QGEM_HEAVY_TESTS}" PROPERTIES LABELS heavy)

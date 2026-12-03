@@ -1,5 +1,5 @@
 #pragma once
-// The standard N = 2..4 problem of a set of quarks: identical particles from
+// The standard N = 2..5 problem of a set of quarks: identical particles from
 // flavour and particle type, every rearrangement channel, the random
 // correlated set. One construction for the command line, the API and the
 // bindings.
@@ -13,7 +13,7 @@ namespace qgem::few {
 
 struct StandardSpec {
   std::vector<char> flavour;  ///< u, d, s, c, b
-  std::vector<bool> anti;     ///< empty: q q~ (N = 2), q q q, q q q~ q~
+  std::vector<bool> anti;     ///< empty: q q~, q q q, q q q~ q~, q q q q q~
   std::vector<double> m;      ///< one mass per particle, GeV
   double S = 0;
   /// pairs of u/d quarks (or antiquarks) in an isospin-0 state

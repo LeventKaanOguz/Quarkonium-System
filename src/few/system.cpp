@@ -221,7 +221,7 @@ std::vector<Mat> channel_functions(const FewBodyProblem& p) {
 
 FewBodyResult solve(const FewBodyProblem& p, int n_levels) {
   const int N = static_cast<int>(p.m.size());
-  if (N < 2 || N > 4) throw std::invalid_argument("few::solve: N = 2..4");
+  if (N < 2 || N > 5) throw std::invalid_argument("few::solve: N = 2..5");
   const int n = N - 1;
   std::vector<int> id(N);
   std::iota(id.begin(), id.end(), 0);
@@ -284,6 +284,27 @@ FewBodyResult solve(const FewBodyProblem& p, int n_levels) {
   std::vector<PermData> perms;
   const int dsp = has_spin ? (1 << N) : 1;
   const int dcol = has_colour ? static_cast<int>(std::pow(3, N)) : 1;
+  // the pair operators in the product spaces of spin and of colour
+  std::vector<CMat> spin_op(p.pairs.size()), colour_op(p.pairs.size());
+  for (std::size_t t = 0; t < p.pairs.size(); ++t) {
+    const auto& pi = p.pairs[t];
+    if (pi.spin) spin_op[t] = sigma_dot(N, pi.i, pi.j);
+    if (pi.colour) colour_op[t] = lambda_dot(p.anti, pi.i, pi.j);
+  }
+  // the projectors on the colour states, averaged over the permutations: in a
+  // state of definite symmetry their expectation values are those of the
+  // projectors, and the averages commute with every permutation, as the
+  // ket-only (anti)symmetrisation requires
+  std::vector<CMat> colour_projector;
+  if (p.observables && has_colour)
+    for (int k = 0; k < nc; ++k) {
+      CMat sum = CMat::Zero(dcol, dcol);
+      for (const auto& perm : G) {
+        const CMat v = permutation_matrix(N, 3, perm) * col[k].v;
+        sum += v * v.adjoint();
+      }
+      colour_projector.push_back(sum * invG);
+    }
   for (const auto& perm : G) {
     PermData pd;
     pd.T = permutation_transform(ref, perm);
@@ -337,20 +358,14 @@ FewBodyResult solve(const FewBodyProblem& p, int n_levels) {
     const Mat s1 = spin_me(CMat::Identity(dsp, dsp)),
               c1 = col_me(CMat::Identity(dcol, dcol));
     pd.O0 = combine(s1, c1);
-    for (const auto& pi : p.pairs) {
-      const Mat ms =
-          pi.spin ? Mat(spin_me(sigma_dot(N, pi.i, pi.j)) * 0.25) : s1;
-      const Mat mc =
-          pi.colour
-              ? Mat(col_me(lambda_dot(p.anti, pi.i, pi.j)) * (-3.0 / 16.0))
-              : c1;
+    for (std::size_t t = 0; t < p.pairs.size(); ++t) {
+      const auto& pi = p.pairs[t];
+      const Mat ms = pi.spin ? Mat(spin_me(spin_op[t]) * 0.25) : s1;
+      const Mat mc = pi.colour ? Mat(col_me(colour_op[t]) * (-3.0 / 16.0)) : c1;
       pd.Ot.push_back(combine(ms, mc));
     }
-    if (p.observables && has_colour)
-      for (int k = 0; k < nc; ++k) {
-        const CMat proj = col[k].v * col[k].v.adjoint();
-        pd.Pcol.push_back(combine(s1, col_me(proj)));
-      }
+    for (const CMat& proj : colour_projector)
+      pd.Pcol.push_back(combine(s1, col_me(proj)));
     perms.push_back(std::move(pd));
   }
 
@@ -370,6 +385,12 @@ FewBodyResult solve(const FewBodyProblem& p, int n_levels) {
     }
 
   const int D = ns * nsc;
+  if (D > p.max_dim)
+    throw std::invalid_argument(
+        "few::solve: dimension " + std::to_string(D) + " (" +
+        std::to_string(ns) + " spatial functions x " + std::to_string(nsc) +
+        " spin-colour states) exceeds " + std::to_string(p.max_dim) +
+        "; reduce the ranges per coordinate (n) or the random set");
   const bool csm = p.csm_theta > 0;
   if (csm && !(p.csm_theta < std::numbers::pi / 4))
     throw std::invalid_argument(

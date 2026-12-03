@@ -23,6 +23,8 @@ Coordinates make_coordinates(const std::vector<double>& m,
     if (!(x > 0)) throw std::invalid_argument("make_coordinates: mass <= 0");
   if (t == Topology::H && N != 4)
     throw std::invalid_argument("make_coordinates: H-type needs N = 4");
+  if ((t == Topology::BM || t == Topology::DD) && N != 5)
+    throw std::invalid_argument("make_coordinates: BM and DD need N = 5");
 
   Coordinates c;
   c.N = N;
@@ -41,6 +43,30 @@ Coordinates make_coordinates(const std::vector<double>& m,
       for (int i = 0; i <= k; ++i) c.U(k, order[i]) = m[order[i]] / Mk;
       c.U(k, order[k + 1]) = -1.0;
       c.mu(k) = Mk * m[order[k + 1]] / (Mk + m[order[k + 1]]);
+    }
+  } else if (t == Topology::BM || t == Topology::DD) {
+    // the coordinates as successive joinings of clusters: the difference of
+    // the two centres of mass, with their reduced mass
+    struct Cluster {
+      Vec x;  // centre of mass in terms of the particle coordinates
+      double m;
+    };
+    std::vector<Cluster> p;
+    for (int i : order) p.push_back({Vec::Unit(N, i), m[i]});
+    int k = 0;
+    const auto join = [&](const Cluster& a, const Cluster& b) {
+      c.U.row(k) = (a.x - b.x).transpose();
+      c.mu(k++) = a.m * b.m / (a.m + b.m);
+      return Cluster{(a.m * a.x + b.m * b.x) / (a.m + b.m), a.m + b.m};
+    };
+    const Cluster ab = join(p[0], p[1]);
+    if (t == Topology::BM) {
+      const Cluster abc = join(ab, p[2]);
+      const Cluster de = join(p[3], p[4]);
+      join(abc, de);
+    } else {
+      const Cluster de = join(p[2], p[3]);
+      join(join(ab, de), p[4]);
     }
   } else {
     const int a = order[0], b = order[1], d = order[2], e = order[3];

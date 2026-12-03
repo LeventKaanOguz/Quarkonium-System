@@ -121,7 +121,7 @@ meson_mass(model, quark::Char, antiquark::Char; L::Integer=0, S::Integer=0, n::I
     check(ccall((:qs_meson_mass, LIB), Cdouble, (Cstring, Cchar, Cchar, Cint, Cint, Cint),
                 encode(model), quark, antiquark, L, S, n))
 
-"Level masses (GeV) of an N = 2..4 system request."
+"Level masses (GeV) of an N = 2..5 system request."
 function system_masses(fields; levels::Integer=4)
     req = merge(Dict{String,Any}(string(k) => v for (k, v) in pairs(fields)),
                 Dict{String,Any}("task" => "system", "levels" => levels))
