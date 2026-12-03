@@ -3,8 +3,11 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <fstream>
 #include <sstream>
+#include <string>
 
+#include "api/value.hpp"
 #include "pdg_path.hpp"
 #include "report/run.hpp"
 
@@ -19,7 +22,41 @@ std::string output(RunOptions o) {
   EXPECT_EQ(run(o, s), 0);
   return s.str();
 }
+api::Value record(RunOptions o, const std::string& name) {
+  o.json_out =
+      (std::filesystem::temp_directory_path() / ("qgem-" + name + ".json"))
+          .string();
+  output(o);
+  std::ifstream f(o.json_out);
+  std::stringstream text;
+  text << f.rdbuf();
+  std::filesystem::remove(o.json_out);
+  return api::Value::parse(text.str());
+}
 }  // namespace
+
+TEST(Run, RecordVersionTwoCarriesJpcBothErrorsAndTheConvergenceFlag) {
+  if (!have_data()) GTEST_SKIP();
+  RunOptions o;
+  o.systems = {"ccbar"};
+  const api::Value free_floor = record(o, "record-pm");
+  EXPECT_EQ(free_floor.at("config").at("record").integer(), 2);
+  const api::Value& a = free_floor.at("systems").items().at(0);
+  EXPECT_EQ(a.at("floor_mode").str(), "paule-mandel");
+  EXPECT_EQ(a.at("converged").integer(), 1);
+  EXPECT_EQ(a.at("sigma_pm_GeV").number(), a.at("sigma_th_GeV").number());
+  const api::Value& first = a.at("states").items().at(0);
+  EXPECT_EQ(first.at("label").str(), "eta_c(1S)");
+  EXPECT_EQ(first.at("jpc").str(), "0-+");
+  // at a declared error the Paule-Mandel error is still the model's own
+  o.fixed_floor = 0.020;
+  const api::Value declared = record(o, "record-fixed");
+  const api::Value& b = declared.at("systems").items().at(0);
+  EXPECT_EQ(b.at("floor_mode").str(), "declared");
+  EXPECT_EQ(b.at("sigma_th_GeV").number(), 0.020);
+  EXPECT_NEAR(b.at("sigma_pm_GeV").number(), a.at("sigma_pm_GeV").number(),
+              1e-6);
+}
 
 TEST(Run, DefaultConfigurationPrintsEveryStateAndReproducesTheWorkedFit) {
   if (!have_data()) GTEST_SKIP();

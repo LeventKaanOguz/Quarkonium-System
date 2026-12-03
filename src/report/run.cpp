@@ -23,6 +23,7 @@
 #include "models/nr_model.hpp"
 #include "obs/observables.hpp"
 #include "report/json.hpp"
+#include "spin/spin.hpp"
 #include "stats/rng.hpp"
 #include "stats/stats.hpp"
 
@@ -376,6 +377,9 @@ int run(const RunOptions& opt, std::ostream& out) {
     json::Object jan;  // analyses of this system (JSON)
     FitResult best_fit;
     Mat post;  // posterior draws (u, ln sigma_th) of --mcmc
+    // run record 2: the Paule-Mandel error of this model and its convergence
+    double sigma_pm = std::numeric_limits<double>::quiet_NaN();
+    bool converged = false;
 
     if (!is_bc) {
       keep.push_back(std::make_unique<Built>(build_model(opt, sys)));
@@ -520,6 +524,15 @@ int run(const RunOptions& opt, std::ostream& out) {
       sigma_th = ff.sigma_th;
       chi2 = ff.fit.chi2;
       nu = prob->n_data() - prob->n_free();
+      converged = ff.fit.converged;
+      if (iter_floor) {
+        sigma_pm = sigma_th;
+      } else if (nu > 0) {  // declared floor: iterate it from this minimum
+        Chi2Problem free_floor(*prob);
+        const FloorFit f =
+            fit_with_floor(free_floor, ff.fit.u, 0.010, opt.fit, -1.0);
+        if (f.fit.J.size()) sigma_pm = f.sigma_th;
+      }
       U = analyse(ff.fit, ps);
       loo = leave_one_out(ff.fit);
       const Mat K = ps.dtheta_du(ff.fit.u);
@@ -1205,6 +1218,7 @@ int run(const RunOptions& opt, std::ostream& out) {
       json::Object r;
       r.str("label", clean_label(x.label))
           .str("channel", x.state.channel)
+          .str("jpc", jpc(x.state.channel, !is_bc))
           .integer("n", x.state.n)
           .number("pdg_GeV", x.y)
           .number("model_GeV", mu(i))
@@ -1590,6 +1604,9 @@ int run(const RunOptions& opt, std::ostream& out) {
     jsys.str("system", sys.name)
         .str("model", built->model->name())
         .number("sigma_th_GeV", sigma_th)
+        .str("floor_mode", opt.fixed_floor < 0 ? "paule-mandel" : "declared")
+        .number("sigma_pm_GeV", sigma_pm)
+        .integer("converged", converged)
         .number("chi2", chi2)
         .integer("n_data", prob->n_data())
         .integer("n_free", prob->n_free())
@@ -1745,7 +1762,8 @@ int run(const RunOptions& opt, std::ostream& out) {
   if (!opt.json_out.empty()) {
     std::ofstream f(opt.json_out);
     json::Object cfg;
-    cfg.str("model", opt.model)
+    cfg.integer("record", 2)
+        .str("model", opt.model)
         .str("running", opt.running)
         .integer("c_free", opt.with_c)
         .str("spin", opt.spin)

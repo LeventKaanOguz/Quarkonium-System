@@ -7,6 +7,7 @@
 // component is positive), and round-off (the largest error of the norm of the
 // rebuilt wave functions).
 #include <gtest/gtest.h>
+#include <unistd.h>
 
 #include <cmath>
 #include <cstdlib>
@@ -17,6 +18,7 @@
 #include <vector>
 
 #include "analysis/report.hpp"
+#include "analysis/states.hpp"
 
 using namespace qgem::analysis;
 namespace fs = std::filesystem;
@@ -94,7 +96,10 @@ class ReportParity : public ::testing::Test {
  protected:
   static void SetUpTestSuite() {
     report = new Report(build_report(load_sweeps(kData), kPdg));
-    out = (fs::temp_directory_path() / "qgem_report_test").string();
+    // one directory per process: ctest runs the tests side by side
+    out = (fs::temp_directory_path() /
+           ("qgem_report_test." + std::to_string(::getpid())))
+              .string();
     fs::remove_all(out);
     write_report(*report, out);
   }
@@ -168,6 +173,45 @@ TEST_F(ReportParity, TextAsThePythonAnalysisWroteIt) {
     ADD_FAILURE() << "line " << i + 1 << ":\n  " << got[i] << "\n  " << want[i];
     ++bad;
   }
+}
+
+TEST_F(ReportParity, EveryStateOfEveryModelWithBothErrors) {
+  const Sweeps s = load_sweeps(kData);
+  std::size_t states = 0;
+  for (const auto& [tag, run] : s.main)
+    for (const auto& system : run.at("systems").items())
+      states += system.at("states").items().size();
+  ASSERT_EQ(report->states.size(), states);
+  int fitted = 0, bc = 0;
+  for (const auto& r : report->states) {
+    if (r.at("system").str() == "bc") {
+      ++bc;
+      EXPECT_EQ(r.at("jpc").str().size(), 2u);  // no charge conjugation
+      EXPECT_TRUE(r.at("converged").is_null());
+      EXPECT_TRUE(r.at("sigma_PM_MeV").is_null());
+      continue;
+    }
+    ++fitted;
+    EXPECT_EQ(r.at("jpc").str().size(), 3u);
+    EXPECT_FALSE(r.at("converged").str().empty());
+    EXPECT_GT(r.at("sigma_PM_MeV").number(), 0);
+    // the fixture has too few models for the pooled declared error
+    EXPECT_TRUE(r.at("sigma_th_MeV").is_null());
+  }
+  EXPECT_GT(fitted, 0);
+  EXPECT_GT(bc, 0);
+  // with enough models (here: the physical set twice) it is the pooled floor
+  auto twice = report->physical;
+  twice.insert(twice.end(), report->physical.begin(), report->physical.end());
+  const auto floors = qgem::analysis::apriori_floors(s.main, twice);
+  const auto rows =
+      qgem::analysis::state_rows(s.main, {}, report->physical, twice);
+  for (const auto& r : rows)
+    if (r.at("system").str() == "bbar") {
+      EXPECT_DOUBLE_EQ(r.at("sigma_th_MeV").number(), floors[1].value);
+    }
+  EXPECT_NE(slurp(out + "/states.md").find("| J^PC |"), std::string::npos);
+  EXPECT_FALSE(slurp(out + "/data/states.csv").empty());
 }
 
 TEST(Report, LogTailOfChiSquared) {

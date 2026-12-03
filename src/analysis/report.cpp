@@ -12,6 +12,7 @@
 
 #include "analysis/markdown.hpp"
 #include "analysis/selection.hpp"
+#include "analysis/states.hpp"
 #include "analysis/statistics.hpp"
 #include "data/pdg.hpp"
 #include "stats/stats.hpp"
@@ -1144,6 +1145,10 @@ Report build_report(const Sweeps& sw, const std::string& pdg_path) {
             num("%.4f", rise) + " MeV.\n\n";
   }
   rep.markdown = std::move(text);
+  Tags all_models;
+  for (const auto& r : ranking) all_models.push_back(r.str("tag", ""));
+  rep.states = state_rows(sw.main, sw.apriori, all_models, rep.physical);
+  rep.states_markdown = states_markdown(rep.states, rep.selected);
   if (!sw.apriori.empty() || !sw.apriori_half.empty() ||
       !sw.apriori_double.empty())
     add_apriori(sw, pdg_path, rep);
@@ -1160,6 +1165,8 @@ void write_report(const Report& report, const std::string& out) {
   for (const auto& [name, rows] : report.tables)
     if (!rows.empty()) write(out + "/data/" + name + ".csv", to_csv(rows));
   write(out + "/tables.md", report.markdown);
+  write(out + "/data/states.csv", to_csv(report.states));
+  write(out + "/states.md", report.states_markdown);
   if (!report.apriori_markdown.empty())
     write(out + "/apriori.md", report.apriori_markdown);
 }

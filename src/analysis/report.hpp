@@ -34,6 +34,8 @@ struct Report {
   std::vector<std::string> weight_names;   ///< criteria of model_weights
   std::vector<std::string> average_names;  ///< weight sets of the averages
   Agreement agreement;
+  Rows states;  ///< every state of every model (analysis/states.hpp)
+  std::string states_markdown;  ///< those of the selected model
 
   /// The rows of a table; empty if the report has none of that name.
   const Rows& table(const std::string& name) const;
@@ -47,7 +49,7 @@ Report build_report(const Sweeps& sweeps, const std::string& pdg);
 /// throws if a fit of the physical set is missing.
 void add_apriori(const Sweeps& sweeps, const std::string& pdg, Report& report);
 
-/// <out>/data/*.csv, <out>/tables.md and <out>/apriori.md.
+/// <out>/data/*.csv, <out>/tables.md, <out>/states.md and <out>/apriori.md.
 void write_report(const Report& report, const std::string& out);
 
 /// ln P(chi^2_nu >= x), also where the probability underflows.
