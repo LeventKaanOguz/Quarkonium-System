@@ -12,7 +12,7 @@ one command line, one C ABI with bindings, the Python analysis ported to C++, ru
 | 3 | Sweep runner in C++ (replaces `sweep.py`), resumable, one JSON per run | v1.7.0 | [x] |
 | 4 | Run record v2 and the report columns (state, J^PC, data, pull, σ_th, σ_PM, convergence flag); tables and figures | v1.8.0 | [x] |
 | 5 | One `qs` command line absorbing `qgem`, `qgem_few`, `qgem_study`; remove the Python analysis | v2.0.0 | [x] |
-| 6 | N = 5 in the correlated-Gaussian engine (PLAN.md: numerics for N = 2–5) | | [ ] |
+| 6 | N = 5 in the correlated-Gaussian engine (PLAN.md: numerics for N = 2–5) | v2.1.0 | [x] |
 
 ## Decisions taken in increment 1
 
@@ -62,6 +62,17 @@ unchanged. The sweeps and the multiquark runs start `qs` again with these comman
 binary kept beside the results). `analysis/` is removed; its checks are GoogleTest cases (`test_statistics`,
 `test_selection`, `test_apriori`, `test_sd_sign`). The Python binding and `examples/` stay. `docs/report/` is the
 report of v1.4 and is not regenerated.
+
+## Increment 6
+
+Five bodies, L = 0, for the order q q q q q̄ (`src/few`): Jacobi sets of baryon + meson and pair + pair + antiquark
+form, the three colour singlets (|1 1⟩ and |8 8⟩ with the pair 01 in 3̄ or 6), the spin states of five spin-1/2, and a
+limit on the dimension of the dense matrices. The colour weights are now the expectation values of the projectors
+averaged over the exchange group, which is exact for any set of identical particles (for N ≤ 4 the numbers are
+unchanged: three reference runs with 2–4 body code paths agree to every printed digit). Tests (`test_few_five`):
+harmonic forces with unequal masses, the baryon + meson threshold, a basis closed under the 24 permutations in which
+the antisymmetrised levels are levels of the unsymmetrised problem. Not done: a convergence study, pentaquark spectra,
+the orders with more than one antiquark (colour singlets of other particle types).
 
 ## Open
 

@@ -56,19 +56,18 @@ CMat gell_mann(int a) {
   return l;
 }
 
-// one-particle operator `o` at position k in an N-fold tensor product of
-// dimension d
-CMat embed(const CMat& o, int k, int N, int d) {
-  CMat r = CMat::Identity(1, 1);
-  for (int j = 0; j < N; ++j) {
-    const CMat f = (j == k) ? o : CMat::Identity(d, d);
-    CMat nr(r.rows() * d, r.cols() * d);
-    for (int a = 0; a < r.rows(); ++a)
-      for (int b = 0; b < r.cols(); ++b)
-        nr.block(a * d, b * d, d, d) = r(a, b) * f;
-    r = nr;
+// adds a(z_i, z_i') b(z_j, z_j') delta(other indices) to r: the product of the
+// one-particle operators a at position i and b at position j != i of an N-fold
+// tensor product of dimension d
+void add_pair(CMat& r, const CMat& a, int i, const CMat& b, int j, int N,
+              int d) {
+  const int si = ipow(d, N - 1 - i), sj = ipow(d, N - 1 - j);
+  for (int x = 0; x < r.rows(); ++x) {
+    const int xi = x / si % d, xj = x / sj % d;
+    for (int yi = 0; yi < d; ++yi)
+      for (int yj = 0; yj < d; ++yj)
+        r(x, x + (yi - xi) * si + (yj - xj) * sj) += a(xi, yi) * b(xj, yj);
   }
-  return r;
 }
 
 CMat kron(const CMat& a, const CMat& b) {
@@ -155,8 +154,28 @@ std::vector<LabelledState> spin_states(int N, double S) {
                  [&](double m) { return pair_state(s34, m); }, S, S),
              "(" + std::to_string(s12) + std::to_string(s34) + ")"});
       }
+  } else if (N == 5) {
+    for (int s12 : {0, 1})
+      for (double s123 : {0.5, 1.5}) {
+        if (s12 == 0 && s123 > 1) continue;
+        const auto triple = [&](double m) {
+          return couple(
+              s12, [&](double m12) { return pair_state(s12, m12); }, 0.5, half,
+              s123, m);
+        };
+        for (int s45 : {0, 1}) {
+          if (S < std::abs(s123 - s45) - 1e-9 || S > s123 + s45 + 1e-9)
+            continue;
+          out.push_back(
+              {couple(
+                   s123, triple, s45,
+                   [&](double m) { return pair_state(s45, m); }, S, S),
+               "(" + std::to_string(s12) + (s123 > 1 ? " 3/2 " : " 1/2 ") +
+                   std::to_string(s45) + ")"});
+        }
+      }
   } else {
-    throw std::invalid_argument("spin_states: N = 2, 3, 4");
+    throw std::invalid_argument("spin_states: N = 2..5");
   }
   if (out.empty()) throw std::invalid_argument("spin_states: no state with S");
   // order of the notes: N = 4, S = 1: (01), (10), (11)
@@ -213,29 +232,59 @@ std::vector<LabelledState> colour_singlets(const std::vector<bool>& anti) {
     const CMat eight = (cross - one / 3.0) / (2 * std::sqrt(2.0) / 3);
     out.push_back({one, "1 1"});
     out.push_back({eight, "8 8"});
+  } else if (N == 5 && !anti[0] && !anti[1] && !anti[2] && !anti[3] &&
+             anti[4]) {
+    const auto eps = [](int a, int b, int c) {
+      return a == b || b == c || a == c
+                 ? 0.0
+                 : ((b - a) * (c - a) * (c - b) > 0 ? 1.0 : -1.0);
+    };
+    // eps over three of the quarks, delta between the fourth and the antiquark
+    CMat one = CMat::Zero(dim, 1), anti12 = CMat::Zero(dim, 1),
+         sym12 = CMat::Zero(dim, 1);
+    for (int a = 0; a < 3; ++a)
+      for (int b = 0; b < 3; ++b)
+        for (int c = 0; c < 3; ++c)
+          for (int d = 0; d < 3; ++d)
+            for (int e = 0; e < 3; ++e) {
+              const int x = idx({a, b, c, d, e});
+              const double ce = c == e, be = b == e, ae = a == e;
+              one(x, 0) = eps(a, b, c) * (d == e);
+              anti12(x, 0) = eps(a, b, d) * ce;
+              sym12(x, 0) = eps(a, c, d) * be + eps(b, c, d) * ae;
+            }
+    one /= one.norm();
+    anti12 -= one * (one.adjoint() * anti12);
+    anti12 /= anti12.norm();
+    for (const CMat* v : {&one, &anti12}) sym12 -= *v * (v->adjoint() * sym12);
+    sym12 /= sym12.norm();
+    out.push_back({one, "1 1"});
+    out.push_back({anti12, "8(3bar) 8"});
+    out.push_back({sym12, "8(6) 8"});
   } else {
     throw std::invalid_argument(
         "colour_singlets: supported orders are q qbar, q q q, q q qbar qbar, "
-        "q qbar q qbar");
+        "q qbar q qbar, q q q q qbar");
   }
   return out;
 }
 
 CMat sigma_dot(int N, int i, int j) {
+  if (i == j) throw std::invalid_argument("sigma_dot: two particles");
   const int d = ipow(2, N);
   CMat r = CMat::Zero(d, d);
-  for (int a = 0; a < 3; ++a)
-    r += embed(pauli(a), i, N, 2) * embed(pauli(a), j, N, 2);
+  for (int a = 0; a < 3; ++a) add_pair(r, pauli(a), i, pauli(a), j, N, 2);
   return r;
 }
 
 CMat lambda_dot(const std::vector<bool>& anti, int i, int j) {
+  if (i == j) throw std::invalid_argument("lambda_dot: two particles");
   const int N = static_cast<int>(anti.size()), d = ipow(3, N);
   CMat r = CMat::Zero(d, d);
   for (int a = 0; a < 8; ++a) {
     const CMat li = anti[i] ? CMat(-gell_mann(a).conjugate()) : gell_mann(a);
     const CMat lj = anti[j] ? CMat(-gell_mann(a).conjugate()) : gell_mann(a);
-    r += embed(li, i, N, 3) * embed(lj, j, N, 3);
+    add_pair(r, li, i, lj, j, N, 3);
   }
   return r;
 }

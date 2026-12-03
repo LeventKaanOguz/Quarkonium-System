@@ -112,7 +112,7 @@ PYTHONPATH=bindings/python python3 -c 'import qs; print(qs.meson_mass({"family":
 ```
 
 Besides the fitted models A–D, the potentials AL1, AL2, AP1 and AP2 of Semay and Silvestre-Brac are available for
-two to four bodies.
+two to five bodies.
 
 ## Analysis
 
@@ -197,6 +197,13 @@ build/release/qs al1                  # light-quark systems in AL1 -> docs/repor
 
 Both write the tables of the notes (`docs/report/tex/`) from their CSVs.
 
+Five bodies: the pentaquark q q q q q̄ in L = 0 (`--particles c,c,c,c,c --S 1.5 --basis 3,0.1,6 --random 30`),
+with its three colour singlets, five, four or one spin state (S = 1/2, 3/2, 5/2), the Pauli principle among the quarks,
+and rearrangement channels of baryon + meson and quark-pair + quark-pair + antiquark form. The matrices are dense
+(spatial functions × up to 15 spin-colour states), so the basis per coordinate stays small (n = 3 gives 567 channel
+functions and takes minutes); the engine is validated for N = 5 against exact answers, and no convergence study or
+pentaquark spectrum is claimed. For four identical quarks antisymmetry fixes every colour weight at 1/3.
+
 What comes out: the triply heavy baryons Ω_ccc, Ω_bbb, Ω_ccb, Ω_bbc of the 15 models agree with lattice QCD to about
 one lattice error (≈ 20 MeV) or better; no cc c̄c̄ or bb b̄b̄ tetraquark is bound (the lowest levels are two-meson
 continuum states, shown by a stabilisation test); in AL1 the engine reproduces the published mesons and the deeply
@@ -216,7 +223,7 @@ Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confi
 | `src/models` | parameters, matrix cache, models A/B (`nr_model`), C/D (`gi_model`), running couplings |
 | `src/solve`, `src/obs`, `src/hyper` | levels and tracking; observables; basis optimisation and convergence |
 | `src/data`, `src/fit`, `src/stats` | PDG reader; χ², minimisers, theory floor, cross-validation; bootstrap, MCMC |
-| `src/few` | N-body (N = 2–4) Gaussian expansion: Jacobi coordinates, correlated Gaussians, colour and spin, Pauli, complex scaling; Models A/B and AL1 for N quarks |
+| `src/few` | N-body (N = 2–5) Gaussian expansion: Jacobi coordinates, correlated Gaussians, colour and spin, Pauli, complex scaling; Models A/B and AL1 for N quarks |
 | `src/analysis` | sweeps, statistics, model selection, tables of the report, multiquark runs |
 | `src/root` | optional ROOT bridge: Minuit2 Migrad/Hesse/Minos; figures of the report and the ROOT file |
 | `src/report`, `src/apps` | the end-to-end run; the command line `qs` |

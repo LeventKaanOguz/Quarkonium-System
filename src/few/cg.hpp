@@ -9,10 +9,10 @@
 
 namespace qgem::few {
 
-/// Small fixed-capacity matrices (n <= 3 Jacobi coordinates): no heap use in
+/// Small fixed-capacity matrices (n <= 4 Jacobi coordinates): no heap use in
 /// the inner loops.
-using SMat = Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, 0, 3, 3>;
-using SVec = Eigen::Matrix<double, Eigen::Dynamic, 1, 0, 3, 1>;
+using SMat = Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, 0, 4, 4>;
+using SVec = Eigen::Matrix<double, Eigen::Dynamic, 1, 0, 4, 1>;
 
 /// <A|B> = ((2 pi)^n / det(A+B))^{3/2}.
 double overlap(const SMat& A, const SMat& B);

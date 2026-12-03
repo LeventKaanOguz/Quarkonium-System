@@ -7,8 +7,8 @@ namespace qgem::few {
 FewBodyProblem standard_problem(const StandardSpec& s,
                                 std::vector<PairInteraction> pairs) {
   const int N = static_cast<int>(s.flavour.size());
-  if (N < 2 || N > 4)
-    throw std::invalid_argument("standard_problem: 2 to 4 particles");
+  if (N < 2 || N > 5)
+    throw std::invalid_argument("standard_problem: 2 to 5 particles");
   if (static_cast<int>(s.m.size()) != N)
     throw std::invalid_argument("standard_problem: one mass per particle");
   std::vector<bool> anti = s.anti;
@@ -16,6 +16,7 @@ FewBodyProblem standard_problem(const StandardSpec& s,
     anti.assign(N, false);
     if (N == 2) anti = {false, true};
     if (N == 4) anti = {false, false, true, true};
+    if (N == 5) anti = {false, false, false, false, true};
   }
   if (static_cast<int>(anti.size()) != N)
     throw std::invalid_argument("standard_problem: one anti flag per particle");
@@ -52,7 +53,9 @@ FewBodyProblem standard_problem(const StandardSpec& s,
       p.group_sign.push_back(-1);
     }
   }
-  // channels: every K-type rotation (N = 2, 3), the three H-type pairings (4)
+  // channels: every K-type rotation (N = 2, 3), the three H-type pairings (4);
+  // for the pentaquark (5) the four baryon + meson splittings, one for each
+  // quark that joins the antiquark, and the three pairs of quark pairs
   const double rc = s.rmax_cluster > 0 ? s.rmax_cluster : s.rmax;
   if (N == 2) {
     p.channels = {{{0, 1}, Topology::K, {s.n}, {s.r1}, {s.rmax}}};
@@ -60,13 +63,30 @@ FewBodyProblem standard_problem(const StandardSpec& s,
     for (auto ord : {std::vector<int>{0, 1, 2}, {1, 2, 0}, {2, 0, 1}})
       p.channels.push_back(
           {ord, Topology::K, {s.n, s.n}, {s.r1, s.r1}, {s.rmax, s.rmax}});
-  } else {
+  } else if (N == 4) {
     for (auto ord : {std::vector<int>{0, 1, 2, 3}, {0, 2, 1, 3}, {0, 3, 1, 2}})
       p.channels.push_back({ord,
                             Topology::H,
                             {s.n, s.n, s.n},
                             {s.r1, s.r1, s.r1},
                             {s.rmax, s.rmax, rc}});
+  } else {
+    for (auto ord : {std::vector<int>{0, 1, 2, 3, 4},
+                     {0, 1, 3, 2, 4},
+                     {0, 2, 3, 1, 4},
+                     {1, 2, 3, 0, 4}})
+      p.channels.push_back({ord,
+                            Topology::BM,
+                            {s.n, s.n, s.n, s.n},
+                            {s.r1, s.r1, s.r1, s.r1},
+                            {s.rmax, s.rmax, s.rmax, rc}});
+    for (auto ord :
+         {std::vector<int>{0, 1, 2, 3, 4}, {0, 2, 1, 3, 4}, {0, 3, 1, 2, 4}})
+      p.channels.push_back({ord,
+                            Topology::DD,
+                            {s.n, s.n, s.n, s.n},
+                            {s.r1, s.r1, s.r1, s.r1},
+                            {s.rmax, s.rmax, s.rmax, rc}});
   }
   p.random = {s.random, s.r1, rc, s.seed};
   p.mass_scale_ref = s.mass_scale;

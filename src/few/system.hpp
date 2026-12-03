@@ -1,5 +1,5 @@
 #pragma once
-// An N-body problem (N = 2..4) in the L = 0 correlated-Gaussian basis of
+// An N-body problem (N = 2..5) in the L = 0 correlated-Gaussian basis of
 // Hiyama-type rearrangement channels, with spin-colour states and the
 // (anti)symmetriser of identical particles (multiquark notes, secs. 3-6).
 #include <string>
@@ -81,7 +81,10 @@ struct FewBodyProblem {
   /// extra correlated Gaussians exp(-xi^T A xi / 2) in the reference (K-type,
   /// natural order) coordinates, appended to the channel functions
   std::vector<Mat> extra;
-  double eta = 1e-11;       ///< overlap-eigenvalue cut of the orthogonalisation
+  double eta = 1e-11;  ///< overlap-eigenvalue cut of the orthogonalisation
+  /// spatial functions x spin-colour states that are accepted: the matrices are
+  /// dense (16 bytes per element of H and S, eigensolver ~ dimension^3)
+  int max_dim = 20000;
   bool observables = true;  ///< colour weights and rms radii of each level
   /// > 0: complex scaling r -> r e^{i theta} (radians, < pi/4): H(theta) =
   /// e^{-2 i theta} T + V(r e^{i theta}) is diagonalised as a complex
@@ -94,9 +97,8 @@ struct FewBodyProblem {
 
 struct FewBodyLevel {
   double E = 0;  ///< offset + eigenvalue
-  /// weight of each colour singlet; a probability when the colour states are
-  /// eigenstates of the permutations of identical particles, which holds for
-  /// every supported order with identical particles at (0,1) and/or (2,3)
+  /// probability of each colour singlet (in the fixed labelling of the
+  /// particles); the weights add up to 1
   std::vector<double> colour_weight;
   std::vector<double> rms;  ///< sqrt<r_ij^2> for pairs in pair order
 };

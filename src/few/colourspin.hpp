@@ -1,5 +1,5 @@
 #pragma once
-// Spin and colour states of N <= 4 quarks and antiquarks as vectors in
+// Spin and colour states of N <= 5 quarks and antiquarks as vectors in
 // C^{2^N} and C^{3^N}, built from explicit tensors and Clebsch-Gordan
 // coefficients (Condon-Shortley), and the operators sigma_i.sigma_j and
 // lambda_i.lambda_j as Kronecker products of Pauli and Gell-Mann matrices
@@ -23,7 +23,7 @@ double clebsch_gordan(double j1, double m1, double j2, double m2, double J,
                       double M);
 
 /// Spin states with total spin S and M = S. N = 2: |S>; N = 3: |((s12) 1/2)S>
-/// (s12 = 0, 1); N = 4: |((s12)(s34))S>.
+/// (s12 = 0, 1); N = 4: |((s12)(s34))S>; N = 5: |(((s12) s123)(s45))S>.
 std::vector<LabelledState> spin_states(int N, double S);
 
 /// Colour singlets for the particle types (true = antiquark):
@@ -31,6 +31,8 @@ std::vector<LabelledState> spin_states(int N, double S);
 ///   q q q                  eps_abc / sqrt6
 ///   q q qbar qbar          |3bar_01 3_23>, |6_01 6bar_23>   (notes eq. 4.5)
 ///   q qbar q qbar          |1_01 1_23>, |8_01 8_23>          (notes sec. 4.4)
+///   q q q q qbar           |1_012 1_34>, and |8_012 8_34> with the pair 01 in
+///                          3bar (antisymmetric) or in 6 (symmetric)
 /// Other orders throw.
 std::vector<LabelledState> colour_singlets(const std::vector<bool>& anti);
 

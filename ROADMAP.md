@@ -53,6 +53,7 @@ are C++ (`src/analysis`, tests in `tests/`), and the programs `qgem` and `qgem_f
 | M41 | Complex scaling for N-body resonances (X(6900)-type states): engine done (v1.4); resolving resonances needs complex-range Gaussians in the N-body basis | bound states θ-independent; continuum rotated by −2θ; three-body oscillator | [ ] |
 | M42 | Models C/D for N > 2 (relativistic kinetic energy by eq. 3.7; GI pair factors at the pair momentum, closure) | N = 2 equals the GI meson solver | [ ] |
 | M43 | Orbital excitations (global-vector representation), Y-shaped three-body confinement, flip-flop four-body confinement | — | [ ] |
+| M44 | Five bodies, L = 0: the pentaquark qqqq q̄ (three colour singlets, spin 1/2–5/2, Pauli among the quarks), baryon + meson and pair + pair + antiquark Jacobi sets | `tests/test_few_five.cpp`: harmonic forces exact; baryon + meson threshold; antisymmetrised levels are levels of the unsymmetrised problem; colour and spin eigenvalues. No convergence study yet | [x] |
 
 Planned for v2.0.0: the one-loop hyperfine (contact) term and a one-loop treatment for the running-coupling models; the
 log-form decay test and its posterior predictive check in the `qgem` output (v1.0.0 computes the log form
