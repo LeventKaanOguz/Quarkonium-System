@@ -80,7 +80,7 @@ TEST(Sweeps, RunnerResumesAndCountsFailures) {
       fs::temp_directory_path() / ("qs-sweep-" + std::to_string(getpid()));
   fs::remove_all(dir);
   fs::create_directories(dir);
-  const fs::path fake = dir / "fake-qgem";
+  const fs::path fake = dir / "fake-qs";
   std::ofstream(fake) << "#!/bin/sh\n"
                          "while [ $# -gt 0 ]; do\n"
                          "  [ \"$1\" = --out ] && out=$2\n"
@@ -91,7 +91,7 @@ TEST(Sweeps, RunnerResumesAndCountsFailures) {
   fs::permissions(fake, fs::perms::owner_all);
   RunOptions opt;
   opt.results = (dir / "results").string();
-  opt.qgem = fake.string();
+  opt.qs = fake.string();
   opt.only = "^[AB]-const-coff-first$";
   opt.jobs = 2;
   EXPECT_EQ(run_sweeps("lm", opt), 1);  // model B fails

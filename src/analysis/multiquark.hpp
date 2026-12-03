@@ -1,7 +1,7 @@
 #pragma once
 // Baryons and all-heavy tetraquarks of the A/B models of the physical set from
 // the parameters of their meson fits (no new parameter), and the systems with
-// light quarks in the AL1 potential. The solver runs are qgem_few processes;
+// light quarks in the AL1 potential. The solver runs are `qs few` processes;
 // a run whose result is stored is not repeated.
 //
 // multiquark: for every A/B configuration of the physical set
@@ -24,12 +24,12 @@ namespace qgem::analysis {
 struct FewOptions {
   std::string results = "results";
   std::string out = "docs/report";
-  std::string qgem_few;  ///< the solver binary
-  std::string only;      ///< regular expression on the configuration tag
+  std::string qs;    ///< the qs binary (its command `few` solves)
+  std::string only;  ///< regular expression on the configuration tag
   int jobs = 2;
 };
 
-/// One solver run: its key and the command line of qgem_few.
+/// One solver run: its key and the options of `qs few`.
 struct FewJob {
   std::string key;
   std::vector<std::string> args;

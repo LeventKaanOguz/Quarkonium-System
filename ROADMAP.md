@@ -4,6 +4,9 @@ Source: [`quarkonium_gem_notes.pdf` (v1.4.0)](https://github.com/LeventKaanOguz/
 Rule: a step is done only when its test passes. Every reference number comes from the notes (computed independently of
 this code) or from an independent method; see [`VALIDATION.md` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/VALIDATION.md) for the full map.
 
+The steps below name the files of the release in which they were done. Since v2.0.0 the Python files of `analysis/`
+are C++ (`src/analysis`, tests in `tests/`), and the programs `qgem` and `qgem_few` are `qs fit` and `qs few`.
+
 | | Step | Done when | |
 |---|---|---|---|
 | M0 | Skeleton: CMake, Eigen, GoogleTest, clang-format CI | tests pass, also under `asan` | [x] |

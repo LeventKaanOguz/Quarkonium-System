@@ -5,7 +5,7 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Heavy-quarkonium spectroscopy (c c̄, b b̄, B_c) with the **Gaussian Expansion Method**, in C++23 with Eigen and an
-optional **CERN ROOT** layer (Minuit2 minimisation, PyROOT analysis). Four potential models, five forms of the
+optional **CERN ROOT** layer (Minuit2 minimisation, the figures and the ROOT file). Four potential models, five forms of the
 running coupling, three treatments of the spin terms and their extensions are fitted to every PDG state below the
 open-flavour threshold. They predict every other PDG state, the leptonic and two-photon widths, and the B_c, and
 are compared by a full statistical analysis.
@@ -61,8 +61,8 @@ That gives 80 configurations, all fitted and compared.
 ## Build and test
 
 Requirements: CMake ≥ 4.1, a C++23 compiler (GCC 14+), Eigen ≥ 5.0, GoogleTest, SQLite3.
-Optional: CERN ROOT ≥ 6.30 (Minuit2; detected automatically, and then the default minimiser), Python 3 with
-numpy and scipy (analysis tests).
+Optional: CERN ROOT ≥ 6.30 (detected automatically: Minuit2, then the default minimiser, and the figures of the
+report), Python 3 (test of the Python binding).
 
 ```bash
 cmake --preset release && cmake --build --preset release && ctest --preset release
@@ -71,19 +71,21 @@ cmake --preset asan    && cmake --build --preset asan    && ctest --preset asan 
 
 The PDG data are the PDG's SQLite file `pdg-2026.0.sqlite` (PDG API page, pdg.lbl.gov), placed in `data/`. It is
 not redistributed. Without it the tests use `tests/data/pdg-subset.sqlite`, the rows of the states this code fits
-(PDG data, CC BY 4.0; see `tests/data/README.md`), so the CI runs the fit tests too. The analysis scripts need the full file.
+(PDG data, CC BY 4.0; see `tests/data/README.md`), so the CI runs the fit tests too. The sweeps and the report need the full file.
 
 ## Run
 
+One program, `qs`, with a command for every task (`qs` alone lists them; `docs/API.md`).
+
 ```bash
-./build/release/qgem                                   # model A, constant α_s: c c̄ and b b̄ fits, B_c prediction
-./build/release/qgem --model A --running apt --spin smeared --loo --lmo
-./build/release/qgem --model D --running const --fix sigma0=0.1 --free s
-./build/release/qgem --kfold 4 --learning-curve --nested-check 0.1
-./build/release/qgem --model A --running apt --spin smeared --shared b      # joint fit: one string tension
-./build/release/qgem --model A --running apt --spin smeared --fit-widths    # masses and widths together
-./build/release/qgem --bootstrap 400 --mcmc 6000 --threads 8 --out result.json   # Bayesian posterior
-./build/release/qgem --help
+./build/release/qs fit                                   # model A, constant α_s: c c̄ and b b̄ fits, B_c prediction
+./build/release/qs fit --model A --running apt --spin smeared --loo --lmo
+./build/release/qs fit --model D --running const --fix sigma0=0.1 --free s
+./build/release/qs fit --kfold 4 --learning-curve --nested-check 0.1
+./build/release/qs fit --model A --running apt --spin smeared --shared b      # joint fit: one string tension
+./build/release/qs fit --model A --running apt --spin smeared --fit-widths    # masses and widths together
+./build/release/qs fit --bootstrap 400 --mcmc 6000 --threads 8 --out result.json   # Bayesian posterior
+./build/release/qs fit --help
 ```
 
 Per system the output gives:
@@ -124,7 +126,7 @@ two to four bodies.
 The report lists every state of every model with J^PC, datum, model value, both errors (the declared truncation error
 σ_th and the Paule–Mandel error σ_PM), the pull at each and the convergence flag of the fit
 (`docs/report/states.md` for the selected model, `data/states.csv` for all). Figures need a build with CERN ROOT. The
-Python scripts of v1.x in `analysis/` are kept until v2.0.0.
+analysis is C++; the Python scripts of v1.x are in the v1.x tags.
 
 A model wins only by a pre-registered rule: it must reproduce the observables (Pearson χ² of the masses at
 one declared error, and of the measured widths in Γ and in ln Γ as a held-out benchmark, Holm-corrected) and be physically
@@ -147,7 +149,7 @@ Parameter errors are compared five ways: linear, Minos, bootstrap, MCMC and jack
 ```mermaid
 flowchart TD
   A[PDG SQLite + config/*.states] --> D[Dataset: masses, PDG covariance]
-  C[CLI: model, α_s, spin, options] --> M[Model A/B/C/D, parameters θ]
+  C[qs fit: model, α_s, spin, options] --> M[Model A/B/C/D, parameters θ]
   M --> G["GEM: geometric Gaussian basis<br/>(r₁, r_max variational; n nested-converged)"]
   G --> E["H c = E S c per channel<br/>(canonical orthogonalization)"]
   E --> L[levels, masses, Feynman–Hellmann ∂M/∂θ]
@@ -176,7 +178,7 @@ screening. The spin terms of the fit are not carried into the medium, and the co
 
 ## Baryons and tetraquarks (v1.4)
 
-`qgem_few` solves three- and four-quark systems with the same method: correlated Gaussians in Jacobi coordinates
+`qs few` solves three- and four-quark systems with the same method: correlated Gaussians in Jacobi coordinates
 (Hiyama rearrangement channels plus a fully correlated set), colour and spin built from explicit tensors, the Pauli
 principle, and complex scaling for resonances. Models A and B are extended with the colour factor −3/16 λᵢ·λⱼ on every
 pair and **the parameters of the meson fits, with no new parameter**; systems with light quarks use the AL1 potential,
@@ -184,10 +186,10 @@ a published global fit, because the quarkonium fits fix no light-quark parameter
 
 ```bash
 # Omega_ccc in Model A (APT coupling, smeared spin terms), parameters of the c c-bar fit
-build/release/qgem_few --model A --running apt --spin smeared \
+build/release/qs few --model A --running apt --spin smeared \
     --theta c:1.66806,1.96572,0.116956,0,1.53957,0.1 --particles c,c,c --S 1.5
 # T_bb in AL1 (isospin 0), ranges scaled with the reduced mass
-build/release/qgem_few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 --isospin0 2,3 \
+build/release/qs few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 --isospin0 2,3 \
     --basis 6,0.05,6 --rmax-cluster 12 --random 200 --mass-scale 1
 build/release/qs multiquark --jobs 2  # every A/B model of the physical set -> docs/report/multiquark.md
 build/release/qs al1                  # light-quark systems in AL1 -> docs/report/al1.md
@@ -217,11 +219,10 @@ Not yet: Models C/D for N > 2, orbital excitations, Y- or flip-flop-shaped confi
 | `src/few` | N-body (N = 2–4) Gaussian expansion: Jacobi coordinates, correlated Gaussians, colour and spin, Pauli, complex scaling; Models A/B and AL1 for N quarks |
 | `src/analysis` | sweeps, statistics, model selection, tables of the report, multiquark runs |
 | `src/root` | optional ROOT bridge: Minuit2 Migrad/Hesse/Minos; figures of the report and the ROOT file |
-| `src/report`, `src/apps` | the end-to-end run and the `qgem` CLI; `qgem_few` (baryons, tetraquarks) |
+| `src/report`, `src/apps` | the end-to-end run; the command line `qs` |
 | `config/` | which PDG state is which model level |
 | `tests/` | GoogleTest (`root/`: ROOT build; `validation/`: slow statistics suite) |
 | `examples/` | an application of the stored wave functions: quarkonium in a Debye-screened medium (`medium_dissociation.py`, test `test_medium_dissociation.py`) |
-| `analysis/` | the Python analysis of v1.x, replaced by `qs` (removed in v2.0.0) |
 | `docs/report/` | the analysis report: tables, figures, CSVs and the LaTeX tables the papers input |
 
 Units: GeV and GeV⁻¹, ħ = c = 1.

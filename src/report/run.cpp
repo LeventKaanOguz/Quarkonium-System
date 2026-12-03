@@ -334,7 +334,7 @@ int run(const RunOptions& opt, std::ostream& out) {
       {"frozen", "running (frozen, gluon mass)"},
       {"apt", "running (analytic perturbation theory)"}};
   const auto cit = coupling.find(opt.running);
-  out << "# qgem: model " << opt.model << ", alpha_s "
+  out << "# qs fit: model " << opt.model << ", alpha_s "
       << (cit != coupling.end() ? cit->second : opt.running)
       << ", additive constant c " << (opt.with_c ? "FREE" : "fixed to 0")
       << "\n# basis: n = " << opt.basis.n << " Gaussians, ranges "

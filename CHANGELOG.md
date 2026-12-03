@@ -3,10 +3,27 @@
 All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the commits follow
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), and the versions follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html): the public interface is the `qgem` command
-line and its JSON output.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html): the public interface is the `qs` command
+line (until v1.x: `qgem`) and its JSON output.
 
 ## [Unreleased]
+
+## [2.0.0] - 2026-12-03
+
+Fifth increment of the v2 engine: one command line, all in C++.
+
+### Changed
+
+- **Breaking**: the programs `qgem`, `qgem_few` and `qgem_study` are the commands `qs fit`, `qs few` and
+  `qs study` of the one program `qs`; their options are unchanged. A log written with `--log` and a study output now
+  start with `# qs fit` and `# qs study`. The shared library is `libqs.so.2`.
+- `scripts/run.sh` starts `qs sweep`, `qs multiquark` and `qs al1`.
+
+### Removed
+
+- The Python analysis (`analysis/`), replaced by `qs sweep`, `qs selection`, `qs report`, `qs multiquark` and
+  `qs al1`; it needed numpy, scipy and PyROOT. Its checks are GoogleTest cases. The Python binding and the examples
+  stay.
 
 ## [1.8.0] - 2026-12-03
 

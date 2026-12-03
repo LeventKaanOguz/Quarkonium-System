@@ -1572,9 +1572,8 @@ Rows common_floor_rows(const Records& floor2, const Tags& tags) {
   return out;
 }
 
-namespace {
 // two stored fits of the same model carry the same widths
-bool widths_agree(const Value* a, const Value* b, double rtol = 1e-4) {
+bool widths_agree(const Value* a, const Value* b, double rtol) {
   if (!a || !b) return false;
   const auto of = [](const Value& s) {
     std::map<std::pair<std::string, std::string>, double> m;
@@ -1593,7 +1592,6 @@ bool widths_agree(const Value* a, const Value* b, double rtol = 1e-4) {
   }
   return common > 0;
 }
-}  // namespace
 
 Rows decay_rows(const Records& main, const Records& stats, const Tags& tags,
                 const Records& reference) {

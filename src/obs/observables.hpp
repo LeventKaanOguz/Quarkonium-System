@@ -90,7 +90,7 @@ double width_ee_D(double Rpp0sq, double M, double mQ, double eQ);
 /// sign follows from the Dirac current u-bar gamma^i v = sigma^i (1 + p^2/4m^2)
 /// - p^i (sigma.p)/2m^2 and D_CS = -sqrt(9/2) [r^_i r^_j - delta_ij/3]
 /// e_j/sqrt(4 pi); derivation in the paper, Appendix "S-D interference",
-/// checked by analysis/test_sd_sign.py. A convention with <S|S12|D> = -sqrt8
+/// checked by tests/test_sd_sign.cpp. A convention with <S|S12|D> = -sqrt8
 /// has the opposite phase of the D function and a plus sign. Pure 3S1:
 /// width_ee; pure 3D1: width_ee_D.
 double width_ee_SD(double RS0, double RD2, double M, double mQ, double eQ);

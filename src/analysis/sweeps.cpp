@@ -515,11 +515,12 @@ void run_one(const std::string& sweep, const Job& job, const RunOptions& opt,
   }
   std::string status = "ok";
   try {
-    const int rc = execute(binary, args, base + ".out", base + ".err");
+    const int rc = execute(binary, Args{study ? "study" : "fit"} + args,
+                           base + ".out", base + ".err");
     if (rc != 0) status = "FAILED (" + std::to_string(rc) + ")";
     std::string text = slurp(base + ".out");
     const std::string err = slurp(base + ".err");
-    if (study) text = "# qgem_study " + join(job.args, " ") + "\n" + text;
+    if (study) text = "# qs study " + join(job.args, " ") + "\n" + text;
     if (!err.empty()) text += "\n# stderr:\n" + err;
     // a failed study is not "done": keep its output under another name
     std::ofstream(study && rc != 0 ? base + ".failed" : base + ".txt") << text;
@@ -612,7 +613,7 @@ std::vector<Job> sweep_jobs(const std::string& results,
   std::vector<Job> out;
   for (auto& j : build(store, sweep)) {
     if (!only.empty() && !std::regex_search(j.tag, match)) continue;
-    // qgem defaults to Minuit2 in a ROOT build; every sweep except `minuit`
+    // qs fit defaults to Minuit2 in a ROOT build; every sweep except `minuit`
     // uses seeded Levenberg-Marquardt explicitly
     if (sweep != "minuit" && sweep != "studies")
       j.args = Args{"--fitter", "lm"} + j.args;
@@ -636,11 +637,8 @@ int run_sweeps(const std::string& sweep, const RunOptions& opt) {
   if (opt.stoppable && fs::exists(pidfile))
     throw std::runtime_error("sweep " + sweep + " is already running (pid " +
                              slurp(pidfile) + "); stop it first");
-  const bool studies = sweep == "studies", all = sweep == "all";
-  std::unique_ptr<Frozen> fit, study;
-  if (!studies) fit = std::make_unique<Frozen>(opt.qgem, opt.results);
-  if (studies || all)
-    study = std::make_unique<Frozen>(opt.qgem_study, opt.results);
+  const bool all = sweep == "all";
+  const Frozen binary(opt.qs, opt.results);
   if (opt.stoppable) {
     if (getpgrp() != getpid() && setpgid(0, 0) != 0)
       throw std::runtime_error("cannot start a process group");
@@ -649,8 +647,7 @@ int run_sweeps(const std::string& sweep, const RunOptions& opt) {
   int failed = 0;
   try {
     for (const auto& s : all ? sweep_names() : Args{sweep})
-      failed +=
-          run_one_sweep(s, opt, s == "studies" ? study->path() : fit->path());
+      failed += run_one_sweep(s, opt, binary.path());
   } catch (...) {
     if (opt.stoppable) fs::remove(pidfile);
     throw;

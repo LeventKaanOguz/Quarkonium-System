@@ -143,8 +143,10 @@ TEST_F(ReportParity, TablesAsThePythonAnalysisWroteThem) {
 }
 
 TEST_F(ReportParity, TextAsThePythonAnalysisWroteIt) {
-  const auto want = lines_of(
-      replaced(slurp(kData + "/expected/tables.md"), "fitmu_s", "fit mu_s"));
+  // the two changes of wording: a label, and the file that holds the rule
+  const auto want = lines_of(replaced(
+      replaced(slurp(kData + "/expected/tables.md"), "fitmu_s", "fit mu_s"),
+      "analysis/selection.py", "src/analysis/selection.cpp"));
   const auto got = lines_of(slurp(out + "/tables.md"));
   ASSERT_EQ(got.size(), want.size());
   int bad = 0;

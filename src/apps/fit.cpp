@@ -1,6 +1,6 @@
-// qgem: command-line front end. With no arguments it runs the default
+// qs fit: the command line of a fit. With no arguments it runs the default
 // configuration (model A, constant alpha_s, c = 0) and prints every PDG state.
-// See `qgem --help` and README.md.
+// See `qs fit --help` and README.md.
 #include <cstdio>
 #include <fstream>
 #include <iomanip>
@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "apps/commands.hpp"
 #include "report/json.hpp"
 #include "report/run.hpp"
 #ifdef QGEM_HAVE_ROOT
@@ -38,7 +39,7 @@ class TeeBuf : public std::streambuf {
   std::streambuf *a_, *b_;
 };
 
-constexpr const char* kUsage = R"(usage: qgem [options]
+constexpr const char* kUsage = R"(usage: qs fit [options]
 
 model
   --model A|B|C|D        A non-relativistic Cornell + Breit-Fermi   B A, screened
@@ -183,7 +184,7 @@ void set_fitter(qgem::RunOptions& o, const std::string& name) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int qgem::cli::fit(int argc, char** argv) {
   try {
     qgem::RunOptions o;
     std::string log_path;
@@ -349,7 +350,7 @@ int main(int argc, char** argv) {
     if (log_path.empty()) return qgem::run(o, std::cout);
     std::ofstream log(log_path);
     if (!log) throw std::runtime_error("cannot open --log file " + log_path);
-    log << "# qgem";
+    log << "# qs fit";
     for (int i = 1; i < argc; ++i) log << ' ' << argv[i];
     log << "\n";
     TeeBuf tee(std::cout.rdbuf(), log.rdbuf());

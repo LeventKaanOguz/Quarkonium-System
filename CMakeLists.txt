@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(QuarkoniumGEM VERSION 1.8.0 LANGUAGES CXX)
+project(QuarkoniumGEM VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -55,14 +55,12 @@ add_library(qs SHARED src/capi/qs.cpp)
 target_link_libraries(qs PRIVATE qgem)
 set_target_properties(qs PROPERTIES VERSION ${PROJECT_VERSION}
                                     SOVERSION ${PROJECT_VERSION_MAJOR})
-# the request-object command line
-add_executable(qs_cli src/apps/qs.cpp)
+# qs: the one command line
+add_executable(qs_cli src/apps/qs.cpp src/apps/fit.cpp src/apps/few.cpp
+                      src/apps/study.cpp)
 set_target_properties(qs_cli PROPERTIES OUTPUT_NAME qs)
 target_link_libraries(qs_cli PRIVATE qgem)
-
-add_executable(qgem_cli src/apps/qgem.cpp)
-set_target_properties(qgem_cli PROPERTIES OUTPUT_NAME qgem)
-target_link_libraries(qgem_cli PRIVATE qgem)
+target_compile_definitions(qs_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 # Optional ROOT bridge (Minuit2, the figures of the report): only src/root/ and
 # the command lines link ROOT (ROOT itself is built as C++20, the project C++23).
@@ -81,20 +79,10 @@ if(ROOT_FOUND)
                         PRIVATE ROOT::Gpad ROOT::Graf ROOT::Hist ROOT::Tree
                                 ROOT::RIO)
   target_compile_definitions(qgem_root PUBLIC QGEM_HAVE_ROOT)
-  target_link_libraries(qgem_cli PRIVATE qgem_root)
   target_link_libraries(qs_cli PRIVATE qgem_root)
 else()
   message(STATUS "CERN ROOT not used (QGEM_WITH_ROOT=${QGEM_WITH_ROOT})")
 endif()
-target_compile_definitions(qgem_cli PRIVATE QGEM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-
-# Reproducible studies that evaluate a model at given parameters (no fit).
-add_executable(qgem_study src/apps/study.cpp)
-target_link_libraries(qgem_study PRIVATE qgem)
-# Baryons and tetraquarks of Models A/B from the meson-fit parameters.
-add_executable(qgem_few src/apps/qgem_few.cpp)
-target_link_libraries(qgem_few PRIVATE qgem)
-
 enable_testing()
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
 add_executable(qgem_tests ${TEST_SOURCES})
@@ -134,8 +122,7 @@ if(QGEM_JULIA AND NOT QGEM_SANITIZE)
                        ENVIRONMENT "QS_LIBRARY=$<TARGET_FILE:qs>")
 endif()
 
-# The analysis statistics (model_selection.py) when Python 3 with numpy and
-# scipy is available.
+# The Python binding, when a Python 3 interpreter is available
 find_package(Python3 COMPONENTS Interpreter)
 # (a sanitized libqs cannot be loaded into an uninstrumented interpreter)
 if(Python3_Interpreter_FOUND AND NOT QGEM_SANITIZE)
@@ -143,21 +130,6 @@ if(Python3_Interpreter_FOUND AND NOT QGEM_SANITIZE)
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/bindings/python/test_qs.py)
   set_tests_properties(binding_python PROPERTIES
                        ENVIRONMENT "QS_LIBRARY=$<TARGET_FILE:qs>")
-endif()
-if(Python3_Interpreter_FOUND)
-  execute_process(COMMAND ${Python3_EXECUTABLE} -c "import numpy, scipy"
-                  RESULT_VARIABLE QGEM_PY_NUMPY OUTPUT_QUIET ERROR_QUIET)
-  if(QGEM_PY_NUMPY EQUAL 0)
-    add_test(NAME analysis_model_selection
-             COMMAND ${Python3_EXECUTABLE}
-                     ${CMAKE_SOURCE_DIR}/analysis/test_model_selection.py)
-    add_test(NAME analysis_sd_sign
-             COMMAND ${Python3_EXECUTABLE}
-                     ${CMAKE_SOURCE_DIR}/analysis/test_sd_sign.py)
-    add_test(NAME analysis_apriori
-             COMMAND ${Python3_EXECUTABLE}
-                     ${CMAKE_SOURCE_DIR}/analysis/test_apriori.py)
-  endif()
 endif()
 
 # Slow physics validation of the statistics (bootstrap, MCMC, exact leave-one-out refits): ctest label "slow".

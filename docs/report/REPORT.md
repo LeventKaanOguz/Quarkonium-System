@@ -1,5 +1,8 @@
 # Heavy-quarkonium spectroscopy across 80 model configurations
 
+> This report was produced with v1.4. The scripts under `analysis/` that it names are in the v1.x tags; from v2.0.0
+> the same sweeps, tables and figures come from `qs sweep all` and `qs report results`.
+
 *qgem v1.3.0 analysis report. The declared mass error is new in v1.3.0 (next note); the rest is the v1.1.0 analysis (S–D sign fix; see the second note). Every number comes from `analysis/sweep.py` and `analysis/analyze.py` (PyROOT,
 ROOT 6.40.04). Each table has a CSV in [`data/`](data/), each figure a PDF in [`figures/`](figures/), and all
 generated tables are in [`tables.md`](tables.md). Data: PDG 2026 (`pdg-2026.0.sqlite`). Methods:

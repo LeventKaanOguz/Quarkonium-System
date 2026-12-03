@@ -1,7 +1,7 @@
-// qgem_study: small reproducible studies that are not fits (they evaluate a
+// qs study: small reproducible studies that are not fits (they evaluate a
 // model at given parameters). Every number of the sections of the paper that
 // refer to it is printed by one subcommand.
-//   qgem_study gi-levels [--sandwich closure|exact] [--n N --r1 R --rmax R]
+//   qs study gi-levels [--sandwich closure|exact] [--n N --r1 R --rmax R]
 //       Godfrey-Isgur Hamiltonian with the published parameters (BGS for
 //       charmonium, Godfrey-Moats for bottomonium): the lowest levels (MeV) of
 //       every channel up to L = 3.
@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "apps/commands.hpp"
 #include "models/gi_model.hpp"
 #include "models/nr_model.hpp"
 #include "obs/observables.hpp"
@@ -64,7 +65,7 @@ int gi_levels(const std::vector<std::string>& args) {
   return 0;
 }
 
-// qgem_study contact-r0 --m M --alpha A --b B --sigma S
+// qs study contact-r0 --m M --alpha A --b B --sigma S
 //   Model A (constant alpha_s): |R(0)|^2 of the 1S and 2S vector states with
 //   the smeared contact hyperfine term (a) absent from H (SpinMode::None: the
 //   Radford-Repko "H0") and (b) present in H (SpinMode::FirstOrder), at the
@@ -112,7 +113,7 @@ int contact_r0(const std::vector<std::string>& args) {
   return 0;
 }
 
-// qgem_study complex-levels [--levels N]
+// qs study complex-levels [--levels N]
 //   Model A (constant coupling, first-order spin) at the fitted c c-bar
 //   parameters of the paper: the lowest N levels of the 3S1 and 3P2 channels on
 //   real-range bases and on mixed real + complex-range bases of the same total
@@ -222,10 +223,11 @@ int complex_levels(const std::vector<std::string>& args) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int qgem::cli::study(int argc, char** argv) {
   try {
     if (argc < 2) {
-      std::cerr << "usage: qgem_study gi-levels [options]\n";
+      std::cerr
+          << "usage: qs study gi-levels|complex-levels|contact-r0 [options]\n";
       return 2;
     }
     const std::string cmd = argv[1];
@@ -236,7 +238,7 @@ int main(int argc, char** argv) {
     std::cerr << "unknown study " << cmd << "\n";
     return 2;
   } catch (const std::exception& e) {
-    std::cerr << "qgem_study: " << e.what() << "\n";
+    std::cerr << "qs study: " << e.what() << "\n";
     return 1;
   }
 }

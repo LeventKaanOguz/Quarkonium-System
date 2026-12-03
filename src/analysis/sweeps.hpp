@@ -27,7 +27,7 @@
 //   oneloop A and B, constant coupling: tree level and one loop at mu_ref
 //   cx      A/B with a mixed real + complex-range basis
 //   screen  screening mass fitted, shared, and profiled over fixed values
-//   studies qgem_study runs (GI levels, contact term, complex ranges)
+//   studies `qs study` runs (GI levels, contact term, complex ranges)
 //   apriori, apriori_half, apriori_double
 //           the physical set refitted at the a-priori declared error and at
 //           half and twice it
@@ -50,7 +50,7 @@ const std::vector<std::string>& sweep_names();
 
 struct Job {
   std::string tag;
-  std::vector<std::string> args;  ///< of the qgem command line
+  std::vector<std::string> args;  ///< options of `qs fit` (studies: `qs study`)
 };
 
 /// The jobs of one sweep, built from the records already in `results`
@@ -62,9 +62,8 @@ std::vector<Job> sweep_jobs(const std::string& results,
 
 struct RunOptions {
   std::string results = "results";
-  std::string qgem;        ///< the fit binary
-  std::string qgem_study;  ///< the study binary
-  std::string pdg;         ///< passed as --pdg if not empty
+  std::string qs;   ///< the qs binary (its commands `fit` and `study` run)
+  std::string pdg;  ///< passed as --pdg if not empty
   std::string only;
   int jobs = 1;  ///< fits run at the same time
   /// Put this process into its own process group and record it in
