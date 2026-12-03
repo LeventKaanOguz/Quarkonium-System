@@ -94,7 +94,7 @@ fit
   --bootstrap B          parametric bootstrap replicas
   --mcmc STEPS           Metropolis steps per chain (4 chains)
 numerics / io
-  --basis n,r1,rmax      Gaussian basis (default 36,0.02,60)
+  --basis n,r1,rmax      Gaussian basis (default 37,0.05,15)
   --complex nc,rho1,rhomax,omega   add a complex-range Gaussian set to the
                          basis (nc ranges rho_n, cos and sin of the phase
                          omega eta r^2: 2 nc real functions per partial wave);

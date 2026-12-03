@@ -28,6 +28,7 @@ struct ChannelMatrices {
   bool has_W() const { return W.size() > 0; }
 };
 
+// --8<-- [start:model]
 class Model {
  public:
   virtual ~Model() = default;
@@ -46,5 +47,6 @@ class Model {
   virtual ChannelMatrices build(const Channel& ch, const Vec& theta,
                                 MatrixCache& cache, bool derivatives) const = 0;
 };
+// --8<-- [end:model]
 
 }  // namespace qgem

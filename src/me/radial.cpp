@@ -115,6 +115,7 @@ Mat overlap(const Basis& b) {
   });
 }
 
+// --8<-- [start:p2]
 Mat p2(const Basis& b) {
   if (!b.is_real()) {
     // p^2 u_j = [2 z_j (2l+3) - 4 z_j^2 r^2] u_j  (Lemma 7.6 holds for complex
@@ -131,6 +132,7 @@ Mat p2(const Basis& b) {
            S(i, j);
   });
 }
+// --8<-- [end:p2]
 
 Mat kinetic_nr(const Basis& b, double mr) { return p2(b) / (2.0 * mr); }
 

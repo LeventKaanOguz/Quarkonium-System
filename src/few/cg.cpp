@@ -66,6 +66,7 @@ double overlap(const SMat& A, const SMat& B) {
 
 double norm_factor(const SMat& A) { return 1.0 / std::sqrt(overlap(A, A)); }
 
+// --8<-- [start:kernel]
 PairKernel kernel(const SMat& A, const SMat& B, const SVec& inv_mu) {
   PairKernel k;
   const SMat C = A + B;
@@ -82,6 +83,7 @@ PairKernel kernel(const SMat& A, const SMat& B, const SVec& inv_mu) {
   k.kinetic = 1.5 * t;
   return k;
 }
+// --8<-- [end:kernel]
 
 double avg_power(double c, double k) {
   if (!(k > -3)) throw std::invalid_argument("avg_power: k > -3");

@@ -4,7 +4,7 @@
 > the same sweeps, tables and figures come from `qs sweep all` and `qs report results`.
 
 *qgem v1.3.0 analysis report. The declared mass error is new in v1.3.0 (next note); the rest is the v1.1.0 analysis (S–D sign fix; see the second note). Every number comes from `analysis/sweep.py` and `analysis/analyze.py` (PyROOT,
-ROOT 6.40.04). Each table has a CSV in [`data/`](data/), each figure a PDF in [`figures/`](figures/), and all
+ROOT 6.40.04). Each table has a CSV in [`data/`](https://github.com/LeventKaanOguz/Quarkonium-System/tree/main/docs/report/data), each figure a PDF in [`figures/`](https://github.com/LeventKaanOguz/Quarkonium-System/tree/main/docs/report/figures), and all
 generated tables are in [`tables.md`](tables.md). Data: PDG 2026 (`pdg-2026.0.sqlite`). Methods:
 [`EXPLANATION.md` (v1.4.0)](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md).*
 
@@ -637,7 +637,7 @@ floor proportional to ⟨p⁴⟩ improves LOO but worsens LMO.
   mass) is reported as `sigma_interp_GeV`: 50, 22, 77 and 2 MeV for the representatives A–D, against parametric errors
   of 9, 33, 14 and 6 MeV and misses of −39, −30, −26 and +2 MeV.
 
-Planned for v2.0.0 ([`../../ROADMAP.md`](../../ROADMAP.md)):
+Planned for v2.0.0 ([`../../ROADMAP.md`](https://github.com/LeventKaanOguz/Quarkonium-System/blob/main/ROADMAP.md)):
 
 - the log-form decay test and its posterior predictive check in the C++ output;
 - the one-loop hyperfine term and the one-loop potential for the running-coupling models;

@@ -6,6 +6,7 @@
 
 namespace qgem {
 
+// --8<-- [start:lm]
 FitResult levenberg_marquardt(LeastSquaresProblem& prob, Vec u,
                               const FitOptions& opt) {
   FitResult out;
@@ -74,6 +75,7 @@ FitResult levenberg_marquardt(LeastSquaresProblem& prob, Vec u,
   out.J = Jf ? *Jf : J;
   return out;
 }
+// --8<-- [end:lm]
 
 double solve_theory_floor(const Vec& Delta, const Mat& V_exp, double target,
                           const Vec& w) {

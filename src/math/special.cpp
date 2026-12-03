@@ -32,6 +32,7 @@ double master_integral(double p, double a) {
   return std::exp(std::lgamma(s) - std::log(2.0) - s * std::log(a));
 }
 
+// --8<-- [start:moments]
 void screened_moments(int kmax, double a, double mu, std::span<double> Q) {
   if (kmax < 0 || Q.size() < static_cast<std::size_t>(kmax) + 1)
     throw std::invalid_argument("screened_moments: output too small");
@@ -64,6 +65,7 @@ void screened_moments(int kmax, double a, double mu, std::span<double> Q) {
     ak *= sqa;
   }
 }
+// --8<-- [end:moments]
 
 double sph_bessel_j(int l, double x) {
   if (l < 0) throw std::invalid_argument("sph_bessel_j: l >= 0");

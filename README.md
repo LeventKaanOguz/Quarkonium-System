@@ -42,7 +42,8 @@ are compared by a full statistical analysis.
 - **Above the open-flavour threshold** every model misses by 30–100 MeV, the size of the coupled-channel shifts
   these models omit.
 
-**Documentation:** [analysis report](docs/report/REPORT.md) · [plan](PLAN.md) · [roadmap](ROADMAP.md) · method, verification map and lecture notes of v1.x:
+**Documentation:** [documentation site](https://leventkaanoguz.com/Quarkonium-System/) (tutorials, reference,
+derivations, how the code was written; source in `docs/`) · [analysis report](docs/report/REPORT.md) · [plan](PLAN.md) · [roadmap](ROADMAP.md) · method, verification map and lecture notes of v1.x:
 [EXPLANATION](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/EXPLANATION.md), [VALIDATION](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/VALIDATION.md), [notes](https://github.com/LeventKaanOguz/Quarkonium-System/blob/v1.4.0/docs/notes/quarkonium_gem_notes.pdf)
 
 ## Models

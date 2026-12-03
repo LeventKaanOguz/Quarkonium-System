@@ -185,10 +185,33 @@ int multiquark(int argc, char** argv, bool al1) {
   return 0;
 }
 
+const char* const kUsage =
+    "usage: qs fit [options]          (qs fit --help)\n"
+    "       qs few [options]\n"
+    "       qs study gi-levels|complex-levels|contact-r0 [options]\n"
+    "       qs run <request.json | ->\n"
+    "       qs selection <results> [--rule pm|apriori|...] "
+    "[--pdg file] [--csv out.csv]\n"
+    "       qs report <results> [--out dir] [--pdg file]\n"
+    "       qs multiquark|al1 [--results dir] [--out dir] [--jobs n]\n"
+    "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
+    "[--only regex] [--pdg file] [--list]\n"
+    "       qs version\n"
+    "options and request objects: "
+    "https://leventkaanoguz.com/Quarkonium-System/\n";
+
 }  // namespace
 
 int main(int argc, char** argv) {
   const std::string cmd = argc > 1 ? argv[1] : "";
+  // `qs help`, `qs --help` and `qs <command> --help` for the commands that do
+  // not print their own help
+  const std::string second = argc > 2 ? argv[2] : "";
+  if (cmd == "help" || cmd == "--help" ||
+      (cmd != "fit" && (second == "--help" || second == "-h"))) {
+    std::cout << kUsage;
+    return 0;
+  }
   if (cmd == "version") {
     std::cout << qgem::api::version() << "\n";
     return 0;
@@ -222,20 +245,7 @@ int main(int argc, char** argv) {
     }
   }
   if (cmd != "run" || argc != 3) {
-    std::cerr
-        << "usage: qs fit [options]          (qs fit --help)\n"
-           "       qs few [options]\n"
-           "       qs study gi-levels|complex-levels|contact-r0 [options]\n"
-           "       qs run <request.json | ->\n"
-           "       qs selection <results> [--rule pm|apriori|...] "
-           "[--pdg file] [--csv out.csv]\n"
-           "       qs report <results> [--out dir] [--pdg file]\n"
-           "       qs multiquark|al1 [--results dir] [--out dir] "
-           "[--jobs n]\n"
-           "       qs sweep <name|all|stop> [--results dir] [--jobs n] "
-           "[--only regex] [--pdg file] [--list]\n"
-           "       qs version\n"
-           "request objects: docs/API.md\n";
+    std::cerr << kUsage;
     return 2;
   }
   std::stringstream text;
