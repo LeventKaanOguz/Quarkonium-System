@@ -103,6 +103,35 @@ already antisymmetric in flavour, so its space–spin–colour part is symmetric
 The restriction to total \(L=0\), built from Gaussians without angular factors, means there are no spin–orbit or
 tensor contributions and no orbital excitations.
 
+## Selecting the basis
+
+A fixed set of ranges spends most of its functions where the wave function does not need them, and the cost grows
+as the cube of their number. `--select N` instead *chooses* `N` further Gaussians for the lowest level, in the
+manner of the stochastic variational method (Kukulin and Krasnopol'sky; Varga and Suzuki): draw a pool of random
+candidates (fully correlated ones, and products of Gaussians in random Jacobi trees), score each by how far it
+would lower the level, keep the best few, repeat.
+
+The scoring is cheap. Keep the current basis as orthonormal eigenvectors with energies \(E_k\). A candidate brings a
+handful of new functions (one per spin–colour state); after removing their parts inside the current span and
+orthonormalising them, they couple to the eigenvectors through a matrix \(w\) and among themselves through \(h\):
+
+\[ H'=\begin{pmatrix}{\rm diag}\,E & w\\ w^T & h\end{pmatrix}. \]
+
+For \(\lambda<E_0\) write the block factorisation of \(H'-\lambda\): its first block is positive, so by Sylvester's law
+of inertia (the number of negative eigenvalues survives a congruence) \(H'\) has an eigenvalue below \(\lambda\)
+exactly when the small *Schur complement*
+
+\[ M(\lambda)=h-\lambda-w^T({\rm diag}\,E-\lambda)^{-1}w \]
+
+has a negative eigenvalue. A bisection in \(\lambda\) on this few-by-few matrix therefore gives the exact new
+lowest level of every candidate without diagonalising anything large.
+
+Nothing about the variational principle changes. The selected Gaussians are ordinary basis functions, the final
+problem is solved from scratch, and its levels are upper bounds. The choice of functions is random but seeded;
+a different seed gives a slightly different basis, and the spread between seeds is a useful measure of how far
+from converged the result is. Only the lowest level is targeted: excited levels gain whatever the same functions
+happen to give them.
+
 ## Thresholds
 
 A multiquark is bound only if it lies below the lightest pair of hadrons with its quantum numbers, **computed with

@@ -57,6 +57,22 @@ most 10.5279 GeV. With the large basis of the [AL1 report](../report/al1.md) the
 The compact heavy pair (\(r_{bb} = 0.33\) fm) in colour \(\bar 3\) shows the mechanism: two heavy quarks form a
 small, strongly bound "heavy antiquark" which the two light antiquarks then dress, as in a heavy baryon.
 
+## Letting the basis choose itself
+
+Instead of a larger grid, start small and [select](../physics/few-body.md#selecting-the-basis) Gaussians for the
+ground state:
+
+```bash
+./build/release/qs few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 --isospin0 2,3 \
+    --basis 3,0.1,4 --rmax-cluster 6 --random 50 --mass-scale 1 --select 250 --levels 2
+```
+
+The ground state falls to 10.4907 GeV, 153 MeV below the threshold, with 381 spatial functions: 13 MeV deeper
+than the 1248-function grid of the report, in a couple of minutes on one core. The `selection` list in the output
+records the level after every round, which shows how fast it settles. The same command with `c,c,u,d` gives
+3.8631 GeV for \(T_{cc}\), 15 MeV below \(DD^*\). Repeat with another `--select-seed` to see the remaining
+spread.
+
 ## Reading the options
 
 | option | role |
@@ -68,6 +84,7 @@ small, strongly bound "heavy antiquark" which the two light antiquarks then dres
 | `--rmax-cluster` | longest range of the coordinate between the two clusters |
 | `--random N` | `N` additional fully correlated Gaussians (fixed seed, `--seed`) |
 | `--mass-scale mu` | scale ranges with the reduced mass of each pair |
+| `--select N` | `N` Gaussians chosen for the lowest level |
 | `--csm theta` | complex scaling, to look for resonances |
 
 ## Resonance or continuum?

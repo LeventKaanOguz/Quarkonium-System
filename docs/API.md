@@ -48,7 +48,7 @@ unchanged.
 | `version`, `models` | – | – |
 | `potential` | `model`, `particles` (q, q̄), `r` (array) | `central_GeV`, `spin_coefficient_GeV`: V(r) = central + s₁·s₂ coefficient (colour singlet) |
 | `spectrum` | `model`, `particles` (q, q̄), `L_max` (2), `levels` (3), `basis` | `states`: `state`, `n`, `L`, `S`, `J`, `P`, `C`, `mass_GeV`, `rms_fm`, `weights`; `jm_degenerate` is true for potentials without spin-orbit and tensor terms |
-| `system` | `model`, `particles` (2–5), `S`, `isospin0` ([[i, j]]), `basis`, `rmax_cluster`, `random`, `seed`, `mass_scale`, `csm_theta`, `levels` (4) | L = 0 correlated Gaussians: `levels` (`mass_GeV`, `colour_weight`, `rms_fm`), `dim`, `kept`, `n_spatial`, `threshold_masses_GeV` (sum of quark masses), `colour_labels`, `rms_pairs`, `csm_E_GeV` |
+| `system` | `model`, `particles` (2–5), `S`, `isospin0` ([[i, j]]), `basis`, `rmax_cluster`, `random`, `seed`, `mass_scale`, `csm_theta`, `levels` (4), `select` (0), `select_pool` (150), `select_take` (5), `select_range` ([0.1, 6] GeV⁻¹), `select_seed` | L = 0 correlated Gaussians: `levels` (`mass_GeV`, `colour_weight`, `rms_fm`), `dim`, `kept`, `n_spatial`, `threshold_masses_GeV` (sum of quark masses), `colour_labels`, `rms_pairs`, `csm_E_GeV`; with `select` > 0, `selection` ([spatial functions, lowest level in GeV] per round) |
 | `selection` | `results` (directory of a sweep), `pdg`, `rule` (`pm`, `apriori`, `apriori_half`, `apriori_double`) | the model-selection rule: `floors_mev`, `physical_set`, `rows` (every check of every model), `winner`, `best_compromise`, `csv` |
 | `fit` | `options` | the end-to-end run of `qs fit`: `status`, `log` (text), `record` (the JSON run record) |
 

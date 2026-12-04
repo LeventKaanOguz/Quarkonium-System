@@ -152,9 +152,9 @@ Lattice: Brown, Detmold, Meinel, Orginos, Phys. Rev. D 90, 094507 (2014), Table 
 
 ## Is the lowest tetraquark level a bound state? Stabilisation
 
-Representative model, S = 0, standard basis with the range of the meson-meson coordinate stretched. A bound state stays where it is; the levels of a discretised two-meson continuum fall as the range grows, the lowest towards two free mesons as well as the basis describes them. That limit is not the threshold of the 30-function meson solver but twice the meson computed in the geometric set of the four-body basis (6 functions, 0.08–6 fm): the last column.
+Representative model, S = 0, standard basis with the range of the meson-meson coordinate stretched. A bound state stays where it is; the levels of a discretised two-meson continuum fall as the range grows, the lowest towards two free mesons as well as the basis describes them. That limit is not the threshold of the 30-function meson solver but twice the meson computed in the geometric set of the four-body basis (6 functions, 0.08–6 GeV⁻¹): the last column.
 
-| system | range (fm) | lowest level | lowest − threshold (MeV) | next − threshold (MeV) | weight 3̄3 | rms r_13 (fm) | lowest − threshold in the same basis (MeV) |
+| system | range R (GeV⁻¹) | lowest level | lowest − threshold (MeV) | next − threshold (MeV) | weight 3̄3 | rms r_13 (fm) | lowest − threshold in the same basis (MeV) |
 |---|---|---|---|---|---|---|---|
 | cccc | 8 | 5.9837 | +26.3 | +137.2 | 0.338 | 1.08 | +14.5 |
 | cccc | 15 | 5.9733 | +15.9 | +55.4 | 0.334 | 1.90 | +4.1 |
@@ -178,7 +178,7 @@ Representative model, S = 0, standard basis with the range of the meson-meson co
   two-meson threshold, its colour weight in |3̄3⟩ is within 0.003 of 1/3, the weight of two colour-singlet mesons
   (Fierz), and as the range R of the meson-meson coordinate grows its rms size grows with R while its
   energy above twice the meson of the same basis falls like 1/R² (about a factor 4 per doubling, to
-  +0.3 MeV for cc c̄c̄ and +0.1 MeV for bb b̄b̄ at 60 fm): the kinetic energy of two free mesons in a
+  +0.3 MeV for cc c̄c̄ and +0.1 MeV for bb b̄b̄ at R = 60 GeV⁻¹): the kinetic energy of two free mesons in a
   box. The remaining gap to the model's threshold is the error of the meson inside the four-body
   basis, and it shrinks with the larger basis. It is the lowest level of the discretised two-meson
   continuum, not a bound state: the models bind no cc c̄c̄ or bb b̄b̄ state below threshold, in line

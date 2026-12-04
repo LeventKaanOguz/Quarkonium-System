@@ -46,7 +46,10 @@ reported as the *best compromise*, which is a different and weaker statement.
 
 ## What came out (v1.4)
 
-No model passes at the declared error. The best compromise is a screened model with a running coupling, but the
+No model passes at the declared error **with the amended decay test**, which asks for both the linear and the
+logarithmic form. The logarithmic form was added after the results had been seen, because the linear test cannot
+reject an overprediction. With the linear form alone, as registered, three of the 19 physical models pass at the
+declared error ([report §2.3](../report/REPORT.md) discusses the change). The best compromise is a screened model with a running coupling, but the
 order among the leading few changes with the declared error, so it is not a preference. The details, with every
 number, are in the [analysis report](../report/REPORT.md) and [the a-priori study](../report/apriori.md).
 

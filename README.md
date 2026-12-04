@@ -192,6 +192,9 @@ build/release/qs few --model A --running apt --spin smeared \
 # T_bb in AL1 (isospin 0), ranges scaled with the reduced mass
 build/release/qs few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 --isospin0 2,3 \
     --basis 6,0.05,6 --rmax-cluster 12 --random 200 --mass-scale 1
+# the same state from a small grid plus 250 Gaussians chosen by stochastic variational selection: deeper, faster
+build/release/qs few --potential al1 --particles b,b,u,d --anti 0,0,1,1 --S 1 --isospin0 2,3 \
+    --basis 3,0.1,4 --rmax-cluster 6 --random 50 --mass-scale 1 --select 250
 build/release/qs multiquark --jobs 2  # every A/B model of the physical set -> docs/report/multiquark.md
 build/release/qs al1                  # light-quark systems in AL1 -> docs/report/al1.md
 ```
