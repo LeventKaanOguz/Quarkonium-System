@@ -6,35 +6,40 @@
 
 Heavy-quarkonium spectroscopy (c c̄, b b̄, B_c) with the **Gaussian Expansion Method**, in C++23 with Eigen and an
 optional **CERN ROOT** layer (Minuit2 minimisation, the figures and the ROOT file). Four potential models, five forms of the
-running coupling, three treatments of the spin terms and their extensions are fitted to every PDG state below the
-open-flavour threshold. They predict every other PDG state, the leptonic and two-photon widths, and the B_c, and
-are compared by a full statistical analysis.
+running coupling, three treatments of the spin terms and their extensions are fitted to the PDG states below the
+open-flavour threshold (all eight of c c̄; the 13 S- and P-wave states of b b̄, while Υ₂(1D) and χ_b1,2(3P) are
+predicted). They predict every other PDG state, the leptonic and two-photon widths, and the B_c, and are compared by a
+full statistical analysis.
 
 <p align="center"><img src="docs/report/figures/residuals_bbar.png" width="820" alt="model minus PDG for bottomonium"></p>
 
-**Results** ([report](docs/report/REPORT.md)):
+**Results** ([report](docs/report/REPORT.md); numbers at the declared error of v1.3.0, see below):
 
 - **No model passes the selection rule as amended (see below)**: good masses *and* decays, *and* physically sound.
-  Of 19 physical models, 9 fail exactly one check, spread over four different checks:
+  Of 19 physical models, 8 fail exactly one check, spread over three different checks:
   - the spin terms in the Hamiltonian overpredict Γ_γγ(χ_c0) 5–17×;
   - screened running-coupling models underpredict Γ_ee(Υ(3S)) by 29–38 %;
-  - the first-order models A const, B const and A frozen pass the decays but miss the lattice string tension
-    or m_b − m_c.
+  - B const and A frozen pass the decays but miss the lattice string tension.
 
-  Best compromise: B APT (running coupling), whose worst failed check, the b b̄ decays at Holm p = 0.03, is 2.2σ.
-  Models are ranked by their *worst* failure in standard deviations, not by how many checks they fail; the
-  v1.0.0 count rule named C const (s free), which fails the c c̄ decays at 4.1σ (Γ_γγ(χ_c0) ×13).
+  Best compromise: B frozen smeared, whose worst failed check, Γ_γγ(χ_c0) in the log form, is 2.0σ; B APT smeared
+  (2.1σ) and B APT (2.2σ, the best compromise at the Paule–Mandel error of v1.1–v1.2) are within 0.25σ of it, so the
+  ranking is no preference. Models are ranked by their *worst* failure in standard deviations, not by how many checks
+  they fail; the v1.0.0 count rule named C const (s free), which fails the c c̄ decays at 4.1σ (Γ_γγ(χ_c0) ×13).
 - **A sign bug in the S–D leptonic width was fixed** (the D-wave amplitude is R_S − 5R″_D/(2√2 m²) in the
   Condon–Shortley convention); it changed Γ_ee in the 12 models with S–D mixing in H, and the selection was
   recomputed, with every stored width of the analysed sweeps, the decay posterior predictive p-values and every
   figure (CHANGELOG, REPORT note).
 - **η_c and J/ψ at the origin.** |R(0)|² of η_c over J/ψ, from the models' own widths, is 1.40–2.03 in all 19
   models against about 0.55 required by the PDG widths and the same NLO QCD factors (the η_c → γγ NNLO coefficient is large and negative, so this is an NLO statement).
-- **Masses at one declared error** (Paule–Mandel, pooled: c c̄ 13.3 MeV, b b̄ 3.9 MeV) pass in 17 of 19 models.
-  Without a theory error every model is rejected; the decays and the physics checks decide.
+- **Masses at one declared error**, fixed by physics and not by the residuals (v1.3.0): the part of the first omitted
+  relativistic term −⟨p⁴⟩/8m³ that the parameters cannot absorb, pooled over the A/B models: c c̄ 15.9 MeV, b b̄
+  3.32 MeV. 16 of 19 models pass the mass tests (3 at half and 19 at twice that error). The Paule–Mandel error pooled
+  over the residuals (v1.1–v1.2: 13.3 and 3.87 MeV) agrees within 17 %. Without a theory error every model is
+  rejected; the decays and the physics checks decide.
 - **The decay test was amended after the results were seen.** The linear test cannot reject an overprediction:
   its pull is bounded below by −1/f. Both the linear and the log form are now required, so the amendment only
-  adds rejections. All three verdicts are reported.
+  adds rejections. With the registered linear test alone, three models pass (C const (s free), B APT smeared,
+  B frozen smeared). All three verdicts are reported.
 - **Lowest theory floor:** A APT smeared, at 7.3 / 2.3 MeV. It has the best LOO predictive density, but
   √b = 0.34–0.37 GeV, against about 0.44 GeV on the lattice.
 - **One string tension for c c̄ and b b̄** is accepted in 12 of 19 models. The joint fit brings the median B_c

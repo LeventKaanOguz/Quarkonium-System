@@ -132,6 +132,13 @@ a different seed gives a slightly different basis, and the spread between seeds 
 from converged the result is. Only the lowest level is targeted: excited levels gain whatever the same functions
 happen to give them.
 
+Two details matter in practice. A quarter of every pool after the first round is drawn near the last round's
+winners (each range times a log-normal factor), and these neighbours are not confined to the window `--select-range`:
+near a threshold, where the wave function is diffuse, the selected ranges can drift well beyond `rmax`. That is
+allowed (it is still a variational basis) but it means the window does not bound the basis. And because only the
+lowest level is scored, a level above it is not converged by the selection; check it with a larger `--select` or a
+different seed.
+
 ## Thresholds
 
 A multiquark is bound only if it lies below the lightest pair of hadrons with its quantum numbers, **computed with

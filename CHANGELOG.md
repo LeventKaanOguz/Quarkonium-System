@@ -8,6 +8,28 @@ line (until v1.x: `qgem`) and its JSON output.
 
 ## [Unreleased]
 
+### Added
+
+- `qs few --select N` (and the `select` keys of the `system` task): stochastic variational selection of `N`
+  correlated Gaussians for the lowest level (Kukulin and Krasnopol'sky; Varga and Suzuki). Candidates, fully
+  correlated or products in random Jacobi trees, are scored through the Schur complement of the bordered
+  Hamiltonian; the enlarged problem is solved from scratch, so every level stays a variational upper bound. Options
+  `--select-pool`, `--select-take`, `--select-range`, `--select-seed`. Derivation in `docs/physics/few-body.md`.
+
+### Changed
+
+- The matrix assembly of the few-body `solve()` moved into `few/assembly`, shared with the selection.
+- Report: the four-body ranges are in GeV⁻¹, not fm; the CSV column `R_fm` is now `R_GeVinv`. AL1 is described as a
+  fit to meson masses.
+
+### Documented
+
+- The selection targets the lowest level only, and the neighbours of earlier winners may leave the range window
+  (`docs/physics/few-body.md`, `--select-range`).
+- README: the results are given at the declared error of v1.3.0 (15.9 and 3.32 MeV; best compromise B frozen
+  smeared), and the fit set of b b̄ is the 13 S- and P-wave states (Υ₂(1D) and χ_b1,2(3P), below the threshold, are
+  predicted).
+
 ## [2.2.0] - 2026-12-03
 
 Documentation and packaging.

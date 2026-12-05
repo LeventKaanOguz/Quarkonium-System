@@ -18,7 +18,10 @@ struct SelectionSpec {
   int take = 5;    ///< candidates kept per round, at most
   /// range window of the candidates (the length unit of the problem), scaled
   /// per pair or coordinate with FewBodyProblem::mass_scale_ref like the
-  /// random set
+  /// random set. It bounds the fresh draws only: the neighbours of the last
+  /// round's winners (a quarter of the pool) multiply every range by a
+  /// log-normal factor and may leave it, so that near a threshold the selected
+  /// ranges can grow well beyond rmax.
   double r1 = 0.1, rmax = 6.0;
   unsigned long seed = 20261204;
   /// a direction of a candidate whose squared norm outside the span of the
