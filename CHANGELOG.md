@@ -22,6 +22,12 @@ line (until v1.x: `qgem`) and its JSON output.
 - Report: the four-body ranges are in GeV⁻¹, not fm; the CSV column `R_fm` is now `R_GeVinv`. AL1 is described as a
   fit to meson masses.
 
+### Fixed
+
+- The build failed at the CMake generate step with the ROOT package of Arch-based systems (ROOT 6.42 built with
+  liburing), whose `ROOT::RIO` lists `uring::uring` without defining it. The target is now defined from the system
+  liburing; without one, ROOT is dropped in `AUTO` mode and an error is raised in `ON` mode.
+
 ### Documented
 
 - The selection targets the lowest level only, and the neighbours of earlier winners may leave the range window

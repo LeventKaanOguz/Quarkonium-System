@@ -74,6 +74,27 @@ if(NOT QGEM_WITH_ROOT STREQUAL "OFF" AND NOT QGEM_SANITIZE)
     find_package(ROOT 6.30 CONFIG QUIET COMPONENTS ${QGEM_ROOT_COMPONENTS})
   endif()
 endif()
+# Some ROOT packages built with liburing (e.g. on Arch-based systems) list
+# uring::uring in the link interface of ROOT::RIO without defining it, and the
+# generate step then fails. Define it from the system library; without one,
+# ROOT is dropped in AUTO mode and an error is raised in ON mode.
+if(ROOT_FOUND AND TARGET ROOT::RIO AND NOT TARGET uring::uring)
+  get_target_property(QGEM_RIO_LINK ROOT::RIO INTERFACE_LINK_LIBRARIES)
+  if(QGEM_RIO_LINK MATCHES "uring::uring")
+    find_library(QGEM_URING_LIBRARY uring)
+    if(QGEM_URING_LIBRARY)
+      add_library(uring::uring UNKNOWN IMPORTED)
+      set_target_properties(uring::uring PROPERTIES IMPORTED_LOCATION
+                                                    "${QGEM_URING_LIBRARY}")
+      message(STATUS "ROOT::RIO needs liburing: using ${QGEM_URING_LIBRARY}")
+    elseif(QGEM_WITH_ROOT STREQUAL "ON")
+      message(FATAL_ERROR "ROOT::RIO needs liburing, which was not found")
+    else()
+      message(STATUS "ROOT::RIO needs liburing, which was not found: ROOT not used")
+      set(ROOT_FOUND FALSE)
+    endif()
+  endif()
+endif()
 if(ROOT_FOUND)
   message(STATUS "CERN ROOT ${ROOT_VERSION}: building Minuit2 and the figures")
   add_library(qgem_root STATIC src/root/minuit2_engine.cpp src/root/figures.cpp)
